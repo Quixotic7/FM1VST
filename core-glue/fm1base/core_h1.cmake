@@ -68,9 +68,9 @@ endif()
 # rd1: h1_control's per-encoder names and values as live labels and readouts (core_h1.c, common/rd_cols.h)
 # AUDIO_OUT: the stems (aout1: plat_glue.h); the chord is the instrument in hand's, the first stem: channels 3 and 4
 fm1_add_rfm1(h1 WANTS rd1 AUDIO_OUT ${_h1_uac_ch}
-             RUN_ARGS --expect-aout ${_h1_uac_ch}
              READOUT_TEST --keys none --min-rms 0 --press ENV@4100 --turn K2@4550:1 --turn K4@4750:1 --settle 4900 --seconds 0.15
                           --expect-readout ctl_4_DECAY_=_61 --expect-readout ctl_6_RELEASE_=_51
+             RUN_ARGS --expect-aout ${_h1_uac_ch}
              AUTHORS "Jake Handy"
              LICENSE_FILES "MIT ({name}, LICENSE)=LICENSE"
                            "The recordings in {name} (docs/SAMPLES.md: CC0)=docs/SAMPLES.md"
