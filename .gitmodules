@@ -379,3 +379,6 @@
 [submodule "RAND"]
 	path = cores/RAND
 	url = https://github.com/swtdr34mz-afk/RAND
+[submodule "COLLAPSE"]
+	path = cores/COLLAPSE
+	url = https://github.com/swtdr34mz-afk/COLLAPSE
