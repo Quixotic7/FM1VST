@@ -433,3 +433,6 @@
 [submodule "volna"]
 	path = cores/volna
 	url = https://github.com/MaxMaximoff/volna
+[submodule "freitakt"]
+	path = cores/freitakt
+	url = https://github.com/StripedBear/freitakt
