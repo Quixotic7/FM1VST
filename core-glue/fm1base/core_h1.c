@@ -1,19 +1,23 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The h1 core: h1 (https://github.com/jakehandy/h1, the pinned, unmodified submodule cores/h1, tag v0.3.0 = 4cff936,
+/* The h1 core: h1 (https://github.com/jakehandy/h1, the pinned, unmodified submodule cores/h1, tag v0.4.0 = d239dbf,
  * MIT, with its submodules base = fm1-base and base/bsp = felucca-bsp, MPL-2.0) built as one unit with the fm1-base
- * glue (core-glue/fm1base/README.md). h1's fm1-base is c8e0599, SY1's: this unit follows core_sy1.c (the second core
- * simulated) without the app's own SysEx (h1 has none) and without lib/touch.c (no APP_TOUCH). The include list
+ * glue (core-glue/fm1base/README.md). h1's fm1-base is 548a2b0: this unit follows core_sy1.c (the second core
+ * simulated, the app's own SysEx) without lib/touch.c (no APP_TOUCH). The include list
  * follows fm1-base's device unity build (base/device/unity.c) with the hardware left out: plat.h, the app's header,
  * gfx.c, fm1-base's defaults (fm1b_config.h), the platform's screens (sys_text.c), the store (storage.c on the NOR
- * image, the app's APP_STORE_MAP: OBJ_STATE, OBJ_PANEL), the updater's framing (felucca-bsp's chip/ota.c: the
+ * image, the app's APP_STORE_MAP: OBJ_STATE, OBJ_PANEL, OBJ_LOOP; the loop's ring,
+ * app.c's 0xC8000..0xDBFFF, is in the data area), the updater's framing (felucca-bsp's chip/ota.c: the
  * M-UPGRADE identity), the screen reader (announce.c), the panel calibration (panel.c), the build with no radio
  * (radio_none.c, fm1.toml ble = false), the device's plat.h implementation (plat_fm1.c) and the app (app/app.c: the
  * panel in; the sound, the lights and the picture's changed rectangles out). The instruments, the sequencer and the
  * drawing are fm1.toml's "o2" units (core/*.c), their own units.
  *
- * app.c's three reaches past plat.h, on the device's paths (PLAT_HOST off), with the host's answers:
+ * app.c's reaches past plat.h, on the device's paths (PLAT_HOST off), with the host's answers:
  *   - app/hw/panel.h hw_panel_done (FM1_LCD_SPI_CON's done bit) and device/lcd.c's lcd_busy: the plat HAL's lcd_blit
  *     writes the panel's RAM at once, so no transfer is ever running (lcd_busy 0, the done bit set);
+ *   - scr_setup and scr_clock (0.3.1: M-VAVE's own ST7789V registers sent again by app_splash, which the glue does not
+ *     call, and SETUP's SCREEN, the panel's SPI clock), over device/lcd.c's lcd_cmd, lcd_data, lcd_small and lcd_spin
+ *     and felucca-bsp's fm1_lcd_baud: the HAL has no panel registers and no SPI clock, so they do nothing;
  *   - main_fm1.c's bootguard.failed (a start after one that died in its first 30 s leaves the saved state alone): the
  *     plat glue's boot guard (fm1core_pl_guard.failed, set by fm1core_pl_boot_options), copied in before app_init.
  *
@@ -22,12 +26,16 @@
  * plat_core() 1 while it runs; it is never given up or barred. The render's sums are the same as on a two-core FM-1.
  * fm1-base's device half (cpu2.c) is not built; plat_fm1.c's plat_core is renamed away.
  *
- * h1's version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 0.3.0's: "0.3.0" and
- * FM-1_481000300 (fm1.toml id_prefix FM-1_481 + 00 03 00); core_h1.cmake derives both from its VERSION.
+ * THE STEMS (fm1.toml usb_audio_channels = 10): channels 3..10, four stereo stems the engine writes through
+ * plat_usb_ch (h1_stems), at MASTER as app_render leaves them. On the device they go to a computer over USB; here they
+ * are the host's more output channels (aout1: plat_glue.h, as LOOM-8's tracks). No host taking them: no work.
+ *
+ * h1's version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 0.4.0's: "0.4.0" and
+ * FM-1_481000400 (fm1.toml id_prefix FM-1_481 + 00 04 00); core_h1.cmake derives both from its VERSION.
  *
  * THE MANAGERS (core-glue/plat/plat_sx.h): fm1-base's main loop (base/device/main_fm1.c fm1_main) gives each SysEx
- * frame to the screen reader (announce.c, 7D 53 52), the log readout (7D 4C 47: "no crash recorded", then "end") and
- * the remote control (7D 4C 43), then runs ota_service (the M-UPGRADE handshake; usb_cmd has nothing in this build:
+ * frame to the screen reader (announce.c, 7D 53 52), the log readout (7D 4C 47: "no crash recorded", then "end"),
+ * the remote control (7D 4C 43) and the app's own (app_sysex, 7D 68 31 4C: the loop out, for a .mid), then runs ota_service (the M-UPGRADE handshake; usb_cmd has nothing in this build:
  * no backup). The update key F0 22 24 35 7F F7 and UBOOT's F0 22 24 35 7D F7 are not taken (plat_sx.h). */
 #include <math.h>
 #include <stdint.h>
@@ -51,6 +59,9 @@
 #endif
 #define FM1B_BACKUP 0                     /* (fm1.toml has no backup) */
 #define FM1B_CPU2 1                       /* fm1.toml cpu2 = true: the second core, simulated (below) */
+#if FM1B_UAC_CH > 2                       /* fm1.toml usb_audio_channels (core_h1.cmake): the stems on 3..10 */
+#define FM1CORE_PL_USB_CH FM1B_UAC_CH     /* (plat_glue.h: plat_usb_ch, given to hosts as aout1) */
+#endif
 #define FM1CORE_PL_SX 1                   /* the managers' SysEx (core-glue/plat/plat_sx.h) */
 #define FM1CORE_FB_MIRROR_DIM 1           /* (this fm1-base's mirror_leds: the glow's LEDs too; mirror_mid) */
 #include "fm1base_hal.h"
@@ -117,7 +128,9 @@ static uint8_t sx_busy;
 #define so_w fm1core_pl_sxo.w
 #define so_r fm1core_pl_sxo.r
 #define plat_core fm1core_h1_dev_core    /* (the device's, fm1_cnum: the simulated second core's below) */
+#define plat_usb_ch fm1core_h1_dev_usb_ch   /* (the device's: plat_glue.h's takes its place) */
 #include "plat_fm1.c"
+#undef plat_usb_ch
 #undef plat_core
 #undef SXQ
 #undef sx_out_q
@@ -166,6 +179,12 @@ static struct {
     uint32_t failed;
 } bootguard;
 static void fm1core_h1_guard_in(void);
+#define LCD_BAUD 0u                       /* device/lcd.c's and the panel's registers: nothing here (the header) */
+static uint8_t lcd_small[64];
+static void lcd_spin(uint32_t n) { (void)n; }
+static void lcd_cmd(uint8_t c) { (void)c; }
+static void lcd_data(const void *p, uint32_t n) { (void)p, (void)n; }
+static void fm1_lcd_baud(uint32_t baud) { (void)baud; }
 #include "app.c"                          /* (the device's paths: PLAT_HOST off) */
 #undef lcd_busy
 #undef FM1_LCD_SPI_CON
@@ -202,7 +221,7 @@ static int fm1core_h1_log_frame(const uint8_t *p, uint32_t n)
 static int fm1core_h1_sx_accept(const uint8_t *f, uint32_t n)   /* the frames a service of fm1_main reads */
 {
     return fm1sx_is_mupg(f, n) || FM1CORE_PL_SX_READER(f, n) || fm1core_pl_sx_is(f, n, 0x4Cu, 0x47u) ||
-           fm1core_pl_sx_is(f, n, 0x4Cu, 0x43u);
+           fm1core_pl_sx_is(f, n, 0x4Cu, 0x43u) || fm1core_pl_sx_is(f, n, 0x68u, 0x31u);   /* (app_sysex) */
 }
 /* main_fm1.c fm1_main, each pass: a frame one service took is done; a frame none took goes to ota_service (usb_cmd:
  * nothing in this build) */
@@ -210,8 +229,10 @@ static void fm1core_h1_sx_service(void)
 {
     const uint8_t *p;
     uint32_t n;
+    plat_sysex_hold();                    /* (a stream the app left open: let go, so replies go out) */
     if (ota_frame_get(&p, &n)) {
-        if (ann_frame(p, n, fm1_ms) || fm1core_h1_log_frame(p, n) || fm1core_fb_remote_frame(p, n))
+        if (ann_frame(p, n, fm1_ms) || fm1core_h1_log_frame(p, n) || fm1core_fb_remote_frame(p, n) ||
+            app_sysex(p, n))
             ota_frame_done();
         else
             ota_service();
@@ -282,8 +303,8 @@ static void fm1core_pl_uboot_say(uint32_t left)
         app_say("UPDATE MODE", "CANCELLED");
     }
 }
-/* the lazy save now: app_frame's save (the state changed and no voice sounding: saving erases flash) without its
- * wait; while a voice sounds: deferred */
+/* the lazy save now: app_frame's save (there only in silence, h1_silent, or right after SAVE: saving erases flash)
+ * without its wait; while a voice sounds: deferred */
 static int fm1core_pl_sync(void)
 {
     uint32_t size;
