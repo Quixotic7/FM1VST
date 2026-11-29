@@ -367,3 +367,6 @@
 [submodule "M-vance"]
 	path = cores/M-vance
 	url = https://github.com/bk40-home/M-vance
+[submodule "burger-studio"]
+	path = cores/burger-studio
+	url = https://github.com/perawoga2-coder/Fm1sampa
