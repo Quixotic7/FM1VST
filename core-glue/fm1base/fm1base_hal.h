@@ -89,3 +89,14 @@ static void mirror_leds(uint32_t buttons, uint32_t keys) { (void)buttons, (void)
 static uint32_t fm1_icfg(void) { return 0x200u; }
 /* felucca-bsp's fm1_sys.h fm1_cnum (plat_core: which core runs the caller): the first, the only one here */
 static uint32_t fm1_cnum(void) { return 0u; }
+
+/* ---- what fm1-base 3039770 (A22 0.7.2) reaches beyond the above; unused by the older ones ---- */
+/* felucca-bsp's fm1_flash_policy.h: the app area's end (no fm1.toml app_end: no bigger slot) and the data area's start
+ * (plat.h checks them against its own) */
+#define FL_APP_END 0x00093000u
+#define FL_DATA_LO 0x00097000u
+/* app.h FM1B_ERASE_SLICED 1: main_fm1.c's data_erase (felucca-bsp fl_erase4k_sliced: windows of about 1 ms, the sound
+ * on between them) is one erase of the NOR image; none ever held the sound (unity.c flash_held: plat_flash_held 0).
+ * The sound goes on through one: its core calls fm1nor_set_stall_ms(0) (core_a22.c) */
+static uint32_t flash_held;
+static int data_erase(uint32_t off) { return fm1nor_erase(off); }
