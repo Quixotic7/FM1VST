@@ -373,3 +373,6 @@
 [submodule "cardbox"]
 	path = cores/cardbox
 	url = https://github.com/alex32125/cardbox
+[submodule "nyma"]
+	path = cores/nyma
+	url = https://github.com/Tentacletunes/nyma
