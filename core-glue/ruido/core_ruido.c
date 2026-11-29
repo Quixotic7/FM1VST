@@ -24,8 +24,9 @@
  *             0..1 as 0..255; PLAY's green die and the STOP die apart
  * Not here: Core 1 and its fallbacks, the boot benchmarks, the carbon-pill pressure (no SARADC readings: every key at
  * full pressure, as fm1_panel_io.h gives a digital row, the way fm1-emu runs it), the USB audio out and its drift
- * resampler, the TRS jack, the OTA / UBOOT / Hold OCT- rescue screens, the boot guard. Version and identity:
- * src/core/Version.h's "0.7.1", FM-1_312. */
+ * resampler, the USB diagnostics (fm1_usb_diag.h: a test rig's virtual inputs and counters on channel 16's CCs), the
+ * LCD's pacing by Core 1's audio ring, the TRS jack, the OTA / UBOOT / Hold OCT- rescue screens, the boot guard. Version and identity:
+ * src/core/Version.h's, FM-1_312. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
