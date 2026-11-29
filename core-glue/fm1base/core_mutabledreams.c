@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The Mutable Dreams core: Mutable Dreams 2.1 by Kid Bunka / Christoph Link (https://github.com/kidbee85-beep/mutable-dreams,
- * the pinned, unmodified submodule cores/mutable-dreams: GPL-3.0-only as a combined distribution, the app also MIT,
+/* The Mutable Dreams core: Mutable Dreams 2.4 by Kid Bunka / Christoph Link (https://github.com/kidbee85-beep/mutable-dreams,
+ * the pinned, unmodified submodule cores/mutable-dreams, tag v2.4 = ad083fd: GPL-3.0-only as a combined distribution, the app also MIT,
  * with fm1-base and felucca-bsp (MPL-2.0) and Mutable Instruments' code (MIT) vendored in it) built with the fm1-base
  * glue (core-glue/fm1base/README.md). The include list follows fm1-base's device unity build (base/device/unity.c)
  * with the hardware left out, as LOOM-8's core does (core_loom.c): plat.h, the app's header, gfx.c, fm1-base's
@@ -14,8 +14,19 @@
  * (app/dsp/dreams.cpp on Plaits, Rings, Elements and stmlib) is C++, its own units (core_mutabledreams.cmake, fm1.toml
  * "o2").
  *
- * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 2.3's: "2.3.0" and
- * FM-1_710020300 (fm1.toml id_prefix FM-1_710 + 02 01 00; SOURCE-PUBLICATION.md), from core_mutabledreams.cmake.
+ * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 2.4.0's: "2.4.0" and
+ * FM-1_710020400 (fm1.toml id_prefix FM-1_710 + 02 04 00; RELEASE-BUILD-2.4.json), from core_mutabledreams.cmake.
+ *
+ * THE SECOND CORE (2.4, fm1.toml cpu2 = true: the ordered mix and the SATIN / SPECTRAL sources as jobs, cpu2_mix.c) is
+ * not built: app.h turns it on for a device build (MD_MIX_DEVICE, MD_SOURCE_MIX_PIPELINE, MD_STACK_PROBE) and this unit
+ * takes them back after it, as app.h and dreams.cpp leave them off under PLAT_HOST. The whole sound is then the
+ * firmware's own serial mix, its native and browser builds' (BUILDING-2.4.md: the same application and DSP, serially;
+ * also what an FM-1 falls back to): nothing of plat_cpu2_* is called. With it go the two diagnostics frames about the
+ * worker and the stacks (7D 4D 44 26 / 27: not known, as on the host) and the AUDIO PAUSED notice after a core fault.
+ *
+ * THE STEMS (fm1.toml usb_audio_channels = 8): channels 3..8 through plat_usb_ch (md_render_stems). On the device they
+ * go to a computer over USB; here they are the host's more output channels (aout1: plat_glue.h, as LOOM-8's tracks).
+ * No host taking them: none written.
  *
  * THE MANAGERS (core-glue/plat/plat_sx.h): fm1-base's main loop (base/device/main_fm1.c fm1_main, its
  * sysex_dispatch.h) gives a SysEx frame to the screen reader (announce.c, 7D 53 52), the log readout (7D 4C 47), the
@@ -50,6 +61,9 @@
 #error "FELUCCA_ID: the package identity (core_mutabledreams.cmake)"
 #endif
 #define FM1B_BACKUP 1                     /* fm1.toml backup = true (build.py opt_flags) */
+#if FM1B_UAC_CH > 2                       /* fm1.toml usb_audio_channels (core_mutabledreams.cmake): the stems */
+#define FM1CORE_PL_USB_CH FM1B_UAC_CH     /* (plat_glue.h: plat_usb_ch, given to hosts as aout1) */
+#endif
 #define FM1CORE_PL_SX 1                   /* the managers' SysEx (core-glue/plat/plat_sx.h) */
 #define FM1CORE_PL_SX_CORO 1              /* (a restore waits for the host and for SEL: the service's coroutine) */
 #define FM1CORE_FB_MIRROR_DIM 1           /* (Mutable Dreams 1.5's fm1-base: mirror_leds with the glow's LEDs; mirror_mid) */
@@ -64,6 +78,9 @@ static void fm1_led_dim_ns(uint32_t ns) { fm1core_fb_dim_lo = (uint8_t)(ns < 240
 #define __attribute__(x)                  /* (as the host simulator: .noinit / .pool sections) */
 #include "plat.h"
 #include "app.h"
+#undef MD_MIX_DEVICE                      /* app.h's device switches: the second core's mix and the stack probe (the */
+#undef MD_SOURCE_MIX_PIPELINE             /* header): off, as in its host and browser builds */
+#undef MD_STACK_PROBE
 #include "gfx.c"
 #include "fm1b_config.h"
 #include "sys_text.c"
@@ -123,7 +140,9 @@ static uint8_t sx_busy;
 #define so_r fm1core_pl_sxo.r
 static volatile uint8_t midi_usb_lost;   /* (usb.c's: the host's link never drops here; plat_usb_lost says 0) */
 static void fm1_guard_pc_extend(uint32_t end) { (void)end; }   /* (the guard's code window, plat_code_window: no meaning here) */
+#define plat_usb_ch fm1core_md_dev_usb_ch   /* (the device's: plat_glue.h's takes its place) */
 #include "plat_fm1.c"
+#undef plat_usb_ch
 #undef SXQ
 #undef sx_out_q
 #undef so_w
