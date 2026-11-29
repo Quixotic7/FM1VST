@@ -373,3 +373,6 @@
 [submodule "FM-1-Again"]
 	path = cores/FM-1-Again
 	url = https://github.com/PolarPatch/FM-1-Again
+[submodule "CRT-4"]
+	path = cores/CRT-4
+	url = https://github.com/devrvega/CRT-4
