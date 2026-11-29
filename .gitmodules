@@ -373,3 +373,6 @@
 [submodule "monsun"]
 	path = cores/monsun
 	url = https://github.com/swtdr34mz-afk/MONSUN
+[submodule "problem-6"]
+	path = cores/problem-6
+	url = https://github.com/swtdr34mz-afk/PROBLEM-6
