@@ -379,3 +379,18 @@
 [submodule "noeulim"]
 	path = cores/noeulim
 	url = https://github.com/Uendeligh/noeulim-fm1-source
+[submodule "FIKH-S"]
+	path = cores/FIKH-S
+	url = https://github.com/swtdr34mz-afk/FIKH-S
+[submodule "BA-55"]
+	path = cores/BA-55
+	url = https://github.com/swtdr34mz-afk/BA-55
+[submodule "RAND"]
+	path = cores/RAND
+	url = https://github.com/swtdr34mz-afk/RAND
+[submodule "COLLAPSE"]
+	path = cores/COLLAPSE
+	url = https://github.com/swtdr34mz-afk/COLLAPSE
+[submodule "OFFWORLD"]
+	path = cores/OFFWORLD
+	url = https://github.com/swtdr34mz-afk/OFFWORLD
