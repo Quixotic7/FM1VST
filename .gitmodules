@@ -373,3 +373,6 @@
 [submodule "FIKH-S"]
 	path = cores/FIKH-S
 	url = https://github.com/swtdr34mz-afk/FIKH-S
+[submodule "BA-55"]
+	path = cores/BA-55
+	url = https://github.com/swtdr34mz-afk/BA-55
