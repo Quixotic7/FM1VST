@@ -17,6 +17,7 @@ endif()
 include(${CMAKE_CURRENT_LIST_DIR}/fw_common.cmake)
 fm1_add_core(hortator ${CMAKE_CURRENT_LIST_DIR} SOURCE ${CMAKE_SOURCE_DIR}/cores/hortator UNIT core_hortator.c
              DESC core_hortator_desc.c FAMILY felucca_web LICENSE GPL-3.0-only
+             GATED "55 of its presets are read from the Elektron Machinedrum's factory kits"
              CREDITS "Hortator by DEADACTIVE, built on Felucca by Leo Kuroshita (Hügelton Instruments), GPL-3.0-only. Ported in: Grids by Emilie Gillet (Mutable Instruments), GPL-3.0-or-later. Streams, Plaits and stmlib by Emilie Gillet (Mutable Instruments), MIT. DaisySP (Electrosmith, Emilie Gillet), MIT. The SAMPL model's kit: Felucca's own drum sounds (tools/gen_waves.py, the Hügelton Sample Pack: Copyright (C) 2026 Hügelton Instruments, all rights reserved, combined under the section 7 permission of LICENSING.md) and Versilian Studios' VSCO-2 CE and VCSL percussion (CC0 1.0). The screen's pixel fonts are drawn by hand for Hortator (GPL-3.0-only). Machinedrum is a trademark of Elektron, and Hortator is not affiliated with Elektron."
              CREDITS_FILES LICENSES/MIT-Mutable-Instruments.txt LICENSES/MIT-DaisySP.txt
              GEN felucca_font.h felucca_tables.h felucca_samples.h sim_keymap.h
@@ -24,7 +25,8 @@ fm1_add_core(hortator ${CMAKE_CURRENT_LIST_DIR} SOURCE ${CMAKE_SOURCE_DIR}/cores
              VERSION_FILE VERSION.txt VERSION_REGEX "^([0-9]+\\.[0-9]+\\.[0-9]+)"
              INCLUDES ${CMAKE_SOURCE_DIR}/cores/hortator/tests
              DEFINES FELUCCA_VERSION="DRUM-${_hr_v}")
-# the .rfm1 (cmake/FM1Rfm1.cmake: -DFM1_RFM1=ON; docs/RFM1.md). The licence texts: what is compiled into the core
+# the .rfm1 (cmake/FM1Rfm1.cmake: -DFM1_RFM1=ON; docs/RFM1.md; gated, built as a hosted file: HOSTED_DESPITE_GATE).
+# The licence texts: what is compiled into the core
 # (LICENSING.md's table): the GPL (Hortator, Felucca, the Grids port), LICENSING.md (with its section 7 permission for
 # the Hügelton Sample Pack in felucca_samples.h), the MIT ports (Streams / Plaits / stmlib, DaisySP) and the CC0
 # samples' provenance. Not the JieLi SDK's Apache-2.0 (device packages only), jl-uboot-tool (the recovery tool),
@@ -37,4 +39,5 @@ fm1_add_rfm1(hortator AUTHORS "DEADACTIVE" "Leo Kuroshita (Hügelton Instruments
                            "MIT (Mutable Instruments' Streams, Plaits and stmlib in {name})=LICENSES/MIT-Mutable-Instruments.txt"
                            "MIT (DaisySP in {name})=LICENSES/MIT-DaisySP.txt"
                            "CC0-1.0 (the samples in {name})=assets/samples-cc0/ATTRIBUTION.txt"
+             HOSTED_DESPITE_GATE "the owner's call, 2026-11-29: hosted on RemoteFM1FW only, because of its 55 presets read from the Machinedrum's factory kits"
              RUN_ARGS --tap 10)   # PLAY
