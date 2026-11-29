@@ -15,7 +15,8 @@ fm1_add_core(perf1 ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_perf1} UNIT core_perf1.c 
              INCLUDES ${_perf1}/firmware/src/dsp ${_perf1}/firmware/src/app)
 
 # the .rfm1 (cmake/FM1Rfm1.cmake: -DFM1_RFM1=ON; docs/RFM1.md). The licence texts: its GPL, its LICENSING.md and the
-# fonts' OFL (Chakra Petch on the screen; Barlow and Terminus in assets/fonts/)
+# fonts' OFL (Chakra Petch on the screen; Barlow and Terminus in assets/fonts/), and the Apache-2.0 of MSFA's parts
+# (fm6_tables.h; not in its repository: licences/perf1/)
 # rd1: its knob row as drawn, live labels and readouts (core_perf1.c, common/rd_cols.h). READOUT_TEST's LEVEL: 24 to
 # 0.17, 84 since the factory piece's new tuning (0.17.85: amb.c {0, 8, P_PAD, 75})
 fm1_add_rfm1(perf1 WANTS rd1
@@ -25,4 +26,5 @@ fm1_add_rfm1(perf1 WANTS rd1
              LICENSE_FILES "GPL-3.0-only ({name})=LICENSE" "LICENSING.md ({name})=LICENSING.md"
                            "OFL-1.1 (the Chakra Petch font in {name})=assets/fonts/ChakraPetch-OFL.txt"
                            "OFL-1.1 (the Barlow font in {name})=assets/fonts/Barlow-OFL.txt"
-                           "OFL-1.1 (the Terminus font in {name})=assets/fonts/Terminus-LICENSE.txt")
+                           "OFL-1.1 (the Terminus font in {name})=assets/fonts/Terminus-LICENSE.txt"
+                           "Apache-2.0 (MSFA's parts of the FM engine in {name})=${CMAKE_CURRENT_LIST_DIR}/licences/perf1/Apache-2.0.txt")
