@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Tessera 3.7.5 (https://github.com/Rastapopolix/tessera, tag v3.7.5 = 3e8bb7b, Theo Dainis): generative firmware grown from Melodee (Tess), a
+# Tessera 3.7.6 (https://github.com/Rastapopolix/tessera, tag v3.7.6 = 49d0475, Theo Dainis): generative firmware grown from Melodee (Tess), a
 # fork of Melodee (keremimo), itself built on Felucca. Its sources keep Melodee's shape (firmware/src/melodee.c, the
 # same HAL, storage, editor.c and ota.c), so it is the melodee family's second core: tessera_fw.c / tessera_firmware.h
 # over the family's melodee_hal.h, melodee_glue.h and melodee_desc.h (README.md).
@@ -8,7 +8,7 @@
 # SID KIT and MACRO (Plaits) out; the Mono look; the help texts packed. So reSID's tables and Plaits' sources are not
 # compiled in. No hardware synth's factory sounds: ORACLE's presets are Tessera's own (oracle_sounds.h), the FM6
 # patches Felucca's, Melodee's and ZEN-1's / FuMi-1's (GPL); Melodee's CZ-1 and Prophet banks are gone.
-set(_te_ver 3.7.5)
+set(_te_ver 3.7.6)
 fm1_add_core(tessera ${CMAKE_CURRENT_LIST_DIR} SOURCE ${CMAKE_SOURCE_DIR}/cores/tessera UNIT core_tessera.c
              DESC core_tessera_desc.c FAMILY melodee LICENSE GPL-3.0-only
              CREDITS "Tessera by Theo Dainis (Rastapopolix), grown from Melodee (Tess), a fork of Melodee by Kerem Kilic (Ellic Studio), itself built on Felucca by Leo Kuroshita (Hügelton Instruments). GPL-3.0-only. The FM6 engine restates MSFA (Apache-2.0, Google) and Dexed (Pascal Gauthier, GPL-3.0-or-later). FM6 patches from ZEN-1 by aceyprime and FuMi-1 by cartesive. PHYS ports DaisySP (Electrosmith, Emilie Gillet) and Rings (Emilie Gillet), MIT. The ATLAS generator restates Grids by Emilie Gillet (GPL-3.0-or-later). The NOTE LENGTH page after FM-1 Studio Tess by Inputsignwave. Boot and update parts from ChoralRoot FM-1. The UI font is Chakra Petch (SIL OFL 1.1). Generator ideas after EuroPi, initenere, Fall, Constellation, norgard, less concepts, Triple Sloth and ochd (no code copied). The full notices: LICENSING.md."
