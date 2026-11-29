@@ -412,3 +412,12 @@
 [submodule "chord-run"]
 	path = cores/chord-run
 	url = https://github.com/swtdr34mz-afk/CHORD_RUN
+[submodule "cardbox"]
+	path = cores/cardbox
+	url = https://github.com/alex32125/cardbox
+[submodule "nyma"]
+	path = cores/nyma
+	url = https://github.com/Tentacletunes/nyma
+[submodule "abyss"]
+	path = cores/abyss
+	url = https://github.com/Tentacletunes/abyss
