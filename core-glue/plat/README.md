@@ -11,9 +11,9 @@
 | `sidj` | SiDJ 1.4.0 (Thomas Jansson) | `cores/fm1-sidj` @ v1.4.0 | GPL-3.0-only (the SID engine GPL-2.0-or-later, the fonts OFL-1.1) |
 | `penumbra` | Penumbra 1.0 (Lunar Eclipse Forge) | `cores/Penumbra` @ v1.0 | GPL-3.0-only (Barlow, Terminus fonts: OFL-1.1) |
 | `mope1` | MOPE-1 0.3.0 (slothpallas) | `cores/mope-1` @ v0.3.0 | GPL-3.0-only (Barlow font: OFL-1.1) |
-| `perf1` | PERF-1 0.16.0 (deamonSLINKY) | `cores/PERF-1` @ v0.16.0 | GPL-3.0-only (fonts: OFL-1.1) |
+| `perf1` | PERF-1 1.1.0 (deamonSLINKY) | `cores/PERF-1` @ v1.1.0 | GPL-3.0-only (fonts: OFL-1.1) |
 | `carnacos` | Carnac OS 0.9.6 (OrbVorgis) | `cores/carnac-os` @ v0.9.6 (X0X in its own `x0x-firmware/`) | GPL-3.0-only (Barlow, Terminus fonts: OFL-1.1) |
-| `dub` | DUB-1 1.4.3 (Santiago Beguería) | `cores/fm1-dub` @ v1.4.3 | GPL-3.0-only (announce.c MIT; Barlow, Terminus fonts: OFL-1.1) |
+| `dub` | DUB-1 1.5.0 (Santiago Beguería) | `cores/fm1-dub` @ v1.5.0 | GPL-3.0-only (announce.c MIT; Barlow, Terminus fonts: OFL-1.1) |
 | `nachtfahrt` | NACHTFAHRT 1.0.0 (Cranky Man) | `cores/fm1-nachtfahrt` @ v1.0.0 | GPL-3.0-only (Pluck, SEA: MIT; the piano samples: CC0; Barlow, Terminus fonts: OFL-1.1) |
 
 Ravel keeps its own portable platform (`firmware/app/plat.h`) over X0X's Felucca layer, adapted (`firmware/fm1`): the
@@ -71,7 +71,8 @@ DUB-1 (a generative dub techno machine, a fork of AMB-1 from before AMB moved on
 FoMni's screen reader: the device unity build (`main.c`: the UI, `project.c`, `announce.c`, `plat_fm1.c`) on the HAL
 half, the instrument (`dsp/amb.c`) its own unit (`dub_amb.c`). plat_fm1.c's `plat_clock_mhz` busy-waits 20 ms on
 TIMER4: renamed away in the unit for the host simulator's (0 MHz). Left out: USB audio, the TRS jack, the launch
-animation, the battery reading. It plays from power-on, so `flash_sync` defers while it plays (as AUTOSAVE waits).
+animation, the battery reading. It plays from power-on; `flash_sync` saves as GLO held does (1.5.0: while it plays
+only into a frame erased ahead, else deferred). The set protocol (`setwire.c`) shares `ota.c`'s decode buffer.
 NACHTFAHRT (a generative Berlin School instrument, a fork of DUB-1, itself of AMB-1, on the plat layout) is HYP-1's
 glue with FoMni's screen reader: its device unity build (`main.c` without the hardware: UI, project, `plat_fm1.c`,
 `announce.c`) on the HAL half, the instrument (`dsp/amb.c` with the sequencer, the FM voices, the rain loop and the

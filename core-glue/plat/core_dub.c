@@ -1,13 +1,15 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The DUB-1 core: DUB-1 1.4.3 by Santiago Beguería (https://github.com/sbegueria/fm1-dub, the pinned, unmodified
- * submodule cores/fm1-dub at tag v1.4.3 = e89138a; a fork of AMB-1 from before AMB moved onto fm1-base, so on the plat
+/* The DUB-1 core: DUB-1 1.5.0 by Santiago Beguería (https://github.com/sbegueria/fm1-dub, the pinned, unmodified
+ * submodule cores/fm1-dub at tag v1.5.0 = 05b992a; a fork of AMB-1 from before AMB moved onto fm1-base, so on the plat
  * layout as HYP-1 and FoMni) built as one unit with the plat glue (core-glue/plat/README.md), from HYP-1's glue with
  * FoMni's screen reader. The include list follows the device's unity build (firmware/src/main.c) with the hardware
  * left out, as the firmware's own host simulator (host/amb_host.c) does: gfx.c, plat.h, Felucca's storage.c (on the NOR
  * image), the app's header, the screen reader (announce.c, nobody listening), the panel calibration (panel.c), the
- * device's plat.h implementation (plat_fm1.c), the project and the UI. The instrument (dsp/amb.c) is its own unit
- * (dub_amb.c). Left out, as in the other plat cores: USB audio (EN_UAC), the TRS MIDI jack (EN_TRS), the launch
- * animation (ui_splash), the battery (no reading: plat_battery -1, USB power shown).
+ * device's plat.h implementation (plat_fm1.c), the project (its container.c, the 1.5.0 frame store and the two sets
+ * the FM-1 comes with), the updater's handshake (ota.c: its decode buffer is the set protocol's too), the set protocol
+ * (setwire.c: the Set page's Store and Load, the Sets web page over SysEx) and the UI. The instrument (dsp/amb.c) is
+ * its own unit (dub_amb.c). Left out, as in the other plat cores: USB audio (EN_UAC), the TRS MIDI jack (EN_TRS), the
+ * launch animation (ui_splash), the battery (no reading: plat_battery -1, USB power shown).
  * Its version is a build-time define (EN_VERSION, "DEV" by default): the glue's VERSION (core_dub.cmake). */
 #include <math.h>
 #include <stdint.h>
@@ -25,8 +27,8 @@
 
 #define EN_HOST 1                         /* the device's .pool section off (plat.h EN_POOL) */
 #define EN_VERSION FM1CORE_VERSION
-#define EN_BUILD "v1.4.3 e89138a"         /* the Setup page's build line (build.py: the commit and the build's time) */
-#define FELUCCA_ID "FM-1_8010403"         /* the package identity: build.py --release 1.4.3 (FM-1_8 01 04 03) */
+#define EN_BUILD "v1.5.0 05b992a"         /* the Setup page's build line (build.py: the commit and the build's time) */
+#define FELUCCA_ID "FM-1_8010500"         /* the package identity: build.py --release 1.5.0 (FM-1_8 01 05 00) */
 #define FM1CORE_PL_SX 1                   /* the installer's M-UPGRADE identity, the screen reader (plat_sx.h) */
 #include "plat_hal.h"
 #include "plat_sx.h"
@@ -52,33 +54,46 @@ static int ann_wire_send(const uint8_t *p, uint32_t n)   /* never waits: no room
  * inside a call: common/ticks.h): the device's renamed away, the host simulator's (0 MHz) below */
 static uint32_t fm1_perf_cycles(void) { return 0; }
 static void fm1_clock_regs(uint32_t r[3]) { r[0] = r[1] = r[2] = 0; }
+/* its plat_boot_failed reads main_fm1.c's boot guard record: the glue's guard (plat_glue.h) is the one that counts, so
+ * the device's is renamed away (this record is never written) and the glue's is at the end of the file */
+static struct {
+    uint32_t magic, failed, pending;
+} bootguard;
 #define plat_clock_mhz fm1core_dub_clock_mhz_device
+#define plat_boot_failed fm1core_dub_boot_failed_device
 #include "app/plat_fm1.c"
+#undef plat_boot_failed
 #undef plat_clock_mhz
 uint32_t plat_clock_mhz(void) { return 0; }
 #include "app/project.c"
-#include "app/ui.c"
-#undef __attribute__
 
 /* ---------------------------------------------------------------- the managers' SysEx (plat_sx.h) --- */
 /* The installer (the firmware's web/amb_installer.html, the hub's) finds the unit by the M-UPGRADE identity:
- * main_fm1.c's loop runs the screen reader's frame, then ota_service (the firmware's ota.c, through
- * common/sysex_ota.h). The update key F0 22 24 35 7F F7 and UBOOT's F0 22 24 35 7D F7 are not taken (plat_sx.h): no
- * read requests follow (the installer times out), nothing is written, the core runs on. */
+ * main_fm1.c's loop runs the set protocol's frame (setwire.c, F0 7D 44 31: the firmware's web/dub1_sets.html and
+ * tools/dub1_set.py), the screen reader's, then ota_service (the firmware's ota.c, through common/sysex_ota.h). The
+ * update key F0 22 24 35 7F F7 and UBOOT's F0 22 24 35 7D F7 are not taken (plat_sx.h): no read requests follow (the
+ * installer times out), nothing is written, the core runs on. */
 #define FM1SX_OTA_C "../../cores/fm1-dub/firmware/src/ota.c"
 #define FM1SX_OTA_IN fm1core_pl_sxi
 #define FM1SX_OTA_OUT fm1core_pl_sxo
 #define FM1SX_OTA_MS() fm1_ms
 #include "sysex_ota.h"
+#define SXW_DEC ota_dec                   /* (main.c) the set protocol decodes into the updater's buffer */
+static int sxw_wire(const uint8_t *p, uint32_t n) { return ota_wire_send(p, n); }
+#include "app/setwire.c"
+#include "app/ui.c"
+#undef __attribute__
+
 static int fm1core_dub_sx_accept(const uint8_t *f, uint32_t n)
 {
-    return fm1sx_is_mupg(f, n) || FM1CORE_PL_SX_READER(f, n);
+    return fm1sx_is_mupg(f, n) || fm1core_pl_sx_is(f, n, SXW_H1, SXW_H2) || FM1CORE_PL_SX_READER(f, n);
 }
 static void fm1core_dub_sx_service(void)   /* main_fm1.c fm1_main, each pass (the update key's ota_req: not taken) */
 {
     const uint8_t *p;
     uint32_t n;
-    if (fm1sx_frame(&fm1core_pl_sxi, &p, &n) && ann_frame(p, n, fm1_ms))   /* a screen reader's, before the updater */
+    if (fm1sx_frame(&fm1core_pl_sxi, &p, &n) &&
+        (sxw_frame(p, n, fm1_ms) || ann_frame(p, n, fm1_ms)))   /* the sets', a screen reader's, before the updater */
         fm1sx_done(&fm1core_pl_sxi);
     ota_service();                        /* M-UPGRADE handshake (other SysEx is dropped) */
 }
@@ -94,7 +109,10 @@ static void fm1core_pl_flash_boot(void) {}
 static void fm1core_pl_app_boot(void)    /* main_fm1.c fm1_main */
 {
     en_init();
-    project_load();                       /* defaults when nothing (or another format) is saved */
+    project_load();                       /* defaults when nothing (or another format) is saved; the frame store read
+                                           * (1.4's save migrated, the two sets stored once), frames erased ahead */
+    while (fm1nor_stall_take())           /* (its erases: before audio_init on the device, so nothing to silence) */
+        ;
     project_apply();
 }
 static void fm1core_pl_ui_start(void)
@@ -118,14 +136,12 @@ static void fm1core_pl_uboot_say(uint32_t left)
         ui_say("UPDATE MODE", "CANCELLED");
     }
 }
-/* the lazy save now (ui.c autosave: a few seconds after a change, resting and quiet); while it plays the device never
- * erases (a flash erase silences the audio): deferred, as autosave waits */
+/* the lazy save now, as GLO held saves (ui.c do_save): while it plays only into a frame erased ahead (1.5.0: pages
+ * only, no gap), else PLAT_FS_BUSY, and PLAT_FS_HELD while a set comes in: deferred, autosave saves it later */
 static int fm1core_pl_sync(void)
 {
     if (!ui.dirty)
         return 1;
-    if (en_playing)
-        return 0;
     if (project_save() == 0) {
         ui.dirty = 0;
         ui.saved_t = plat_ms();
@@ -138,4 +154,7 @@ static void fm1core_pl_info(char *buf, uint32_t n)
 }
 
 #include "plat_glue.h"
+/* (plat.h) the boot before this one crashed or hung, as main_fm1.c's fm1_cstart counts it: the host's failed boots
+ * (boot_options), 0 after a normal power-on: project_load then takes the save before the last, erases nothing */
+int plat_boot_failed(void) { return fm1core_pl_guard.failed >= 1u; }
 #include "exit_end.h"
