@@ -11,7 +11,7 @@
 | `sidj` | SiDJ 1.4.0 (Thomas Jansson) | `cores/fm1-sidj` @ v1.4.0 | GPL-3.0-only (the SID engine GPL-2.0-or-later, the fonts OFL-1.1) |
 | `penumbra` | Penumbra 1.0 (Lunar Eclipse Forge) | `cores/Penumbra` @ v1.0 | GPL-3.0-only (Barlow, Terminus fonts: OFL-1.1) |
 | `mope1` | MOPE-1 0.3.0 (slothpallas) | `cores/mope-1` @ v0.3.0 | GPL-3.0-only (Barlow font: OFL-1.1) |
-| `perf1` | PERF-1 0.16.0 (deamonSLINKY) | `cores/PERF-1` @ v0.16.0 | GPL-3.0-only (fonts: OFL-1.1) |
+| `perf1` | PERF-1 1.1.0 (deamonSLINKY) | `cores/PERF-1` @ v1.1.0 | GPL-3.0-only (fonts: OFL-1.1) |
 | `carnacos` | Carnac OS 0.9.6 (OrbVorgis) | `cores/carnac-os` @ v0.9.6 (X0X in its own `x0x-firmware/`) | GPL-3.0-only (Barlow, Terminus fonts: OFL-1.1) |
 | `dub` | DUB-1 1.5.0 (Santiago Beguería) | `cores/fm1-dub` @ v1.5.0 | GPL-3.0-only (announce.c MIT; Barlow, Terminus fonts: OFL-1.1) |
 | `nachtfahrt` | NACHTFAHRT 1.0.0 (Cranky Man) | `cores/fm1-nachtfahrt` @ v1.0.0 | GPL-3.0-only (Pluck, SEA: MIT; the piano samples: CC0; Barlow, Terminus fonts: OFL-1.1) |
