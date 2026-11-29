@@ -379,3 +379,6 @@
 [submodule "stranger-synth"]
 	path = cores/stranger-synth
 	url = https://github.com/swtdr34mz-afk/STRANGER_SYNTH
+[submodule "six-machines"]
+	path = cores/six-machines
+	url = https://github.com/swtdr34mz-afk/SIX_MACHINES
