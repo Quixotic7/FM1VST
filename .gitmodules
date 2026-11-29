@@ -382,3 +382,6 @@
 [submodule "COLLAPSE"]
 	path = cores/COLLAPSE
 	url = https://github.com/swtdr34mz-afk/COLLAPSE
+[submodule "OFFWORLD"]
+	path = cores/OFFWORLD
+	url = https://github.com/swtdr34mz-afk/OFFWORLD
