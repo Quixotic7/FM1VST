@@ -394,3 +394,21 @@
 [submodule "OFFWORLD"]
 	path = cores/OFFWORLD
 	url = https://github.com/swtdr34mz-afk/OFFWORLD
+[submodule "monsun"]
+	path = cores/monsun
+	url = https://github.com/swtdr34mz-afk/MONSUN
+[submodule "problem-6"]
+	path = cores/problem-6
+	url = https://github.com/swtdr34mz-afk/PROBLEM-6
+[submodule "stranger-synth"]
+	path = cores/stranger-synth
+	url = https://github.com/swtdr34mz-afk/STRANGER_SYNTH
+[submodule "six-machines"]
+	path = cores/six-machines
+	url = https://github.com/swtdr34mz-afk/SIX_MACHINES
+[submodule "grain-piano"]
+	path = cores/grain-piano
+	url = https://github.com/swtdr34mz-afk/GRAIN_PIANO
+[submodule "chord-run"]
+	path = cores/chord-run
+	url = https://github.com/swtdr34mz-afk/CHORD_RUN
