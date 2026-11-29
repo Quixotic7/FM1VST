@@ -433,3 +433,6 @@
 [submodule "volna"]
 	path = cores/volna
 	url = https://github.com/MaxMaximoff/volna
+[submodule "cores/bourdon"]
+	path = cores/bourdon
+	url = https://github.com/kevinsint/bourdon
