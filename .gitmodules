@@ -436,3 +436,6 @@
 [submodule "cores/bourdon"]
 	path = cores/bourdon
 	url = https://github.com/kevinsint/bourdon
+[submodule "freitakt"]
+	path = cores/freitakt
+	url = https://github.com/StripedBear/freitakt
