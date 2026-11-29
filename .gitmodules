@@ -421,3 +421,6 @@
 [submodule "abyss"]
 	path = cores/abyss
 	url = https://github.com/Tentacletunes/abyss
+[submodule "obscuraline"]
+	path = cores/obscuraline
+	url = https://github.com/MammothCheese/obscuraline
