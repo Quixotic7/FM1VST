@@ -376,3 +376,6 @@
 [submodule "BA-55"]
 	path = cores/BA-55
 	url = https://github.com/swtdr34mz-afk/BA-55
+[submodule "RAND"]
+	path = cores/RAND
+	url = https://github.com/swtdr34mz-afk/RAND
