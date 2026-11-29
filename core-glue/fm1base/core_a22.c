@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The a22 core: A22 (https://github.com/abektes/a22, the pinned, unmodified submodule cores/a22, tag v0.1.0 = a8e6363,
+/* The a22 core: A22 (https://github.com/abektes/a22, the pinned, unmodified submodule cores/a22, tag v0.7.2 = 4350390,
  * MIT, derived from h1 by Jake Handy, with its submodules base = fm1-base and base/bsp = felucca-bsp, MPL-2.0) built as
- * one unit with the fm1-base glue (core-glue/fm1base/README.md). A22's fm1-base is c8e0599, h1's: this unit is h1's
+ * one unit with the fm1-base glue (core-glue/fm1base/README.md). A22's fm1-base is 3039770, newer than h1's: this unit is h1's
  * (core_h1.c, itself after core_sy1.c) with A22's names; the core keeps h1's h1_* entry points. No app SysEx, no
  * lib/touch.c (no APP_TOUCH). The USB MIDI host (fm1.toml usb_host) is not built (FM1B_USB_HOST 0: fm1-base's stubs,
  * the port stays a device), nor USB audio in; the loop's own ring (app.c, 0xC8000..0xDBFFF) is on the NOR image.
@@ -14,9 +14,13 @@
  * panel in; the sound, the lights and the picture's changed rectangles out). The instruments, the sequencer and the
  * drawing are fm1.toml's "o2" units (core/*.c), their own units.
  *
- * app.c's three reaches past plat.h, on the device's paths (PLAT_HOST off), with the host's answers:
+ * app.c's reaches past plat.h and its one busy wait, on the device's paths (PLAT_HOST off), with the host's answers:
  *   - app/hw/panel.h hw_panel_done (FM1_LCD_SPI_CON's done bit) and device/lcd.c's lcd_busy: the plat HAL's lcd_blit
  *     writes the panel's RAM at once, so no transfer is ever running (lcd_busy 0, the done bit set);
+ *   - plat_ticks24 in ring_go (the tape's page write waits for the render just after it, at most a block and 1 ms: the
+ *     device's answer to a page program that holds the interrupts off): simulated time stands still inside a call and
+ *     no render comes while the main loop waits (the firmware's own host build leaves the wait out: PLAT_HOST), so
+ *     app.c's reads of the clock each move it on by 10 us (common/ticks.h fm1t_ticks24_spin) and the wait runs out;
  *   - main_fm1.c's bootguard.failed (a start after one that died in its first 30 s leaves the saved state alone): the
  *     plat glue's boot guard (fm1core_pl_guard.failed, set by fm1core_pl_boot_options), copied in before app_init.
  *
@@ -25,8 +29,8 @@
  * plat_core() 1 while it runs; it is never given up or barred. The render's sums are the same as on a two-core FM-1.
  * fm1-base's device half (cpu2.c) is not built; plat_fm1.c's plat_core is renamed away.
  *
- * A22's version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 0.1.0's: "0.1.0" and
- * FM-1_4122000100 (fm1.toml id_prefix FM-1_4122 + 00 01 00); core_a22.cmake derives both from its VERSION.
+ * A22's version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 0.7.2's: "0.7.2" and
+ * FM-1_4122000702 (fm1.toml id_prefix FM-1_4122 + 00 07 02); core_a22.cmake derives both from its VERSION.
  *
  * THE MANAGERS (core-glue/plat/plat_sx.h): fm1-base's main loop (base/device/main_fm1.c fm1_main) gives each SysEx
  * frame to the screen reader (announce.c, 7D 53 52), the log readout (7D 4C 47: "no crash recorded", then "end") and
@@ -169,7 +173,10 @@ static struct {
     uint32_t failed;
 } bootguard;
 static void fm1core_a22_guard_in(void);
+static uint32_t fm1core_a22_ticks24(void) { return fm1t_ticks24_spin(10u); }   /* (ring_go's wait: the header) */
+#define plat_ticks24 fm1core_a22_ticks24
 #include "app.c"                          /* (the device's paths: PLAT_HOST off) */
+#undef plat_ticks24
 #undef lcd_busy
 #undef FM1_LCD_SPI_CON
 #undef __attribute__
@@ -249,6 +256,7 @@ static void fm1core_a22_rd(void)
 
 static void fm1core_pl_flash_boot(void)  /* fm1_main: nothing (no backup.c: no restore record) */
 {
+    fm1nor_set_stall_ms(0);               /* (app.h FM1B_ERASE_SLICED: the sound goes on through each erase) */
     ota_boot_cleanup();
 }
 static void fm1core_pl_app_boot(void)    /* base/device/main_fm1.c fm1_main */
@@ -285,8 +293,8 @@ static void fm1core_pl_uboot_say(uint32_t left)
         app_say("UPDATE MODE", "CANCELLED");
     }
 }
-/* the lazy save now: app_frame's save (the state changed and no voice sounding: saving erases flash) without its
- * wait; while a voice sounds: deferred */
+/* the lazy save now: app_frame's save (there only in silence, h1_quiet, or right after SAVE: saving erases flash)
+ * without its wait; while a voice sounds: deferred */
 static int fm1core_pl_sync(void)
 {
     uint32_t size;
