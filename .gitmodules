@@ -382,3 +382,6 @@
 [submodule "six-machines"]
 	path = cores/six-machines
 	url = https://github.com/swtdr34mz-afk/SIX_MACHINES
+[submodule "grain-piano"]
+	path = cores/grain-piano
+	url = https://github.com/swtdr34mz-afk/GRAIN_PIANO
