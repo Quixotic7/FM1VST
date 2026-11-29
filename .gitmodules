@@ -376,3 +376,6 @@
 [submodule "nyma"]
 	path = cores/nyma
 	url = https://github.com/Tentacletunes/nyma
+[submodule "abyss"]
+	path = cores/abyss
+	url = https://github.com/Tentacletunes/abyss
