@@ -24,12 +24,14 @@
  *   the LCD        the ST7789's RAM (matryoshka_hal.h), big-endian as sent; dark while the panel is off
  *   the flash      common/nor.c's 1 MiB image (A), the device's offsets and formats: the patch bank and the settings
  *                  (slotstore.c), the preset store (presetstore.c), as the firmware writes them. flash_sync writes the
- *                  global tempo's settings record now (main.c tempo_poll's, due 5 s after the last change)
+ *                  global tempo's settings record now (main.c tempo_poll's, due 5 s after the last change). The font
+ *                  area (1.26, font_area.c) is read from the font built in (matryoshka_hal.h), not from the image: its
+ *                  sectors may hold a patch of an older save until the boot moves it (slotstore.c pt_claim)
  *   USB MIDI       the firmware's emulator build (M1_EMU_MIDI=1, usb.c m1_emu_mb): midi_in puts the packets into the
  *                  mailbox, usb_poll moves them into the firmware's rings as EP1 would (its own flow control: SysEx held
  *                  while a frame waits), SysEx frames to the main loop's host_poll: the editor's protocol (proto.c,
  *                  F0 7D 4D 31 ..: HELLO -> INFO, the patch upload, STORE, the bank) and the M-UPGRADE handshake (ota.c:
- *                  the identity FM-1_7012401); midi_out_take reads the mailbox's out ring (SysEx first, never split)
+ *                  the identity FM-1_7013001); midi_out_take reads the mailbox's out ring (SysEx first, never split)
  *   updates        the update key (F0 22 24 35 7F F7, usb.ota_req) and the UBOOT key (F0 22 24 35 7D F7, usb.uboot_req)
  *                  are cleared after each interrupt: no update and no chip boot inside a core. An installer gets the
  *                  identity, then no session
@@ -271,8 +273,9 @@ void fm1core_mt_tick(uint32_t ms)
     fm1core_mt_pass();
 }
 /* Matryoshka: the device page's four bars (pages_ui.c pages_draw -> bars_get -> pages_row, bar_row draws name, num and
- * unit), also on GLO's settings tabs drawn as a device page (menu_tab_page). The unit after the number, a space between.
- * Nothing: the loading screen (booting), a help card, the menu's INFO / MANUAL, SEQ, SONG, ENV, FX and the sandbox page
+ * unit), also on GLO's settings tabs drawn as a device page (menu_tab_page), the SEQ page's lock view (seq_lv) and, as any
+ * device, the effects of the FX drawers (1.26; the FX page before them is gone). The unit after the number, a space between.
+ * Nothing: the loading screen (booting), a help card, the palette's overview, the menu's INFO / MANUAL, SEQ, SONG, ENV and the sandbox page
  * (ui.c view_draw's other branches), and a frame whose page list is due to be rebuilt (pages_ensure: not called here). */
 #include "rd_cols.h"
 static void fm1core_matryoshka_rd(void)
@@ -281,8 +284,8 @@ static void fm1core_matryoshka_rd(void)
     const uint8_t *src;
     uint32_t len, k;
     rdc_begin();
-    if (booting || help_on || (page == PAGE_MENU && !menu_page()) || page == 8u || page == 11u || page == PAGE_ENV ||
-        page == PAGE_FX || (sb_on && page == 0u))
+    if (booting || help_on || pal_view || (page == PAGE_MENU && !menu_page()) || (page == PAGE_SEQ && !seq_lv) ||
+        page == PAGE_SONG || page == PAGE_ENV || (sb_on && page == 0u))
         return;
     src = pages_src(&len);                                /* (pages_ensure's test: a rebuild waits for the next frame) */
     if (pg_built_gen != pages_gen() || (src && pages_at(src, len) != pg_built_at))

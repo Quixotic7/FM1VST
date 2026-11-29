@@ -15,7 +15,9 @@
  *              by the glue from the panel; the scan (fm1_input_tick) is the glue's; the LED planes as the device's
  *   audio      ALNK0: a half buffer always pending; fm1_audio_free_half the half the glue's audio() is about to play
  *   ADC        MASTER (ch 4) the panel's pot 0..1023, the battery (ch 3) full
- *   flash      fl_*_ram on common/nor.c's 1 MiB image, with the real driver's range rule (FL_RANGE_OK) and returns
+ *   flash      fl_*_ram on common/nor.c's 1 MiB image, with the real driver's range rule (FL_RANGE_OK) and returns;
+ *              the read window (FM1_XIP) is the font area alone (font_bc.h, font_area.c): the firmware's font image,
+ *              built in, as the installer would have written it
  *   LCD        an ST7789 by its commands: CASET / RASET / RAMWR into a 240 x 240 panel RAM, big-endian as sent
  *   USB        the SIE answers (fm1_usb_sie_done), nothing more: the build is M1_EMU_MIDI=1 (usb.c's mailbox instead
  *              of EP1, as the firmware's emulator build), which the glue fills and drains
@@ -173,6 +175,7 @@ static int32_t fm1_adc_read(uint32_t ch) { return ch == FM1_ADC_MASTER ? fm1core
 #define RAMFN
 #define RAMINL static inline
 #define FL_FAR(fn) (fn)
+#define FL_FONT_LO      0x00093000u
 #define FL_DATA_LO      0x00097000u
 #define FL_DATA_HI      0x000E0000u
 #define FL_GLOB_LO      0x000FC000u
@@ -183,16 +186,26 @@ static int32_t fm1_adc_read(uint32_t ch) { return ch == FM1_ADC_MASTER ? fm1core
 #define FL_AUTO_HI      0x000E7000u
 #define FL_VBANK_LO     0x000E7000u
 #define FL_VBANK_HI     0x000E8000u
+#define FL_FACT_LO      0x000EA000u
+#define FL_FACT_HI      0x000FC000u
 #define FL_IN(off, n, lo, hi) ((uint32_t)(off) >= (lo) && (uint32_t)(off) <= (hi) && \
                                (uint32_t)(n) <= (hi) - (uint32_t)(off))
-#define FL_STORE_OK(off, n) (FL_IN(off, n, FL_DATA_LO, FL_DATA_HI) || FL_IN(off, n, FL_GLOB_LO, FL_GLOB_HI) || \
+#define FL_STORE_OK(off, n) (FL_IN(off, n, FL_FONT_LO, FL_DATA_HI) || FL_IN(off, n, FL_FACT_LO, FL_GLOB_HI) || \
                              FL_IN(off, n, FL_AUTO_LO, FL_VBANK_HI))
 #ifndef FL_RANGE_OK
 #define FL_RANGE_OK(off, n) (FL_STORE_OK(off, n) || FL_IN(off, n, FL_OTA_LO, FL_OTA_HI))
 #endif
-#define FM1_XIP(off) (fm1nor_image + (uint32_t)(off))
-#define FL_XIP(off) FM1_XIP(off)
-static inline const uint8_t *fm1_xip_ptr(uint32_t off) { return fm1nor_image + off; }
+/* The read window: the firmware reads only the font area through it (font_bc.h's tables, font_area.c's check), 10
+ * sectors outside the firmware that the installer writes: 0x93000 (4 sectors), 0xD0000 (3), 0xFC000 (3). Here they are
+ * the image of the same release, built in and read only, never the NOR image (whose 0xD0000 .. 0xD2FFF may hold an
+ * older save's patches until the boot moves them). The editor's FONT command still writes the NOR image. */
+static const uint8_t fm1core_mt_font[10u * 0x1000u] __attribute__((aligned(4))) = {
+#embed "../../cores/matryoshka/web/public/firmware/matryoshka-font.bin"
+};
+#define FM1_XIP(off) (fm1core_mt_font + ((uint32_t)(off) >= 0xFC000u ? (uint32_t)(off) - 0xFC000u + 0x7000u : \
+                                         (uint32_t)(off) >= 0xD0000u ? (uint32_t)(off) - 0xD0000u + 0x4000u : \
+                                         (uint32_t)(off) - 0x93000u))
+static inline const uint8_t *fm1_xip_ptr(uint32_t off) { return FM1_XIP(off); }
 /* fm1_flash_id.h (1.11.0): the two 1 MiB parts the FM-1 ships with */
 #define FL_JEDEC_PUYA 0x856014u
 #define FL_JEDEC_UCUN 0xB36014u
