@@ -370,3 +370,12 @@
 [submodule "burger-studio"]
 	path = cores/burger-studio
 	url = https://github.com/perawoga2-coder/Fm1sampa
+[submodule "FM-1-Again"]
+	path = cores/FM-1-Again
+	url = https://github.com/PolarPatch/FM-1-Again
+[submodule "CRT-4"]
+	path = cores/CRT-4
+	url = https://github.com/devrvega/CRT-4
+[submodule "noeulim"]
+	path = cores/noeulim
+	url = https://github.com/Uendeligh/noeulim-fm1-source
