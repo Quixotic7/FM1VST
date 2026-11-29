@@ -370,3 +370,6 @@
 [submodule "burger-studio"]
 	path = cores/burger-studio
 	url = https://github.com/perawoga2-coder/Fm1sampa
+[submodule "monsun"]
+	path = cores/monsun
+	url = https://github.com/swtdr34mz-afk/MONSUN
