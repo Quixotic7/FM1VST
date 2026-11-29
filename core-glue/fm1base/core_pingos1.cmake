@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# PING OS-1 1.0.1 (https://github.com/PINGAUDIO/PING-OS-1, tag v1.0.1 = f7d840a; PING AUDIO's four-track rhythm
+# PING OS-1 1.0.2 (https://github.com/PINGAUDIO/PING-OS-1, tag v1.0.2 = 2101ff5; PING AUDIO's four-track rhythm
 # synthesis engine: 69 drum and synth models, 23 effects, a step sequencer; MPL-2.0, with Felucca's engines (MIT, the
 # FM6 engine MPL-2.0 by grant, its msfa core Apache-2.0) and Mutable Instruments' Plaits / stmlib ports (MIT), on
 # PING AUDIO's fork of fm1-base and felucca-bsp, MPL-2.0, submodules base and base/bsp): the fm1-base glue
@@ -13,10 +13,10 @@
 # words (app/words.tsv) and the app's own generator (gen_wordmark.py: the splash's Jost wordmark, ping_font.h); one
 # Python expression, run in app/ (GEN_ROOT), fm1-base's tools from ../base/tools. Not gated.
 set(_pg ${CMAKE_SOURCE_DIR}/cores/PING-OS-1)
-set(_pg_ver 1.0.1)
-# build.py --release 1.0.1 (the release's ping-os-1-1.0.1.fwsc): APP_VERSION "1.0.1", the identity fm1.toml id_prefix
+set(_pg_ver 1.0.2)
+# build.py --release 1.0.2 (the release's ping-os-1-1.0.1.fwsc): APP_VERSION "1.0.2", the identity fm1.toml id_prefix
 # FM-1_888 + 01 00 01
-set(_pg_id FM-1_888010001)
+set(_pg_id FM-1_888010002)
 set(_pg_gen "(lambda b: (setattr(b, 'APP', b.Path('.').resolve()), setattr(b, 'CONF', b.read_conf(b.APP / 'fm1.toml')), setattr(b, 'GEN', b.APP / 'build' / 'gen'), b.generate()))(__import__('sys').path.insert(0, '../base/tools') or __import__('build'))")
 # fm1.toml o2, in its order (app/../engine/: the submodule's engine/)
 set(_pg_o2 engine/ch_core.c engine/ch_params.c engine/ch_mods.c engine/ch_material.c engine/ch_fx.c engine/ch_grain.c
