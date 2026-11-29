@@ -3,7 +3,8 @@
  * both (sikken_hal.h is their HAL). A core's unit defines, before it includes bringup.c and then this file:
  *   SIKKEN_PAGE_NAME()   the current page's name, a const char * (the dump, ui_info)
  *   SIKKEN_PROJECT       the project slot shown or browsed (the dump)
- * and may define FM1CORE_SK_HOLD_MS, the shortest button press (default 40 ms: a tap shorter than the main loop's button
+ * and may define SIKKEN_TIMER5() (what else TIMER5 does in a ms, fm1_in.frames included: RUPTURE's touch ADC),
+ * SIKKEN_STALL_MS (the NOR's erase stall, common/nor.h) and FM1CORE_SK_HOLD_MS, the shortest button press (default 40 ms: a tap shorter than the main loop's button
  * poll would be lost).
  * See core_rupture.c's header for what runs in the place of the device's interrupts. */
 #ifndef SIKKEN_PAGE_NAME
@@ -76,6 +77,9 @@ void fm1core_sk_init(int demo)
     fm1core_sk_ms = 0;
     if (!fm1core_sk_guard_set)            /* a power-on: no history (bringup.c's first boot_begin sets the magic) */
         memset(&etch_boot, 0, sizeof etch_boot);
+#ifdef SIKKEN_STALL_MS
+    fm1nor_set_stall_ms(SIKKEN_STALL_MS);
+#endif
     fm1nor_open();                        /* (common/nor.c: erased, then the stage or the file) */
     fm1core_sk_co = fm1coro_new(fm1core_sk_main, NULL, 0);
     if (!fm1core_sk_co) {
@@ -135,7 +139,11 @@ void fm1core_sk_tick(uint32_t ms)
     fm1_in.notes = fm1core_sk_in_key;
     for (i = 0; i < FM1_NENC; i++)
         fm1_in.enc_steps[i] = (int16_t)(fm1_in.enc_steps[i] + fm1p_take_enc(p, i));
+#ifdef SIKKEN_TIMER5
+    SIKKEN_TIMER5();
+#else
     fm1_in.frames++;
+#endif
 }
 
 /* ------------------------------------------------------- the main loop --- */
