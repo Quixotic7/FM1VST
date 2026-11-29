@@ -385,3 +385,6 @@
 [submodule "grain-piano"]
 	path = cores/grain-piano
 	url = https://github.com/swtdr34mz-afk/GRAIN_PIANO
+[submodule "chord-run"]
+	path = cores/chord-run
+	url = https://github.com/swtdr34mz-afk/CHORD_RUN
