@@ -376,3 +376,6 @@
 [submodule "CRT-4"]
 	path = cores/CRT-4
 	url = https://github.com/devrvega/CRT-4
+[submodule "noeulim"]
+	path = cores/noeulim
+	url = https://github.com/Uendeligh/noeulim-fm1-source
