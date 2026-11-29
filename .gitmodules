@@ -424,3 +424,12 @@
 [submodule "obscuraline"]
 	path = cores/obscuraline
 	url = https://github.com/MammothCheese/obscuraline
+[submodule "dog5"]
+	path = cores/dog5
+	url = https://github.com/vincentzsk-prod/dog5
+[submodule "baile-fm1"]
+	path = cores/baile-fm1
+	url = https://github.com/saulofilho/baile-fm1
+[submodule "volna"]
+	path = cores/volna
+	url = https://github.com/MaxMaximoff/volna
