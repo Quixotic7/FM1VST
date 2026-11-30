@@ -439,3 +439,6 @@
 [submodule "freitakt"]
 	path = cores/freitakt
 	url = https://github.com/StripedBear/freitakt
+[submodule "elixir"]
+	path = cores/elixir
+	url = https://github.com/dmajka/elixir
