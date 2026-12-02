@@ -31,14 +31,18 @@ static uint32_t now_ms(void)
 #endif
 
 static rfm_mac_t *g_mac;
-static int g_events;
+static int g_events, g_by_type[6];
 
 static void on_event(void *ctx, const rfm_event_t *ev)
 {
-    static const char *const T[] = {"key", "button", "encoder", "master", "press"};
+    static const char *const T[] = {"?", "key", "button", "encoder", "master", "pressure"};   /* RFM_EV_* (1-based) */
+    const unsigned t = ev->type <= RFM_EV_PRESS ? ev->type : 0u;
     (void)ctx;
     g_events++;
-    printf("  event: %s %u value %d%s\n", ev->type < 5 ? T[ev->type] : "?", (unsigned)ev->index, (int)ev->value,
+    g_by_type[t]++;
+    if ((ev->type == RFM_EV_MASTER || ev->type == RFM_EV_PRESS) && g_by_type[t] % 8 != 1)
+        return;                                  /* (a sweep: the first and every 8th) */
+    printf("  event: %s %u value %d%s\n", T[t], (unsigned)ev->index, (int)ev->value,
            ev->source ? " (panel correction)" : "");
 }
 static void on_state(void *ctx, int state, const char *why)
@@ -132,6 +136,8 @@ int main(int argc, char **argv)
            (unsigned)st.frames, (unsigned)st.acks, st.acks ? (unsigned)(st.ack_ms_sum / st.acks) : 0u,
            (unsigned)st.ack_ms_max, (unsigned)st.ack_timeouts, (unsigned)st.decode_errs, (unsigned)st.wire_bytes,
            g_events, (unsigned)st.sessions, (unsigned)st.lost);
+    printf("remote_probe: events by type: keys %d, buttons %d, encoders %d, master %d, pressure %d\n", g_by_type[1],
+           g_by_type[2], g_by_type[3], g_by_type[4], g_by_type[5]);
     if (rfm_session_hello(s))
         printf("remote_probe: the unit answered HELLO\n");
     rfm_mac_free(g_mac);

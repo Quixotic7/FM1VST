@@ -21,9 +21,11 @@ README's "Windows" section): Visual Studio 2022 (the Build Tools are enough) and
   discovery follows the macOS rule, the unit's USB IDs (1209:0001) read from the device tree (a port's PnP interface,
   then its parents; a stock FM-1 is never touched; ports without USB IDs by their "FM-1" name), frames over SysEx (no
   libusb bulk yet). Tried with a unit on RemoteFM1 (USB, Windows 11's MIDI Services): found by HELLO, 479 frames in
-  30 s all acknowledged (mean 26 ms, max 31), no decode errors, the session ended cleanly; the unit's own panel
-  events were not exercised. `tools/remote_probe` (`cmake --build .. --target remote_probe`) runs that check
-  against a unit without the plugin; `FM1VST_REMOTE_DEBUG=1` prints each port's USB IDs and whether it is a candidate.
+  30 s all acknowledged (mean 26 ms, max 31), no decode errors, the session ended cleanly; the unit's panel came back:
+  the encoders (detents) and MASTER (its 0..1023 sweep) as events; no key or button messages were seen in two
+  runs (WinMM showed none at all: not confirmed either way). `tools/remote_probe` (`cmake --build .. --target remote_probe`) runs that check
+  against a unit without the plugin; `FM1VST_REMOTE_DEBUG=1` prints each port's USB IDs and whether it is a candidate, and every short
+  message the unit sends.
 - **Copy screen** puts the image on the Windows clipboard (CF_DIB and PNG; tests use private in-process stores,
   never the system clipboard). **Video recording** stays macOS only (AVFoundation): elsewhere the Standalone offers
   none of it. **Show to editors** needs virtual MIDI ports, which Windows does not have.

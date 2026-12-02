@@ -41,6 +41,7 @@
 typedef struct {
     HMIDIIN h;
     uint16_t tag;
+    int debug;                               /* FM1VST_REMOTE_DEBUG: print the unit's short messages */
     volatile LONG closing;
     MIDIHDR hdr[CM_NBUF];
     char *mem[CM_NBUF];
@@ -302,6 +303,8 @@ static void CALLBACK in_cb(HMIDIIN h, UINT msg, DWORD_PTR inst, DWORD_PTR p1, DW
         b[1] = (uint8_t)((p1 >> 8) & 0xFF);
         b[2] = (uint8_t)((p1 >> 16) & 0xFF);
         len = short_len(b[0]);
+        if (in->debug && b[0] != 0xFE && b[0] != 0xF8)  /* (FM1VST_REMOTE_DEBUG: every message the unit sends) */
+            fprintf(stderr, "remote: in %02X %02X %02X\n", b[0], b[1], b[2]);
         if (len)
             rxq_push(in->q, in->tag, b, len);
     } else if (msg == MIM_LONGDATA) {
@@ -330,6 +333,7 @@ int cm_connect(cm_t *c, uint32_t src, uint16_t tag)
         return -1;
     in->q = c->q;
     in->tag = tag;
+    in->debug = getenv("FM1VST_REMOTE_DEBUG") != NULL;
     if (midiInOpen(&in->h, idx, (DWORD_PTR)in_cb, (DWORD_PTR)in, CALLBACK_FUNCTION) != MMSYSERR_NOERROR) {
         free(in);
         return -1;
