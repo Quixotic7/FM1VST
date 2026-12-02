@@ -44,6 +44,25 @@ README's "Windows" section): Visual Studio 2022 (the Build Tools are enough) and
   `-DFM1_GOLDEN_CHECKS` (off on Windows) builds the golden checks' POSIX host sims; `rfm1_ep_choralroot` (it forks)
   is not run on Windows.
 
+### .rfm1 firmwares in the plugin
+
+The plugin runs `.rfm1` firmwares ([docs/RFM1-FORMAT.md](docs/RFM1-FORMAT.md)), the format the RemoteFM1 apps run,
+on a third engine beside Native and Emulated: **the .rfm1 engine** (`core-glue/rfm1`, `rfm1.fm1core`: the cart in
+wasm3 v0.5.0, behind the core ABI; the panel is the cart's own memory). On macOS and Windows alike.
+
+- **The browser** lists RemoteFM1FW's release (its `SHA256SUMS`, the cards from `catalog/catalog.json`; 152 files
+  today) beside the native cores and the Hub, with an RFM1 badge and an ".rfm1" engine filter; a pick downloads the file
+  through the Hub's service (the SHA-256 checked, cached), or runs it from the cache at once. **Your own .rfm1** (the
+  firmware page's "Open...") is kept in `<fm1emu>/rfm1/user`. A firmware with several engines starts native, else
+  .rfm1, else emulated.
+- A **Fantasy CFW** cart (Elasticat's `.rfm1`) gets the RemoteFM1 folder and the live input as a native one does.
+- The state keeps the cart by id, version and SHA-256 (a project reopened offline finds it in the cache or your
+  files) and its flash; the working flash, presets and backups are per cart (`<fm1emu>/rfm1/<id>`).
+- wasm3 interprets: on an Intel Xeon W-2275, Felucca's `.rfm1` runs at 13x real time, ChoralRoot's 5.7x, Elasticat's
+  4.2x (core-glue/rfm1/README.md). Not served yet: more outputs (aout1), readouts (rd1), ep1, tk1.
+- Tests: `core_conformance_rfm1`, `fantasy_test_rfm1`, `rfm1_plugin_test` (your file, the state, a Fantasy cart, the
+  catalog and a download, a bad file); the `.rfm1` files they use are machine-local (`build-fm1emu/rfm1/`).
+
 ### Fantasy CFWs, native
 
 A Fantasy CFW ([docs/VIRTUAL-CARTS.md](docs/VIRTUAL-CARTS.md)) now runs as a native core in the plugin, with its

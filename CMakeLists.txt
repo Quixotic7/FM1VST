@@ -269,7 +269,7 @@ juce_add_plugin(FM1VST
     AU_COPY_DIR "${FM1_AU_DIR}")
 target_sources(FM1VST PRIVATE plugin/Processor.cpp plugin/Tier2Parameter.cpp plugin/HostRefresh.cpp plugin/Editor.cpp plugin/Theme.cpp
                               plugin/PanelComponent.cpp plugin/RemoteLink.cpp plugin/Look.cpp plugin/Widgets.cpp plugin/Sheet.cpp
-                              plugin/StandaloneHooks.cpp plugin/Hub.cpp plugin/EmuClock.cpp plugin/EditorPort.cpp
+                              plugin/StandaloneHooks.cpp plugin/Hub.cpp plugin/Rfm1Catalog.cpp plugin/EmuClock.cpp plugin/EditorPort.cpp
                               plugin/ScreenCapture.cpp plugin/VideoCapture.cpp)
 # copy the screen (plugin/ScreenCapture.h): the image clipboard is NSPasteboard's (JUCE's is text only)
 if(APPLE)
@@ -614,6 +614,27 @@ target_compile_definitions(tier2_test PRIVATE $<TARGET_PROPERTY:FM1VST,COMPILE_D
 add_dependencies(tier2_test ${FM1_CORE_TARGETS})
 add_test(NAME tier2_test COMMAND tier2_test)
 set_tests_properties(tier2_test PROPERTIES SKIP_RETURN_CODE 77)   # (FM1_TIER2_SLOTS 0: nothing to test; or a public build)
+
+# .rfm1 firmwares in the plugin (tests/rfm1_plugin_test.cpp): your own file, the state, a Fantasy CFW cart, the catalog
+# from a file:// fixture and a download through the Hub's service, a bad file. The .rfm1 files are machine-local
+# (RemoteFM1FW's release: core-glue/rfm1/core.cmake's FM1_RFM1_TEST_FILE / FM1_RFM1_FANTASY_FILE); 77 without them
+add_executable(rfm1_plugin_test tests/rfm1_plugin_test.cpp)
+target_compile_options(rfm1_plugin_test PRIVATE ${FM1_TEST_COMPAT})
+target_link_libraries(rfm1_plugin_test PRIVATE FM1VST fm1engine)
+target_include_directories(rfm1_plugin_test PRIVATE $<TARGET_PROPERTY:FM1VST,INCLUDE_DIRECTORIES>)
+target_compile_definitions(rfm1_plugin_test PRIVATE $<TARGET_PROPERTY:FM1VST,COMPILE_DEFINITIONS>
+    FM1_SCRATCH_DIR="${CMAKE_BINARY_DIR}/rfm1_plugin_test_home")
+if(TARGET rfm1_core)
+    add_dependencies(rfm1_plugin_test rfm1_core)
+endif()
+if(APPLE)
+    target_link_libraries(rfm1_plugin_test PRIVATE "-framework CoreFoundation")
+endif()
+if(TARGET rfm1_core AND elasticat IN_LIST FM1_CORE_IDS)
+    get_property(_ec_glue GLOBAL PROPERTY FM1_CORE_GLUE_elasticat)
+    add_test(NAME rfm1_plugin_test COMMAND rfm1_plugin_test ${FM1_RFM1_TEST_FILE} ${FM1_RFM1_FANTASY_FILE} ${_ec_glue}/test_folder)
+    set_tests_properties(rfm1_plugin_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600)
+endif()
 
 # the eight physical knobs as host parameters, following the firmware's screens (headless, as tier2_test)
 add_executable(knob_test tests/knob_test.cpp)

@@ -243,7 +243,7 @@ static const fm1core_t *open_core(const std::string &path, void **handle, std::s
 static std::string str(const char *s) { return s ? s : ""; }
 
 // "needs=fs1;wants=ain1;folders=audio:r,data:rw" (fm1core.h FM1CORE_FANTASY_SYMBOL)
-static void parse_fantasy(const std::string &m, CoreInfo &out)
+void CoreLoader::parse_fantasy(const std::string &m, CoreInfo &out)
 {
     out.fantasy = true;
     size_t i = 0;
@@ -305,7 +305,7 @@ bool CoreLoader::probe(const std::string &path, CoreInfo &out, std::string *erro
     // a Fantasy CFW built natively (fm1core.h FM1CORE_FANTASY_SYMBOL): its manifest's needs, wants and folders
     if (auto f = reinterpret_cast<fm1core_fantasy_fn>(mod_sym(h, FM1CORE_FANTASY_SYMBOL)))
         if (const char *m = f())
-            parse_fantasy(m, out);
+            CoreLoader::parse_fantasy(m, out);
     unload(h);                   // nothing was initialised: no shutdown needed
     return true;
 }

@@ -62,6 +62,9 @@ public:
     // the shared RemoteFM1 folder's default (docs/VIRTUAL-CARTS.md 3): ~/Music/RemoteFM1 on macOS,
     // Documents\RemoteFM1 on Windows ($FM1EMU_HOME/RemoteFM1 when set); not created here
     static std::string shared_folder_default();
+    // fm1core_fantasy's line ("needs=..;wants=..;folders=..") into out's fantasy fields (fantasy set): the probe's, and a
+    // host's after an engine loaded its cart (the .rfm1 engine: the symbol answers only then)
+    static void parse_fantasy(const std::string &line, CoreInfo &out);
 
     // every *.fm1core in dirs (not recursive), in the order given, each probed once (loaded, its descriptor read,
     // unloaded); a file that fails to load or has another ABI is skipped and reported in errors (if given)

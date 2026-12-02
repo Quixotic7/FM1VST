@@ -603,9 +603,9 @@ FM1VST builds on Windows 10 / 11 (x64) as a **VST3** and a **Standalone** (no AU
 
 ```powershell
 git submodule update --init --recursive remote/RemoteFM1 cores/elasticatfm1 cores/grimm cores/ChoralRootFM1 `
-    cores/CoralFlower cores/PurpleMonkeyFM1 cores/Felucca cores/melodee           # (or every firmware)
+    cores/CoralFlower cores/PurpleMonkeyFM1 cores/Felucca cores/melodee cores/fm1-emu   # (or every firmware)
 powershell -ExecutionPolicy Bypass -File tools\win\configure.ps1 -Build build-win `
-    "-DFM1_ONLY_CORES=elasticat;grimm;choralroot;felucca;melodee" "-DFM1_SKIP_CORES=tessera"
+    "-DFM1_ONLY_CORES=elasticat;grimm;choralroot;felucca;melodee;fm1emu;rfm1" "-DFM1_SKIP_CORES=tessera"
 powershell -ExecutionPolicy Bypass -File tools\win\build.ps1 -Build build-win
 ctest --test-dir build-win --output-on-failure
 ```
@@ -620,6 +620,11 @@ folder defaults to `Documents\RemoteFM1`.
 The firmwares' host code is built unmodified: what it includes from POSIX and macOS (`pthread.h`, `unistd.h`,
 `os/lock.h`, `clock_gettime` ..) comes from `core-glue/common/win` (on the cores' include path on Windows, last;
 without `windows.h`, whose macros collide with firmware code). The generators run in Python's UTF-8 mode.
+
+The emulated firmwares (the fm1emu engine) need Rust (rustup's MSVC toolchain; `env.ps1` finds
+`%USERPROFILE%\.cargo\bin`); add `fm1emu` to `FM1_ONLY_CORES`. On x86-64 they run on fm1-emu's interpreter (its JIT is
+Apple silicon's): 0.3x real time on a Xeon W-2275, not playable yet. The `.rfm1` engine (`rfm1`, core-glue/rfm1) needs
+nothing more: add `rfm1` to `FM1_ONLY_CORES`.
 
 Differences from macOS: the coroutine is a Win32 fiber; Remote FM-1 runs over WinMM (SysEx only; the FM-1 found
 by its USB IDs, read from the device tree; `tools/remote_probe` checks a unit without the plugin); copy screen uses
