@@ -622,9 +622,10 @@ The firmwares' host code is built unmodified: what it includes from POSIX and ma
 without `windows.h`, whose macros collide with firmware code). The generators run in Python's UTF-8 mode.
 
 The emulated firmwares (the fm1emu engine) need Rust (rustup's MSVC toolchain; `env.ps1` finds
-`%USERPROFILE%\.cargo\bin`); add `fm1emu` to `FM1_ONLY_CORES`. On x86-64 they run on fm1-emu's interpreter (its JIT is
-Apple silicon's): 0.3x real time on a Xeon W-2275, not playable yet. The `.rfm1` engine (`rfm1`, core-glue/rfm1) needs
-nothing more: add `rfm1` to `FM1_ONLY_CORES`.
+`%USERPROFILE%\.cargo\bin`); add `fm1emu` to `FM1_ONLY_CORES`. On x86-64 they run on the x86-64 JIT that
+core-glue/fm1emu's patch 0005 adds to fm1-emu: Felucca 1.8.4 runs at 1.6x real time on a Xeon W-2275, where the
+interpreter ran at 0.3x (`FM1EMU_JIT=0` still picks the interpreter). The `.rfm1` engine (`rfm1`, core-glue/rfm1)
+needs nothing more: add `rfm1` to `FM1_ONLY_CORES`.
 
 Differences from macOS: the coroutine is a Win32 fiber; Remote FM-1 runs over WinMM (SysEx only; the FM-1 found
 by its USB IDs, read from the device tree; `tools/remote_probe` checks a unit without the plugin); copy screen uses

@@ -27,9 +27,11 @@ README's "Windows" section): Visual Studio 2022 (the Build Tools are enough) and
   against a unit without the plugin; `FM1VST_REMOTE_DEBUG=1` prints each port's USB IDs and whether it is a candidate, and every short
   message the unit sends.
 - **Emulated firmwares** (the fm1emu core, Rust: rustup's MSVC toolchain) build and run on Windows: Felucca 1.8.4
-  from the Hub passes the core's conformance (boot, screen, sound, the flash round trip, a double load). But fm1-emu's
-  JIT is AArch64 + macOS only, and its interpreter runs at 0.3x real time on an Intel Xeon W-2275 (0.4x at 240 MHz):
-  not playable on x86-64 until fm1-emu has an x86-64 JIT.
+  from the Hub passes the core's conformance (boot, screen, sound, the flash round trip, a double load).
+- **fm1-emu gets an x86-64 JIT** (core-glue/fm1emu/patches/0005, for Windows, Linux and macOS on x86-64): Felucca
+  1.8.4 at 360 MHz now runs at 1.6x real time on an Intel Xeon W-2275, where fm1-emu's interpreter ran at 0.3x
+  (upstream's JIT is AArch64 macOS only). It is checked against the interpreter (fm1-core's random-block tests and
+  `jit_check`: the same machine state every 10 ms); `FM1EMU_JIT=0` turns it off.
 - **Copy screen** puts the image on the Windows clipboard (CF_DIB and PNG; tests use private in-process stores,
   never the system clipboard). **Video recording** stays macOS only (AVFoundation): elsewhere the Standalone offers
   none of it. **Show to editors** needs virtual MIDI ports, which Windows does not have.

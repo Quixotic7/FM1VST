@@ -278,28 +278,76 @@ fn guard<R>(dflt: R, f: impl FnOnce() -> R) -> R {
 }
 
 // ------------------------------------------------------------------------------------------------ JIT memory
+/// The patches the build applied (core.cmake passes their numbers, "0001 0002 ..."; none in a plain cargo build).
+const PATCHES: &str = match option_env!("FM1EMU_PATCHES") {
+    Some(p) => p,
+    None => "",
+};
+
+const fn has_patch(id: &[u8; 4]) -> bool {
+    let b = PATCHES.as_bytes();
+    let mut i = 0;
+    while i + 4 <= b.len() {
+        if b[i] == id[0] && b[i + 1] == id[1] && b[i + 2] == id[2] && b[i + 3] == id[3] {
+            return true;
+        }
+        i += 1;
+    }
+    false
+}
+
+/// Does the fm1-core this module is built from compile a JIT for this host? Upstream's is AArch64 macOS only;
+/// patch 0005 adds the x86-64 one (Windows, Linux, macOS).
+const JIT_BUILT: bool = cfg!(all(target_arch = "aarch64", target_os = "macos"))
+    || (cfg!(all(target_arch = "x86_64", any(target_os = "windows", target_os = "linux", target_os = "macos")))
+        && has_patch(b"0005"));
+
+#[cfg(unix)]
 extern "C" {
     fn mmap(addr: *mut c_void, len: usize, prot: c_int, flags: c_int, fd: c_int, off: i64) -> *mut c_void;
     fn munmap(addr: *mut c_void, len: usize) -> c_int;
 }
+#[cfg(windows)]
+#[link(name = "kernel32")]
+extern "system" {
+    fn VirtualAlloc(addr: *mut c_void, size: usize, kind: u32, protect: u32) -> *mut c_void;
+    fn VirtualFree(addr: *mut c_void, size: usize, kind: u32) -> c_int;
+}
 
-/// Can this process map JIT memory (MAP_JIT)? fm1-core's JIT (crates/fm1-core/src/jit.rs CodeCache::new) needs
-/// it; in a hardened-runtime host without com.apple.security.cs.allow-jit the mmap fails, and fm1-core then tries
-/// again at every block it runs (Jit::new is retried while `jit` is None): the core turns the JIT off instead.
+/// Can this process map executable memory the JIT can write? fm1-core's code caches need it (jit.rs / patch
+/// 0005's jit_x64.rs `CodeCache::new`): on macOS MAP_JIT, which a hardened-runtime host without
+/// com.apple.security.cs.allow-jit refuses; on Windows read-write-execute pages, which a process under Arbitrary
+/// Code Guard refuses. Refused, fm1-core would try again at every block it runs (Jit::new is retried while `jit`
+/// is None): the core turns the JIT off instead.
 fn jit_available() -> bool {
-    const MAP_PRIVATE: c_int = 0x0002;
-    const MAP_ANON: c_int = 0x1000;
-    const MAP_JIT: c_int = 0x0800;
-    if !cfg!(all(target_arch = "aarch64", target_os = "macos")) {
-        return false; // (fm1-core compiles its JIT for AArch64 macOS only)
+    if !JIT_BUILT {
+        return false;
     }
+    #[cfg(unix)]
     // SAFETY: an anonymous mapping, unmapped at once
     unsafe {
-        let p = mmap(std::ptr::null_mut(), 1 << 14, 7, MAP_PRIVATE | MAP_ANON | MAP_JIT, -1, 0);
+        const MAP_PRIVATE: c_int = 0x0002;
+        #[cfg(target_os = "macos")]
+        const FLAGS: c_int = MAP_PRIVATE | 0x1000 | 0x0800; // ANON | JIT
+        #[cfg(not(target_os = "macos"))]
+        const FLAGS: c_int = MAP_PRIVATE | 0x0020; // ANONYMOUS
+        let p = mmap(std::ptr::null_mut(), 1 << 14, 7, FLAGS, -1, 0);
         if p as isize == -1 || p.is_null() {
             return false;
         }
         munmap(p, 1 << 14);
+    }
+    #[cfg(windows)]
+    // SAFETY: a fresh allocation, released at once
+    unsafe {
+        const MEM_COMMIT_RESERVE: u32 = 0x1000 | 0x2000;
+        const MEM_RELEASE: u32 = 0x8000;
+        const PAGE_EXECUTE_READWRITE: u32 = 0x40;
+        let p = VirtualAlloc(std::ptr::null_mut(), 1 << 16, MEM_COMMIT_RESERVE, PAGE_EXECUTE_READWRITE);
+        if p.is_null() {
+            return false;
+        }
+        VirtualFree(p, 0, MEM_RELEASE);
     }
     true
 }
@@ -384,8 +432,14 @@ fn boot_package(s: &mut State, pkg: Vec<u8>, nor: Option<&[u8]>, from: &str) -> 
 fn power_on(s: &mut State) {
     s.led_trace = std::env::var_os("FM1EMU_LED_TRACE").is_some();
     s.jit = jit_available() && std::env::var("FM1EMU_JIT").map_or(true, |v| v != "0");
-    s.jit_note = if !jit_available() {
-        "JIT unavailable (MAP_JIT refused): interpreter"
+    s.jit_note = if !JIT_BUILT {
+        "no JIT for this host in this build: interpreter"
+    } else if !jit_available() {
+        if cfg!(windows) {
+            "JIT unavailable (executable memory refused): interpreter"
+        } else {
+            "JIT unavailable (MAP_JIT refused): interpreter"
+        }
     } else if s.jit {
         "JIT on"
     } else {
