@@ -559,6 +559,20 @@ int main()
         if (type == juce::AudioProcessor::wrapperType_VST3)
             shot(ed, "plugin-sheet-no-video");
     }
+#if !JUCE_MAC
+    {   // (video recording is AVFoundation's: elsewhere the Standalone has none of it either)
+        juce::AudioProcessor::setTypeOfNextNewPlugin(juce::AudioProcessor::wrapperType_Standalone);
+        FM1Processor q;
+        juce::AudioProcessor::setTypeOfNextNewPlugin(juce::AudioProcessor::wrapperType_Undefined);
+        FM1Editor ed(q);
+        bool child = false;
+        for (juce::Component *c : ed.getChildren())
+            child = child || c == &ed.recordButton();
+        check(q.videoSession() == nullptr && !ed.videoAvailable() && !child,
+              "the Standalone outside macOS: no video recording (no session, no record button)");
+    }
+    if (false)
+#endif
     {
         const juce::File movies = scratch.getChildFile("Movies");
         juce::AudioProcessor::setTypeOfNextNewPlugin(juce::AudioProcessor::wrapperType_Standalone);

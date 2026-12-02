@@ -18,15 +18,20 @@ README's "Windows" section): Visual Studio 2022 (the Build Tools are enough) and
 - **The coroutine** (the Dinghy family's main loop, Melodee, Tonitor ..) is a Win32 fiber on Windows
   (core-glue/common/coro.c).
 - **Remote FM-1** over WinMM (plugin/RemoteMidiWin.c, RemoteFM1's host glue unmodified on a small pthread shim):
-  an FM-1 is found by its MIDI port's name ("FM-1"; WinMM shows no USB IDs), frames over SysEx (no libusb bulk yet).
-  Not yet tried against a unit.
-- **Copy screen** puts the image on the Windows clipboard (CF_DIB and PNG). **Video recording** stays macOS only
-  (AVFoundation); **Show to editors** needs virtual MIDI ports, which Windows does not have.
+  discovery follows the macOS rule, the unit's USB IDs (1209:0001) read from the device tree (a port's PnP interface,
+  then its parents; a stock FM-1 is never touched; ports without USB IDs by their "FM-1" name), frames over SysEx (no
+  libusb bulk yet). Tried with a unit on RemoteFM1 (USB, Windows 11's MIDI Services): found by HELLO, 479 frames in
+  30 s all acknowledged (mean 26 ms, max 31), no decode errors, the session ended cleanly; the unit's own panel
+  events were not exercised. `tools/remote_probe` (`cmake --build .. --target remote_probe`) runs that check
+  against a unit without the plugin; `FM1VST_REMOTE_DEBUG=1` prints each port's USB IDs and whether it is a candidate.
+- **Copy screen** puts the image on the Windows clipboard (CF_DIB and PNG; tests use private in-process stores,
+  never the system clipboard). **Video recording** stays macOS only (AVFoundation): elsewhere the Standalone offers
+  none of it. **Show to editors** needs virtual MIDI ports, which Windows does not have.
 - **The firmwares' host code** builds unmodified: `core-glue/common/win` supplies what it includes from POSIX and
   macOS (pthread, unistd, os_unfair_lock, clock_gettime), without `windows.h`. `exit.h` includes UCRT's `process.h`
   first: its `noreturn` declaration of `exit` must never meet the redirect macro (the code after a firmware's
   `exit()` was dropped: a halt ended the whole process). The generators run with `PYTHONUTF8=1`.
-- Verified on Windows (`ctest`: 39 passed): ChoralRoot, CoralFlower, PurpleMonkey, Felucca, Melodee, GR!MM and
+- Verified on Windows (`ctest`: 41 passed, `remote_test` and `ui_render_test` included): ChoralRoot, CoralFlower, PurpleMonkey, Felucca, Melodee, GR!MM and
   Elasticat pass their smoke, conformance and SysEx tests, the parameter maps theirs; `plugin_test`, `knob_test`,
   `panel_render_test`, `double_load_test` and `halt_test` pass. The build needs Python 3.11+ and Pillow's raqm
   (fribidi) for the font generators (README). `-DFM1_SKIP_CORES=<names>` leaves single cores out;

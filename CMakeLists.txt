@@ -167,7 +167,7 @@ if(WIN32)
     set_target_properties(remotefm1 PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON)
     target_compile_options(remotefm1 PRIVATE /O2 /W3 -Wno-unused-parameter -D_CRT_SECURE_NO_WARNINGS)
     target_compile_definitions(remotefm1 PRIVATE RFM_NO_LIBUSB=1 PUBLIC FM1_REMOTE_NO_BULK=1)
-    target_link_libraries(remotefm1 PUBLIC winmm)
+    target_link_libraries(remotefm1 PUBLIC winmm cfgmgr32)
 else()
 file(GLOB RFM_MAC_SOURCES ${RFM}/host/src/macos/*.c)
 list(FILTER RFM_MAC_SOURCES EXCLUDE REGEX "/coremidi\\.c$")
@@ -193,6 +193,11 @@ else()
     target_compile_definitions(remotefm1 PRIVATE RFM_NO_LIBUSB=1 PUBLIC FM1_REMOTE_NO_BULK=1)
 endif()
 endif()
+
+# Remote FM-1 against a real unit, without the plugin (tools/remote_probe: discover, a session, a moving test pattern,
+# the unit's panel events printed). Not a test: it needs an FM-1 running RemoteFM1 on USB
+add_executable(remote_probe EXCLUDE_FROM_ALL tools/remote_probe/remote_probe.c)
+target_link_libraries(remote_probe PRIVATE remotefm1)
 
 # ---- the plugin (phase 2): JUCE via FetchContent, AU + VST3 + Standalone
 include(FetchContent)
@@ -633,6 +638,33 @@ add_dependencies(panel_render_test ${FM1_CORE_TARGETS})
 add_test(NAME panel_render_test COMMAND panel_render_test)
 set_tests_properties(panel_render_test PROPERTIES SKIP_RETURN_CODE 77)   # (a public build: the cores it needs left out)
 
+# Remote FM-1 (plugin/RemoteLink) against libremotefm1's in-process fake unit (FM1EMU_REMOTE_FAKE=1: nothing on USB or
+# CoreMIDI is opened): the processor with Remote on (frames, LEDs, keys / buttons / encoders / MASTER, a core switch's
+# full resend, SESSION 0 at the toggle off), the unit lock between two links, the host MIDI filter
+add_executable(remote_test tests/remote_test.cpp)
+target_compile_options(remote_test PRIVATE ${FM1_TEST_COMPAT})
+target_link_libraries(remote_test PRIVATE FM1VST fm1engine remotefm1)
+target_include_directories(remote_test PRIVATE $<TARGET_PROPERTY:FM1VST,INCLUDE_DIRECTORIES>)
+target_compile_definitions(remote_test PRIVATE $<TARGET_PROPERTY:FM1VST,COMPILE_DEFINITIONS> FM1_BUILT_CORES="${FM1_BUILT_CORES}"
+    FM1_SCRATCH_DIR="${CMAKE_BINARY_DIR}/remote_test_home")
+add_dependencies(remote_test ${FM1_CORE_TARGETS})
+add_test(NAME remote_test COMMAND remote_test)
+set_tests_properties(remote_test PROPERTIES SKIP_RETURN_CODE 77)   # (a public build: the cores it needs left out)
+set_tests_properties(remote_test PROPERTIES ENVIRONMENT "FM1EMU_REMOTE_FAKE=1" TIMEOUT 180)
+
+# the editor around the panel, headless: the device and screen views, the corner button (clear of every control at
+# every size), the settings sheet and its pages, right-click, the view state, written to build/panel/ui-*.png
+add_executable(ui_render_test tests/ui_render_test.cpp)
+target_compile_options(ui_render_test PRIVATE ${FM1_TEST_COMPAT})
+target_link_libraries(ui_render_test PRIVATE FM1VST fm1engine)
+target_include_directories(ui_render_test PRIVATE $<TARGET_PROPERTY:FM1VST,INCLUDE_DIRECTORIES>)
+target_compile_definitions(ui_render_test PRIVATE $<TARGET_PROPERTY:FM1VST,COMPILE_DEFINITIONS> FM1_BUILT_CORES="${FM1_BUILT_CORES}"
+    FM1_SCRATCH_DIR="${CMAKE_BINARY_DIR}/ui_test_home" FM1_PANEL_OUT="${CMAKE_BINARY_DIR}/panel"
+    FM1_FELUCCA_FWSC="${FM1EMU_FELUCCA_FWSC}" FM1_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_dependencies(ui_render_test ${FM1_CORE_TARGETS} ${FM1_EXTRA_CORE_TARGETS})
+add_test(NAME ui_render_test COMMAND ui_render_test)
+set_tests_properties(ui_render_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)   # (a public build: no choralroot)
+
 if(APPLE)   # (the tests below up to the Hub's need macOS: NSPasteboard, AVFoundation, CoreMIDI, CoreFoundation)
 # copy the screen (plugin/ScreenCapture.h), headless: RGB565 -> RGB and the x2 / x4 nearest scaling pixel-exact (a known
 # frame, ChoralRoot's boot frame against what the panel draws), the raw bytes, a PNG round trip, a saved file, and the
@@ -659,32 +691,7 @@ add_dependencies(video_rec_test ${FM1_CORE_TARGETS})
 add_test(NAME video_rec_test COMMAND video_rec_test)
 set_tests_properties(video_rec_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 400 RESOURCE_LOCK fm1_video)
 
-# the editor around the panel, headless: the device and screen views, the corner button (clear of every control at
-# every size), the settings sheet and its pages, right-click, the view state, written to build/panel/ui-*.png
-add_executable(ui_render_test tests/ui_render_test.cpp)
-target_compile_options(ui_render_test PRIVATE ${FM1_TEST_COMPAT})
-target_link_libraries(ui_render_test PRIVATE FM1VST fm1engine)
-target_include_directories(ui_render_test PRIVATE $<TARGET_PROPERTY:FM1VST,INCLUDE_DIRECTORIES>)
-target_compile_definitions(ui_render_test PRIVATE $<TARGET_PROPERTY:FM1VST,COMPILE_DEFINITIONS> FM1_BUILT_CORES="${FM1_BUILT_CORES}"
-    FM1_SCRATCH_DIR="${CMAKE_BINARY_DIR}/ui_test_home" FM1_PANEL_OUT="${CMAKE_BINARY_DIR}/panel"
-    FM1_FELUCCA_FWSC="${FM1EMU_FELUCCA_FWSC}" FM1_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
-add_dependencies(ui_render_test ${FM1_CORE_TARGETS} ${FM1_EXTRA_CORE_TARGETS})
-add_test(NAME ui_render_test COMMAND ui_render_test)
-set_tests_properties(ui_render_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)   # (a public build: no choralroot)
 
-# Remote FM-1 (plugin/RemoteLink) against libremotefm1's in-process fake unit (FM1EMU_REMOTE_FAKE=1: nothing on USB or
-# CoreMIDI is opened): the processor with Remote on (frames, LEDs, keys / buttons / encoders / MASTER, a core switch's
-# full resend, SESSION 0 at the toggle off), the unit lock between two links, the host MIDI filter
-add_executable(remote_test tests/remote_test.cpp)
-target_compile_options(remote_test PRIVATE ${FM1_TEST_COMPAT})
-target_link_libraries(remote_test PRIVATE FM1VST fm1engine remotefm1)
-target_include_directories(remote_test PRIVATE $<TARGET_PROPERTY:FM1VST,INCLUDE_DIRECTORIES>)
-target_compile_definitions(remote_test PRIVATE $<TARGET_PROPERTY:FM1VST,COMPILE_DEFINITIONS> FM1_BUILT_CORES="${FM1_BUILT_CORES}"
-    FM1_SCRATCH_DIR="${CMAKE_BINARY_DIR}/remote_test_home")
-add_dependencies(remote_test ${FM1_CORE_TARGETS})
-add_test(NAME remote_test COMMAND remote_test)
-set_tests_properties(remote_test PROPERTIES SKIP_RETURN_CODE 77)   # (a public build: the cores it needs left out)
-set_tests_properties(remote_test PROPERTIES ENVIRONMENT "FM1EMU_REMOTE_FAKE=1" TIMEOUT 180)
 
 # "Show to editors" (plugin/EditorPort.h), headless, on a fake core that answers SysEx from its clock
 # (tests/echo_core.c, a module of its own outside build/cores, so no other test lists it): editor_port_test runs the

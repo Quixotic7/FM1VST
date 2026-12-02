@@ -621,9 +621,9 @@ The firmwares' host code is built unmodified: what it includes from POSIX and ma
 `os/lock.h`, `clock_gettime` ..) comes from `core-glue/common/win` (on the cores' include path on Windows, last;
 without `windows.h`, whose macros collide with firmware code). The generators run in Python's UTF-8 mode.
 
-Differences from macOS: the coroutine is a Win32 fiber; Remote FM-1 runs over WinMM (SysEx only, the FM-1 found by
-its port name); copy screen uses the Windows clipboard; video recording and **Show to editors** (virtual MIDI ports)
-are macOS only; the golden checks (the firmwares' own POSIX host sims) are off (`-DFM1_GOLDEN_CHECKS=ON` to try them),
+Differences from macOS: the coroutine is a Win32 fiber; Remote FM-1 runs over WinMM (SysEx only; the FM-1 found
+by its USB IDs, read from the device tree; `tools/remote_probe` checks a unit without the plugin); copy screen uses
+the Windows clipboard; video recording and **Show to editors** (virtual MIDI ports) are macOS only; the golden checks (the firmwares' own POSIX host sims) are off (`-DFM1_GOLDEN_CHECKS=ON` to try them),
 as are the reference emulator's replay tests.
 
 ## Licensing

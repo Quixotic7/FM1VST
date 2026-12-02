@@ -4,11 +4,14 @@
 /* FM1VST's WinMM back end for libremotefm1 on Windows: the same interface (mac_priv.h's cm_*), so RemoteFM1's host
  * glue (host/src/macos/host.c, built unmodified against plugin/win's pthread shim) runs over it.
  *
- * Discovery: WinMM has no USB IDs (wMid / wPid are the driver's, not the device's), so a port pair is a candidate by
- * its name only (RemoteCandidates.h's rule without the USB property: "FM-1" in the name, never an updater port), as
- * for Bluetooth MIDI on macOS. An output and an input are a pair when their names match (Windows names both sides of
- * a USB MIDI device alike; "MIDIIN2 (FM-1)" / "MIDIOUT2 (FM-1)" for the further ports). The session sends HELLO to
- * candidates only, so other MIDI hardware never gets a message.
+ * Discovery: RemoteCandidates.h's rule, as on macOS. WinMM's caps carry no USB IDs (wMid / wPid are the driver's),
+ * so each port's USB vendor and product come from the device tree: the port's PnP interface (WinMM's
+ * DRV_QUERYDEVICEINTERFACE), its device node, then its parents up to the first USB\VID_xxxx&PID_xxxx (with Windows
+ * MIDI Services the port is a software device, SWD\MIDISRV\.., whose parent is the USB MIDI interface). A port with
+ * USB IDs is a candidate exactly when they are 1209:0001 (a stock FM-1, M-VAVE's IDs, never is); one without (a
+ * Bluetooth or network port) by its "FM-1" name; never an updater port. An output and an input are a pair when their
+ * names match (Windows names both sides of a USB MIDI device alike; "MIDIIN2 (FM-1)" / "MIDIOUT2 (FM-1)" for the
+ * further ports). The session sends HELLO to candidates only, so other MIDI hardware never gets a message.
  *
  * An endpoint is (WinMM device index + 1); its unique ID is a hash of its name, so a link is recognised across
  * scans even when other devices come and go. Input: one midiIn handle per connected source, short messages and SysEx
@@ -19,6 +22,9 @@
 #endif
 #include <windows.h>
 #include <mmsystem.h>
+#include <cfgmgr32.h>
+#include <initguid.h>
+#include <devpkey.h>
 
 #include <ctype.h>
 #include <stdio.h>
@@ -110,6 +116,68 @@ static void base_name(const char *name, char *out, size_t n)
     snprintf(out, n, "%s", p);
 }
 
+#ifndef DRV_QUERYDEVICEINTERFACE
+#define DRV_QUERYDEVICEINTERFACE (DRV_RESERVED + 12)
+#define DRV_QUERYDEVICEINTERFACESIZE (DRV_RESERVED + 13)
+#endif
+
+/* "..VID_1209&PID_0001.." (any case) in a device id or interface path: 1 and the id */
+static int parse_vid_pid(const WCHAR *s, int32_t *id)
+{
+    const WCHAR *v;
+    for (v = s; *v; v++) {
+        if ((v[0] == L'V' || v[0] == L'v') && (v[1] == L'I' || v[1] == L'i') && (v[2] == L'D' || v[2] == L'd') &&
+            v[3] == L'_') {
+            unsigned vid = 0, pid = 0;
+            if (swscanf(v + 4, L"%4x&%*1[Pp]%*1[Ii]%*1[Dd]_%4x", &vid, &pid) == 2) {
+                *id = (int32_t)(vid << 16 | pid);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/* the USB vendor and product of WinMM port idx (out: an output), from the device tree; 1 if found */
+static int usb_id_of(int out, UINT idx, int32_t *id)
+{
+    ULONG size = 0, n = 0;
+    WCHAR *path, inst[MAX_DEVICE_ID_LEN];
+    DEVPROPTYPE type;
+    DEVINST dn, parent;
+    int k, found = 0;
+    MMRESULT r = out ? midiOutMessage((HMIDIOUT)(UINT_PTR)idx, DRV_QUERYDEVICEINTERFACESIZE, (DWORD_PTR)&size, 0)
+                     : midiInMessage((HMIDIIN)(UINT_PTR)idx, DRV_QUERYDEVICEINTERFACESIZE, (DWORD_PTR)&size, 0);
+    if (r != MMSYSERR_NOERROR || size < sizeof(WCHAR) || size > 4096)
+        return 0;
+    path = (WCHAR *)calloc(1, size + sizeof(WCHAR));
+    if (!path)
+        return 0;
+    r = out ? midiOutMessage((HMIDIOUT)(UINT_PTR)idx, DRV_QUERYDEVICEINTERFACE, (DWORD_PTR)path, size)
+            : midiInMessage((HMIDIIN)(UINT_PTR)idx, DRV_QUERYDEVICEINTERFACE, (DWORD_PTR)path, size);
+    if (r == MMSYSERR_NOERROR) {
+        if (parse_vid_pid(path, id)) {               /* (a classic USB MIDI driver's path names the device) */
+            found = 1;
+        } else {
+            n = sizeof inst;
+            if (CM_Get_Device_Interface_PropertyW(path, &DEVPKEY_Device_InstanceId, &type, (PBYTE)inst, &n, 0) == CR_SUCCESS &&
+                CM_Locate_DevNodeW(&dn, inst, CM_LOCATE_DEVNODE_NORMAL) == CR_SUCCESS) {
+                for (k = 0; k < 8 && !found; k++) {  /* (the port, then its parents: the first USB node's ids) */
+                    if (CM_Get_Device_IDW(dn, inst, MAX_DEVICE_ID_LEN, 0) == CR_SUCCESS && !_wcsnicmp(inst, L"USB\\", 4) &&
+                        parse_vid_pid(inst, id))
+                        found = 1;
+                    else if (CM_Get_Parent(&parent, dn, 0) == CR_SUCCESS)
+                        dn = parent;
+                    else
+                        break;
+                }
+            }
+        }
+    }
+    free(path);
+    return found;
+}
+
 static int32_t name_uid(const char *s)       /* FNV-1a, never 0 */
 {
     uint32_t h = 2166136261u;
@@ -175,8 +243,15 @@ int cm_scan(cm_t *c, cm_cand_t *out, int max, int allow_devices, const char *vir
     nin = midiInGetNumDevs();
     for (i = 0; i < nout && i < CM_MAX_DEV && n < max; i++) {
         char oname[64], obase[64];
+        int32_t usb = 0;
+        int has_usb;
         out_name(i, oname, sizeof oname);
-        if (!oname[0] || !fm1_remote_midi_candidate(0, 0, oname, oname))
+        has_usb = usb_id_of(1, i, &usb);
+        if (getenv("FM1VST_REMOTE_DEBUG"))         /* (which ports discovery sees, and their USB IDs) */
+            fprintf(stderr, "remote: port \"%s\": %s%04X:%04X -> %s\n", oname, has_usb ? "USB " : "no USB ids ",
+                    (unsigned)((uint32_t)usb >> 16), (unsigned)(usb & 0xFFFF),
+                    fm1_remote_midi_candidate(has_usb, usb, oname, oname) ? "candidate" : "never touched");
+        if (!oname[0] || !fm1_remote_midi_candidate(has_usb, usb, oname, oname))
             continue;                        /* not an FM-1: never touched */
         if (filter && *filter && !contains_ci(oname, filter))
             continue;
