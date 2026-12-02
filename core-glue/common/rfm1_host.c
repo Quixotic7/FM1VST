@@ -145,6 +145,10 @@ typedef struct {
 } fsh_slot_t;
 
 static fsh_slot_t g_slot[FS_MAX_INFLIGHT];
+/* the cart: its id (the /code and /data folders) and its manifest's folders, by default the core's own (compile
+ * time); a host that runs other carts (the .rfm1 engine, core-glue/rfm1) sets them with rfm1_fs_cart() */
+static char g_cart_id[64] = FM1CORE_ID;
+static char g_cart_folders[128] = FM1CORE_FANTASY_FOLDERS;
 static int32_t g_next_id = 1;
 static char g_root[FSH_PATH_MAX];            /* "" = no folder */
 static int32_t g_changed;
@@ -154,7 +158,7 @@ static fsh_thread_t g_thread;
 /* --------------------------------------------------------------------------------- virtual -> host path --- */
 static int folder_mode(const char *name)      /* the manifest's mode for one folder: bit 1 read, bit 2 write */
 {
-    const char *f = FM1CORE_FANTASY_FOLDERS;
+    const char *f = g_cart_folders;
     size_t n = strlen(name);
     while (*f) {
         const char *e = strchr(f, ',');
@@ -213,7 +217,7 @@ static int32_t resolve(const char *vp, int32_t n, int32_t op, char *out, size_t 
     if (!g_root[0])
         return FS_ENOFOLDER;
     /* <root>/<top>[/<id>]<rest> */
-    w = (size_t)snprintf(out, cap, "%s/%s%s%s%s", g_root, tops[t], t ? "/" : "", t ? FM1CORE_ID : "",
+    w = (size_t)snprintf(out, cap, "%s/%s%s%s%s", g_root, tops[t], t ? "/" : "", t ? g_cart_id : "",
                          v + 1 + strlen(tops[t]));
     if (w >= cap)
         return FS_ENOENT;
@@ -750,7 +754,7 @@ int32_t rfm1_fs_request(int32_t op, const char *path, int32_t path_len, int64_t 
     r = resolve(path, path_len, op, host, sizeof host, &top);
     if (r == 0 && is_write(op)) {
         char own[FSH_PATH_MAX];
-        snprintf(own, sizeof own, "%s/data/%s", g_root, FM1CORE_ID);
+        snprintf(own, sizeof own, "%s/data/%s", g_root, g_cart_id);
         make_dirs(own);                    /* (the cart's own /data exists before its first write) */
     }
     if (r == 0 && !inside_root(host))
@@ -858,6 +862,18 @@ int32_t rfm1_fs_changed(void)
 }
 
 /* ------------------------------------------------------------------------------- the host's side (fm1core.h) --- */
+/* (the .rfm1 engine: the cart now running; id "[a-z0-9_]{1,31}" as the format's manifest has it, folders as
+ * "audio:r,data:rw"; NULL keeps what is set) */
+void rfm1_fs_cart(const char *id, const char *folders)
+{
+    lk();
+    if (id && *id && strlen(id) < sizeof g_cart_id && !strpbrk(id, "/\\:."))
+        snprintf(g_cart_id, sizeof g_cart_id, "%s", id);
+    if (folders && strlen(folders) < sizeof g_cart_folders)
+        snprintf(g_cart_folders, sizeof g_cart_folders, "%s", folders);
+    ulk();
+}
+
 FM1CORE_EXPORT void fm1core_fs_root(const char *utf8_root)
 {
     if (!utf8_root || !*utf8_root) {
