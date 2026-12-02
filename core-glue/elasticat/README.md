@@ -2,7 +2,7 @@
 
 | core | firmware | submodule | licence |
 |---|---|---|---|
-| `elasticat` | Elasticat FM-1 0.6.10 (E1-E6, the mod matrix, the 0.6.0 modes, 0.6.1: projects as files, two inserts per track, 0.6.2: the CAT's fractal, 0.6.3: seven evolving fractals, FX's EFFECTS / SENDS / MASTER pages, 0.6.4: SENDS raise-and-move, 0.6.5: Elektron-style sticky locks and SLIDE, 0.6.6: LOOP ENGINE step entry, SHIFT fixes, 0.6.7: B11 pick mode, 0.6.8: the waveform shows the range, 0.6.9: B11 loop / step layers, 0.6.10: loop keys exactly as live, FIZZ step selection, Quixotic7) | `cores/elasticatfm1` (github.com/Quixotic7/elasticatfm1, `main`) | GPL-3.0-only |
+| `elasticat` | Elasticat FM-1 0.6.101 (0.6.98: stem export to /data/exports; E1-E6, the mod matrix, the 0.6.0 modes, 0.6.1: projects as files, two inserts per track, 0.6.2: the CAT's fractal, 0.6.3: seven evolving fractals, FX's EFFECTS / SENDS / MASTER pages, 0.6.4: SENDS raise-and-move, 0.6.5: Elektron-style sticky locks and SLIDE, 0.6.6: LOOP ENGINE step entry, SHIFT fixes, 0.6.7: B11 pick mode, 0.6.8: the waveform shows the range, 0.6.9: B11 loop / step layers, 0.6.10: loop keys exactly as live, FIZZ step selection, Quixotic7) | `cores/elasticatfm1` (github.com/Quixotic7/elasticatfm1, `main`) | GPL-3.0-only |
 
 Elasticat, the norns sample-mangling sequencer by Quixotic7, rewritten in C for the FM-1 as a host-only `.rfm1`
 ([docs/VIRTUAL-CARTS.md](../../docs/VIRTUAL-CARTS.md)): `fm1_add_rfm1(elasticat VIRTUAL NEEDS fs1 WANTS ain1 FOLDERS

@@ -26,6 +26,10 @@ README's "Windows" section): Visual Studio 2022 (the Build Tools are enough) and
   runs (WinMM showed none at all: not confirmed either way). `tools/remote_probe` (`cmake --build .. --target remote_probe`) runs that check
   against a unit without the plugin; `FM1VST_REMOTE_DEBUG=1` prints each port's USB IDs and whether it is a candidate, and every short
   message the unit sends.
+- **Emulated firmwares** (the fm1emu core, Rust: rustup's MSVC toolchain) build and run on Windows: Felucca 1.8.4
+  from the Hub passes the core's conformance (boot, screen, sound, the flash round trip, a double load). But fm1-emu's
+  JIT is AArch64 + macOS only, and its interpreter runs at 0.3x real time on an Intel Xeon W-2275 (0.4x at 240 MHz):
+  not playable on x86-64 until fm1-emu has an x86-64 JIT.
 - **Copy screen** puts the image on the Windows clipboard (CF_DIB and PNG; tests use private in-process stores,
   never the system clipboard). **Video recording** stays macOS only (AVFoundation): elsewhere the Standalone offers
   none of it. **Show to editors** needs virtual MIDI ports, which Windows does not have.
@@ -54,7 +58,7 @@ shared folder and the live input:
   that wants ain1 gets it, resampled to 44.1 kHz, right before each audio block. Other cores ignore it.
 - **Fantasy CFWs are marked:** a FANTASY badge on the firmware card, what it uses in its tooltip and in About.
 - **Elasticat** (Quixotic7's sample-mangling sequencer) is bundled as a native Fantasy CFW, in the public set
-  (`tools/release/cores.tsv`), its submodule pinned at 0.6.97.
+  (`tools/release/cores.tsv`), its submodule pinned at 0.6.101 (stem export: PROJECTS B8 writes the tracks, sends and mix as WAVs to /data/exports).
 - The core ABI is unchanged (6): optional module symbols `fm1core_fantasy`, `fm1core_fs_root`, `fm1core_audio_in`,
   `fm1core_audio_in_info` (core-api/fm1core.h); `fm1_add_rfm1(.. VIRTUAL NEEDS .. WANTS .. FOLDERS ..)` gives the
   native core its manifest too.

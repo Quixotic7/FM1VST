@@ -208,6 +208,8 @@ static int32_t resolve(const char *vp, int32_t n, int32_t op, char *out, size_t 
     mode = folder_mode(tops[t]);
     if (is_write(op) ? (t != 2 || !(mode & 2)) : !(mode & 1))
         return FS_EACCES;
+    if (is_write(op) && n == 5)           /* (/data itself is the host's: made by it, never written, as in the browser) */
+        return FS_EACCES;
     if (!g_root[0])
         return FS_ENOFOLDER;
     /* <root>/<top>[/<id>]<rest> */

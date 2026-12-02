@@ -34,4 +34,7 @@ if (-not $env:FM1_FRIBIDI) {
     if (Test-Path $fb) { $env:FM1_FRIBIDI = $fb }
 }
 if ($env:FM1_FRIBIDI) { $env:PATH = $env:FM1_FRIBIDI + ';' + $env:PATH }
+# Rust (the fm1emu core, the emulated firmwares: core-glue/fm1emu): rustup's cargo, if installed without PATH
+$cb = Join-Path $env:USERPROFILE '.cargo' | Join-Path -ChildPath 'bin'
+if ((Test-Path (Join-Path $cb 'cargo.exe')) -and -not ($env:PATH -split ';' -contains $cb)) { $env:PATH = $cb + ';' + $env:PATH }
 $env:FM1_WIN_ENV = '1'

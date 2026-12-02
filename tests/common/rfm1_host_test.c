@@ -174,6 +174,8 @@ int main(int argc, char **argv)
     check(r == 11 && !memcmp(buf, "hello WORLD", 11), "READ it back: \"hello WORLD\"");
     check(run(FS_WRITE, "/data/take.raw", -1, "x", 1) == 1 && run(FS_READ, "/data/take.raw", 0, buf, 64) == 1,
           "WRITE -1 truncates");
+    check(run(FS_MKDIR, "/data", 0, NULL, 0) == FS_EACCES && run(FS_DELETE, "/data/", 0, NULL, 0) == FS_EACCES,
+          "/data itself is the host's: MKDIR or DELETE of it FS_EACCES (as the browser host)");
     check(run(FS_MKDIR, "/data/projects", 0, NULL, 0) == 0, "MKDIR /data/projects");
     check(run(FS_MKDIR, "/data/projects", 0, NULL, 0) == 0, "MKDIR again: 0 (it is there)");
     check(run(FS_WRITE, "/data/projects/p1.ecp", -1, "p", 1) == 1, "a file in it");
