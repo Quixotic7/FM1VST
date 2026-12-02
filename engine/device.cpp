@@ -121,6 +121,8 @@ void Device::run_ms(const Between &between)   // emu_web.c run_ms (emu.c bench: 
     }
     while (frames_done_ + EMU_BLOCK <= (uint64_t)ms * EMU_FS / 1000u) {
         int16_t blk[EMU_BLOCK * 2];
+        if (ain_)
+            feed_audio_in();                    // (ain1: the input for this very block, right before audio())
         c_->audio(blk, EMU_BLOCK);
         if (ring_w_ - ring_r_ > RING - EMU_BLOCK)
             ring_r_ = ring_w_ - (RING - EMU_BLOCK);   // (overrun: nobody takes the audio; the oldest goes)
@@ -209,4 +211,86 @@ uint32_t Device::latency_frames(double host_rate)
     if (host_rate == (double)EMU_FS)
         return EMU_BLOCK;
     return (uint32_t)std::ceil((double)(EMU_BLOCK + Lagrange4::LOOKAHEAD) * host_rate / (double)EMU_FS);
+}
+
+// ------------------------------------------------------------ live input ---
+void Device::audio_in_state(bool live, uint32_t latency_frames)
+{
+    if (live && !ain_live_) {                   // (on: the FIFO starts again, AIN_PREFILL frames of silence ahead)
+        ain_w_ = ain_r_ = 0;
+        std::memset(ain_ring_, 0, sizeof ain_ring_);
+        ain_w_ = AIN_PREFILL;
+        ain_rate_ = 0;
+    }
+    ain_live_ = live;
+    ain_lat_ = live ? latency_frames : 0u;
+}
+
+void Device::ain_put(float l, float r)
+{
+    auto s16 = [](float v) {
+        const float x = v * 32768.0f;
+        return (int16_t)(x >= 32767.0f ? 32767 : x <= -32768.0f ? -32768 : (int)std::lrint(x));
+    };
+    if (ain_w_ - ain_r_ >= RING)                // (nobody takes it: the oldest goes)
+        ain_r_ = ain_w_ - (RING - 1);
+    const uint32_t i = ain_w_++ % RING;
+    ain_ring_[2 * i] = s16(l);
+    ain_ring_[2 * i + 1] = s16(r);
+}
+
+void Device::push_input(const float *L, const float *R, uint32_t n, double host_rate)
+{
+    if (!ain_ || !ain_live_ || !L)
+        return;
+    if (!R)
+        R = L;
+    if (host_rate == (double)EMU_FS) {          // (bypass: the host's frames as they are)
+        ain_rate_ = 0;
+        for (uint32_t k = 0; k < n; k++)
+            ain_put(L[k], R[k]);
+    } else {
+        if (ain_rate_ != host_rate) {
+            ain_rs_.reset(host_rate, (double)EMU_FS);
+            ain_rate_ = host_rate;
+        }
+        for (uint32_t k = 0; k < n; k++) {
+            ain_rs_.push(L[k], R[k]);
+            while (ain_rs_.need() == 0) {
+                float l, r;
+                ain_rs_.take(l, r);
+                ain_put(l, r);
+            }
+        }
+    }
+    // (the clock and the host drift apart over hours: more than a block beyond the head start is dropped, so the
+    // round trip stays what the core was told)
+    const uint32_t keep = AIN_PREFILL + 2 * EMU_BLOCK;
+    if (ain_w_ - ain_r_ > keep + 4 * EMU_BLOCK)
+        ain_r_ = ain_w_ - keep;
+}
+
+void Device::feed_audio_in()
+{
+    if (ain_info_ && (ain_live_ != ain_sent_live_ || ain_lat_ != ain_sent_lat_ || !ain_ever_)) {
+        if (ain_live_ || ain_ever_)             // (never told "off" before it was ever on)
+            ain_info_(ain_live_ ? 1u : 0u, ain_lat_);
+        ain_sent_live_ = ain_live_;
+        ain_sent_lat_ = ain_lat_;
+        ain_ever_ = ain_ever_ || ain_live_;
+    }
+    if (!ain_live_)
+        return;
+    int16_t in[EMU_BLOCK * 2];
+    uint32_t k = 0;
+    for (; k < EMU_BLOCK && ain_r_ != ain_w_; k++) {
+        const uint32_t i = ain_r_++ % RING;
+        in[2 * k] = ain_ring_[2 * i];
+        in[2 * k + 1] = ain_ring_[2 * i + 1];
+    }
+    if (k < EMU_BLOCK) {
+        ain_under_++;
+        std::memset(in + 2 * k, 0, (EMU_BLOCK - k) * 4u);
+    }
+    ain_(in, EMU_BLOCK);
 }

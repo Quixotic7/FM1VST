@@ -158,7 +158,10 @@ static juce::String legalName(const juce::String &name)
 
 // ============================================================ processor ===
 FM1Processor::FM1Processor()
-    : juce::AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true))
+    : juce::AudioProcessor(BusesProperties()
+                               // (a Fantasy CFW's live input, ain1: docs/VIRTUAL-CARTS.md 8; other cores ignore it)
+                               .withInput("Input", juce::AudioChannelSet::stereo(), true)
+                               .withOutput("Output", juce::AudioChannelSet::stereo(), true))
 {
     // Remote FM-1: the link exists from the start (its thread starts with the first enable); the unit lock lives with
     // every other fm1emu file (FM1EMU_HOME relocates it)
@@ -696,7 +699,15 @@ juce::File FM1Processor::bundledCoresDirFor(const juce::File &exe)
     const juce::File macos = exe.getParentDirectory(), contents = macos.getParentDirectory();
     if (macos.getFileName() == "MacOS" && contents.getFileName() == "Contents")
         return contents.getChildFile("Resources").getChildFile("cores");
+    // Windows: the VST3 bundle's DLL is FM1VST.vst3\Contents\x86_64-win\FM1VST.vst3 (its cores in Contents\Resources),
+    // the Standalone's FM1VST.exe has cores\ beside it
+    if (macos.getFileName().endsWith("-win") && contents.getFileName() == "Contents")
+        return contents.getChildFile("Resources").getChildFile("cores");
+#if JUCE_WINDOWS
+    return macos.getChildFile("cores");
+#else
     return {};
+#endif
 }
 
 juce::File FM1Processor::bundledCoresDir()
@@ -820,10 +831,14 @@ void FM1Processor::bootLocked()
     emuMeasure_.store(emu && emuRunning_);
     latencyFn_ = reinterpret_cast<fm1core_latency_fn>(loaded_->symbol(FM1CORE_LATENCY_SYMBOL));
     governorReset_.store(true);
+    applyFantasyLocked();                        // (before init: the cart's first scan finds the folder)
     const uint32_t size = loaded_->core()->flash_size;
     if (bytes.size() > size)
         bytes.resize(size);
     dev_ = std::make_unique<Device>(loaded_->core());
+    if (coreInfo_.fantasy && coreInfo_.uses("ain1"))   // (a Fantasy CFW that wants the live input: its two calls)
+        dev_->set_audio_in(reinterpret_cast<fm1core_audio_in_fn>(loaded_->symbol(FM1CORE_AUDIO_IN_SYMBOL)),
+                           reinterpret_cast<fm1core_audio_in_info_fn>(loaded_->symbol(FM1CORE_AUDIO_IN_INFO_SYMBOL)));
     if (emu)
         dev_->set_pace_ms(kEmuPaceMs);           // (the emulated FM-1 by the host's time, evenly: device.h PACING)
     dev_->set_between([this](uint32_t, bool frame) {
@@ -846,6 +861,54 @@ void FM1Processor::bootLocked()
     setLatencySamples(latencyLocked());
 }
 
+// ------------------------------------------------------- Fantasy CFWs ---
+static juce::File fantasySettingsFile() { return FM1Processor::home().getChildFile("fantasy.json"); }
+
+juce::File FM1Processor::sharedFolder()
+{
+    const juce::var v = juce::JSON::parse(fantasySettingsFile().loadFileAsString());
+    const juce::String p = v.getProperty("folder", juce::var()).toString();
+    if (p.isNotEmpty() && juce::File::isAbsolutePath(p))
+        return juce::File(p);
+    return juce::File(juce::String::fromUTF8(CoreLoader::shared_folder_default().c_str()));
+}
+
+void FM1Processor::setSharedFolderSetting(const juce::File &folder)
+{
+    juce::DynamicObject::Ptr o = new juce::DynamicObject();
+    if (folder != juce::File())
+        o->setProperty("folder", folder.getFullPathName());
+    home().createDirectory();
+    fantasySettingsFile().replaceWithText(juce::JSON::toString(juce::var(o.get())) + "\n");
+}
+
+bool FM1Processor::coreIsFantasy() const
+{
+    const juce::ScopedLock l(devLock_);
+    return loaded_ != nullptr && coreInfo_.fantasy;
+}
+
+void FM1Processor::applyFantasyLocked()
+{
+    fsRoot_ = loaded_ && coreInfo_.fantasy ? reinterpret_cast<fm1core_fs_root_fn>(loaded_->symbol(FM1CORE_FS_ROOT_SYMBOL))
+                                           : nullptr;
+    if (!fsRoot_)
+        return;
+    const juce::File f = sharedFolder();
+    // (the shared samples' folder made at once, so the user finds where to put them; the cart's /data is made by the
+    // file API on its first write)
+    if (f != juce::File() && (f.isDirectory() || f.createDirectory()))
+        f.getChildFile("audio").createDirectory();
+    fsRoot_(f.isDirectory() ? f.getFullPathName().toRawUTF8() : nullptr);
+}
+
+void FM1Processor::sharedFolderChanged()
+{
+    const juce::ScopedLock l(devLock_);
+    if (dev_)
+        applyFantasyLocked();                    // (the module's file API locks itself against its IO thread)
+}
+
 // the latency: the device's own, and an emulated core's FIFO (fm1core_latency_frames: 256 frames before its first audio)
 int FM1Processor::latencyLocked() const
 {
@@ -861,6 +924,8 @@ void FM1Processor::teardownLocked()
 {
     videoTap_.freeze(AudioTap::kPowerOn);
     latencyFn_ = nullptr;
+    fsRoot_ = nullptr;
+    ainLive_.store(false);
     unbindTier2Locked();                         // (before the module goes: no slot may call into it)
     dev_.reset();
     loaded_.reset();                             // shutdown, unload, the per-instance copy deleted
@@ -2176,7 +2241,9 @@ void FM1Processor::releaseResources() { saveWorkingFlash(); }
 bool FM1Processor::isBusesLayoutSupported(const BusesLayout &layouts) const
 {
     const auto out = layouts.getMainOutputChannelSet();
-    return layouts.inputBuses.isEmpty() && (out == juce::AudioChannelSet::stereo() || out == juce::AudioChannelSet::mono());
+    const auto in = layouts.getMainInputChannelSet();   // (none, mono or stereo: the input bus is optional)
+    return (out == juce::AudioChannelSet::stereo() || out == juce::AudioChannelSet::mono()) &&
+           (in.isDisabled() || in == juce::AudioChannelSet::stereo() || in == juce::AudioChannelSet::mono());
 }
 
 // a key newly down gets its velocity first (panel->key_vel): the MIDI note's that pressed it, the unit's (RemoteFM1
@@ -2675,6 +2742,21 @@ void FM1Processor::renderBlock(juce::AudioBuffer<float> &buffer, juce::MidiBuffe
     applyHostParameters();
     pullEditorMidi();
 
+    // a Fantasy CFW's live input (ain1): the input bus, read before the output overwrites the buffer
+    if (dev_->audio_in_wanted()) {
+        const int inCh = getMainBusNumInputChannels();
+        const bool live = inCh > 0 && buffer.getNumChannels() >= inCh;
+        if (live != dev_->audio_in_live()) {
+            // the round trip the cart is told (44.1 kHz frames): the FIFO's head start and this plugin's output
+            // latency; the host's converters are not known here
+            const uint32_t lat = Device::AIN_PREFILL + (uint32_t)std::lround(devLatency_.load() * 44100.0 / sampleRate_);
+            dev_->audio_in_state(live, live ? lat : 0u);
+            ainLive_.store(live);
+        }
+        if (live)
+            dev_->push_input(buffer.getReadPointer(0), inCh > 1 ? buffer.getReadPointer(1) : nullptr, (uint32_t)n,
+                             sampleRate_);
+    }
     float *L = buffer.getWritePointer(0);
     float *R = buffer.getNumChannels() > 1 ? buffer.getWritePointer(1) : nullptr;
     if (!R && scratch_.empty()) {

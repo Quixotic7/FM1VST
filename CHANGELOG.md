@@ -3,6 +3,51 @@
 FM1VST's releases. The version is `project(FM1VST VERSION ..)` in CMakeLists.txt (the plugin shows it in its
 settings sheet); a release is the tag `v<version>` on it (.github/workflows/release.yml builds and publishes it).
 
+## Unreleased: Windows, and Fantasy CFWs in the plugin
+
+### FM1VST on Windows
+
+FM1VST builds and runs on Windows 10 / 11 (x64): the **VST3** (installed per user to
+`%LOCALAPPDATA%\Programs\Common\VST3\FM1VST.vst3`, which hosts scan like `Common Files\VST3`) and the **Standalone**
+(`FM1VST.exe` with its `cores\` beside it). Build it with `tools\win\configure.ps1` and `tools\win\build.ps1` (the
+README's "Windows" section): Visual Studio 2022 (the Build Tools are enough) and LLVM's clang-cl, Ninja.
+
+- **The cores** are DLLs (`*.fm1core`) built by clang-cl from the firmwares' unmodified GNU C (the glues' GCC flags
+  go to the clang driver; `-std=gnu11` as on macOS). Each instance loads its own copy
+  (`%LOCALAPPDATA%\fm1emu\instances\<uuid>\`), as on macOS; the user folder is `%APPDATA%\fm1emu\cores\`.
+- **The coroutine** (the Dinghy family's main loop, Melodee, Tonitor ..) is a Win32 fiber on Windows
+  (core-glue/common/coro.c).
+- **Remote FM-1** over WinMM (plugin/RemoteMidiWin.c, RemoteFM1's host glue unmodified on a small pthread shim):
+  an FM-1 is found by its MIDI port's name ("FM-1"; WinMM shows no USB IDs), frames over SysEx (no libusb bulk yet).
+  Not yet tried against a unit.
+- **Copy screen** puts the image on the Windows clipboard (CF_DIB and PNG). **Video recording** stays macOS only
+  (AVFoundation); **Show to editors** needs virtual MIDI ports, which Windows does not have.
+- Verified on Windows: Elasticat and GR!MM pass their conformance, smoke and SysEx tests (`ctest`); ChoralRoot and
+  Felucca need their generators' Python 3.11+ with Pillow's raqm (fribidi) on the build machine.
+  `-DFM1_SKIP_CORES=<names>` leaves single cores out; `-DFM1_GOLDEN_CHECKS` (off on Windows) builds the golden checks'
+  POSIX host sims.
+
+### Fantasy CFWs, native
+
+A Fantasy CFW ([docs/VIRTUAL-CARTS.md](docs/VIRTUAL-CARTS.md)) now runs as a native core in the plugin, with its
+shared folder and the live input:
+
+- **The RemoteFM1 folder:** `~/Music/RemoteFM1` on macOS, `Documents\RemoteFM1` on Windows, changeable on the
+  firmware page ("RemoteFM1 folder", and "Open" to show it and make a running cart rescan). `audio/` is shared by
+  every cart; a cart keeps its own files in `data/<id>/`. core-glue/common/rfm1_host.c serves `rfm1_host.h` natively
+  (until now it answered "no folder"): an IO thread per instance, the section 4 contract (asynchronous, the cart's
+  buffer written only during its own poll), the sandbox of section 3.
+- **The live input (ain1):** the plugin has a stereo input bus (optional: mono or none also load); a Fantasy CFW
+  that wants ain1 gets it, resampled to 44.1 kHz, right before each audio block. Other cores ignore it.
+- **Fantasy CFWs are marked:** a FANTASY badge on the firmware card, what it uses in its tooltip and in About.
+- **Elasticat** (Quixotic7's sample-mangling sequencer) is bundled as a native Fantasy CFW, in the public set
+  (`tools/release/cores.tsv`), its submodule pinned at 0.6.97.
+- The core ABI is unchanged (6): optional module symbols `fm1core_fantasy`, `fm1core_fs_root`, `fm1core_audio_in`,
+  `fm1core_audio_in_info` (core-api/fm1core.h); `fm1_add_rfm1(.. VIRTUAL NEEDS .. WANTS .. FOLDERS ..)` gives the
+  native core its manifest too.
+- Tests: `common_rfm1_host_test` (the file API: sandbox, every operation, cancel, the request limit) and
+  `fantasy_test` (native Elasticat finds the test loop in a RemoteFM1 folder, plays it, takes the input).
+
 ## 0.7.0 (2026-11-25): build your firmware as an .rfm1
 
 ### The .rfm1 toolchain, for firmware authors

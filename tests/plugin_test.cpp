@@ -123,8 +123,14 @@ int main()
                   FM1Processor::userCoresDir().isAChildOf(scratch),
               "the user cores folder is under FM1EMU_HOME: " + FM1Processor::userCoresDir().getFullPathName().toStdString());
         for (const char *bundle : {FM1_INSTALLED_VST3, FM1_INSTALLED_AU}) {
+            if (!*bundle)
+                continue;                        // (no AU on Windows)
             const juce::File b(bundle);
+#if JUCE_WINDOWS
+            const juce::File exe = b.getChildFile("Contents/x86_64-win/FM1VST.vst3");   // (the VST3's DLL)
+#else
             const juce::File exe = b.getChildFile("Contents/MacOS/FM1VST");
+#endif
             const juce::File d = FM1Processor::bundledCoresDirFor(exe);
             check(exe.existsAsFile() && d == b.getChildFile("Contents/Resources/cores"),
                   "installed " + b.getFileName().toStdString() + ": cores resolve to " + d.getFullPathName().toStdString());
@@ -156,8 +162,14 @@ int main()
 #endif
             }
         }
+#if JUCE_WINDOWS
+        // (Windows: the Standalone's FM1VST.exe has its cores beside it)
+        check(FM1Processor::bundledCoresDirFor(juce::File("C:/FM1VST/FM1VST.exe")) == juce::File("C:/FM1VST/cores"),
+              "an executable outside a bundle has its cores beside it (Windows)");
+#else
         check(FM1Processor::bundledCoresDirFor(juce::File("/tmp/plugin_test")) == juce::File(),
               "an executable outside a bundle has no bundled cores dir");
+#endif
         // the rest drives ChoralRoot, Felucca and Melodee: a public build leaves two of them out
         if (!core_built("choralroot") || !core_built("felucca") || !core_built("melodee")) {
             if (fails) {

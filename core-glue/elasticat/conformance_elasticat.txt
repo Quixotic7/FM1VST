@@ -1,0 +1,8 @@
+# Elasticat FM-1: tests/core_conformance.cpp's script (its header lists the directives). First written for the
+# Windows port (2026-12-01): boot, screen, sound (D4 held: the built-in loop's keyboard, no folder needed) and the
+# double load pass natively on macOS and Windows alike.
+# the flash: since 0.6.1 a project is a file in the Fantasy CFW's own /data folder (RemoteFM1/data/elasticat/projects),
+# not in the flash; the flash keeps only APP SETTINGS and the last project's name, written from the hold menus. A
+# round trip through them needs a scripted walk of those menus: not written yet, so the check is skipped
+flash none projects are files in /data (0.6.1); the flash's APP SETTINGS need a scripted menu walk, not written yet
+reboot none Elasticat has no reboot, update mode or exit path (halted() is always 0)

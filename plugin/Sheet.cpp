@@ -1536,6 +1536,26 @@ private:
     int sel_ = 0, hoverI_ = -1;
 };
 
+// what a Fantasy CFW uses, in words (docs/VIRTUAL-CARTS.md: the card says "reads your audio folder")
+static String fantasyUses(const CoreInfo &c)
+{
+    juce::StringArray parts;
+    const String folders = u8(c.fantasy_folders);
+    juce::StringArray reads, writes;
+    for (const String &f : juce::StringArray::fromTokens(folders, ",", ""))
+        if (f.isNotEmpty()) {
+            const String name = f.upToFirstOccurrenceOf(":", false, false), mode = f.fromFirstOccurrenceOf(":", false, false);
+            (mode.contains("w") ? writes : reads).add(name);
+        }
+    if (!reads.isEmpty())
+        parts.add("Reads your RemoteFM1 " + reads.joinIntoString(", ") + " folder" + (reads.size() > 1 ? "s" : ""));
+    if (!writes.isEmpty())
+        parts.add("keeps its own files in " + writes.joinIntoString(", "));
+    if (c.uses("ain1"))
+        parts.add("uses the audio input when there is one");
+    return parts.joinIntoString("; ") + (parts.isEmpty() ? "" : ".");
+}
+
 // one firmware of the browser: FM1VST's native core, the Hub's package (emulated), or both
 struct FirmwareItem {
     String key;                                   // the Hub's id (a native core's own id mapped: hub::hubIdForCore)
@@ -1558,6 +1578,8 @@ public:
             tip << "\nNative: FM1VST's core " << u8(item.native->version)
                 << (item.native->license.empty() ? String() : ", " + u8(item.native->license))
                 << (item.native->gated.empty() ? String() : "\nNot in public builds: " + u8(item.native->gated));
+        if (item.native && item.native->fantasy)
+            tip << "\nFantasy CFW: runs only in RemoteFM1 hosts, never on an FM-1. " << fantasyUses(*item.native);
         if (item.emu)
             tip << "\nEmulated: the Hub's package " << item.emu->version << " on fm1-emu" << (item.emu->beta ? " (beta)" : "")
                 << (item.emu->note.isNotEmpty() ? "\nKnown not to run on fm1-emu: " + item.emu->note : String());
@@ -1595,7 +1617,17 @@ public:
         const juce::Font bf = Look::font(9.5f, Look::Bold);
         g.setFont(bf);
         Rectangle<float> line = in;
-        for (int e = 2; e >= 1; e--) {
+        const bool fantasy = item.native && item.native->fantasy;
+        for (int e = 2; e >= (fantasy ? 0 : 1); e--) {
+            if (e == 0) {                         // (a Fantasy CFW: host-only, its badge in the accent, outlined)
+                const String t = "FANTASY";
+                const Rectangle<float> b = line.removeFromRight(Look::textWidth(bf, t) + 10).withSizeKeepingCentre(Look::textWidth(bf, t) + 10, 15);
+                line.removeFromRight(4);
+                g.setColour(look.accent());
+                g.drawRoundedRectangle(b.reduced(0.5f), 4, 1.0f);
+                g.drawText(t, b, juce::Justification::centred, false);
+                continue;
+            }
             if ((e == 1 && !item.native) || (e == 2 && !item.emu))
                 continue;
             const String t = e == 1 ? "NATIVE" : "EMU";
@@ -1694,6 +1726,41 @@ public:
         own_.setCaption("M-VAVE's stock V15 (your FM-1.fwsc) or any FM-1 package");
         own_.setValue(String::fromUTF8("Open\xe2\x80\xa6"));
         own_.onClick = [this] { openOwn(); };
+        // Fantasy CFWs' shared folder (docs/VIRTUAL-CARTS.md 3): where it is, change it, open it (and rescan)
+        stack_.add(folder_);
+        folder_.setValue(String::fromUTF8("Change\xe2\x80\xa6"));
+        folder_.onClick = [this] { chooseFolder(); };
+        folder_.setTooltip("Fantasy CFWs read samples from this folder's audio subfolder (WAV / AIFF, subfolders allowed) "
+                           "and keep their own files in data. One folder for every Fantasy CFW, on every RemoteFM1 host.");
+        stack_.add(folderOpen_);
+        folderOpen_.setCaption("Show it in " + String(juce::SystemStats::getOperatingSystemType() & juce::SystemStats::Windows
+                                                          ? "Explorer" : "Finder") +
+                               "; a running Fantasy CFW rescans it");
+        folderOpen_.setValue("Open");
+        folderOpen_.onClick = [this] {
+            const juce::File f = FM1Processor::sharedFolder();
+            if (f.createDirectory())
+                f.getChildFile("audio").createDirectory();
+            f.startAsProcess();
+            ed_.proc().sharedFolderChanged();
+        };
+        refreshFolder();
+    }
+    void refreshFolder() { folder_.setCaption(FM1Processor::sharedFolder().getFullPathName()); }
+    void chooseFolder()
+    {
+        chooser_ = std::make_unique<juce::FileChooser>("The RemoteFM1 folder for Fantasy CFWs", FM1Processor::sharedFolder());
+        juce::Component::SafePointer<FirmwarePage> self(this);
+        chooser_->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
+                              [self](const juce::FileChooser &fc) {
+                                  const juce::File f = fc.getResult();
+                                  if (!self || f == juce::File())
+                                      return;
+                                  FM1Processor::setSharedFolderSetting(f);
+                                  self->ed_.proc().sharedFolderChanged();
+                                  self->refreshFolder();
+                                  self->relayout();
+                              });
     }
     void paintOverChildren(juce::Graphics &g) override
     {
@@ -1861,6 +1928,8 @@ private:
     Text status_{look_, 11.5f, Look::C::muted};
     CardGrid grid_{look_};
     Row own_{look_, "Your own .fwsc"};
+    Row folder_{look_, "RemoteFM1 folder (Fantasy CFWs)"};
+    Row folderOpen_{look_, "Open the RemoteFM1 folder"};
     std::unique_ptr<juce::FileChooser> chooser_;
     int chipSel_ = 0, engineSel_ = 0;
 };
@@ -1872,7 +1941,7 @@ public:
     {
         stack_.add(title_);
         title_.setPadding(6, 10);
-        for (KeyValue *k : {&author_, &core_, &clock_, &licence_, &source_, &package_, &gated_, &module_})
+        for (KeyValue *k : {&author_, &core_, &clock_, &licence_, &source_, &package_, &gated_, &fantasy_, &folder_, &module_})
             stack_.add(*k);
         stack_.add(hCredits_);
         stack_.add(credits_);
@@ -1886,6 +1955,15 @@ public:
         const FM1Processor::EmuFirmware fw = ed_.proc().getEmuFirmware();
         for (KeyValue *k : {&author_, &clock_, &package_})
             k->setVisible(fw.valid());
+        const bool fantasy = s.loaded && !fw.valid() && c.fantasy;
+        fantasy_.setVisible(fantasy);
+        folder_.setVisible(fantasy);
+        if (fantasy) {
+            fantasy_.setValue("A Fantasy CFW: it runs only in RemoteFM1 hosts (FM1VST, RemoteFM1.com, the apps), never "
+                              "on an FM-1. " + fantasyUses(c) +
+                              (c.uses("ain1") ? String(ed_.proc().audioInputLive() ? " (live now)" : " (no input now)") : String()));
+            folder_.setValue(FM1Processor::sharedFolder().getFullPathName());
+        }
         if (s.loaded && fw.valid()) {
             // an emulated firmware: the Hub's entry (or the user's file), its package, the engine
             title_.setText(fw.name + "  " + fw.version, C(Look::C::text));
@@ -1932,7 +2010,8 @@ private:
     Look &look_;
     Text title_{look_, 19.0f, Look::C::text, Look::Bold};
     KeyValue core_{look_, "Core"}, licence_{look_, "Licence"}, source_{look_, "Source"}, gated_{look_, "Gated"},
-        module_{look_, "Module"}, author_{look_, "Author"}, clock_{look_, "Clock"}, package_{look_, "Package"};
+        module_{look_, "Module"}, author_{look_, "Author"}, clock_{look_, "Clock"}, package_{look_, "Package"},
+        fantasy_{look_, "Fantasy CFW"}, folder_{look_, "Folder"};
     Heading hCredits_{look_, "Credits and notices"};
     Text credits_{look_, 12.5f, Look::C::rowText, Look::Regular};
     Heading hPlugin_{look_, "FM1VST"};

@@ -211,6 +211,19 @@ function(fm1_add_rfm1 id)
     if((A_TAKEOVER_NAME OR A_TAKEOVER_CLAIMS) AND NOT "tk1" IN_LIST A_WANTS)
         message(FATAL_ERROR "fm1_add_rfm1(${id}): TAKEOVER_NAME / TAKEOVER_CLAIMS need tk1 in WANTS")
     endif()
+    # a Fantasy CFW is a native one too (docs/VIRTUAL-CARTS.md, "Native Fantasy CFWs"): its native core gets the
+    # manifest's needs, wants and folders, so core-glue/common/rfm1_host.c serves the shared folder by them and
+    # exports fm1core_fantasy (core-api/fm1core.h), whether or not this build makes the .rfm1
+    if(A_VIRTUAL AND TARGET core_${id}_obj)
+        string(REPLACE ";" "," _fn "${A_NEEDS}")
+        string(REPLACE ";" "," _fw "${A_WANTS}")
+        string(REPLACE "=" ":" _ff "${A_FOLDERS}")
+        string(REPLACE ";" "," _ff "${_ff}")
+        target_compile_definitions(core_${id}_obj PRIVATE FM1CORE_FANTASY=1 FM1CORE_FANTASY_NEEDS="${_fn}"
+                                   FM1CORE_FANTASY_WANTS="${_fw}" FM1CORE_FANTASY_FOLDERS="${_ff}")
+        set_property(GLOBAL PROPERTY FM1_CORE_FANTASY_${id} ON)
+        message(STATUS "${id} core: a Fantasy CFW, native (needs ${_fn}; wants ${_fw}; folders ${_ff})")
+    endif()
     if(NOT FM1_RFM1)
         return()
     endif()

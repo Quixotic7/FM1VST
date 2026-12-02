@@ -7,7 +7,7 @@
 // JIANT ~2 s), then the key (D4 unless `key`) held `hold` ms; sound (a peak above 64) within 1 s of the press, as
 // core_conformance's step 3 (a generative core such as AMB-1 may already be playing). The clock is the engine's
 // Device (web/emu_web.c's run_ms). With SCREEN.ppm the LCD at the end is written there (binary PPM).
-#include <dlfcn.h>
+#include "posix_compat.h"
 
 #include <algorithm>
 #include <cstdio>

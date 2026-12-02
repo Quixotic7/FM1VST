@@ -114,6 +114,27 @@ public:
 
     static constexpr uint32_t RING = 8192;  // stereo frames
 
+    // ---- live input (a Fantasy CFW's ain1, docs/VIRTUAL-CARTS.md 8; fm1core.h FM1CORE_AUDIO_IN_SYMBOL) ----
+    // The core's two optional calls (both null: no input, the default). While the input is live, the clock calls
+    // in(frames) right before each audio() with the same frames, taken from a 44.1 kHz FIFO, and info(state, latency)
+    // first whenever either changed; off, it calls info(0, 0) once and no more in().
+    void set_audio_in(fm1core_audio_in_fn in, fm1core_audio_in_info_fn info)
+    {
+        ain_ = in, ain_info_ = info;
+    }
+    bool audio_in_wanted() const { return ain_ != nullptr; }
+    // live or not, and the round trip in 44.1 kHz frames the core is told (VIRTUAL-CARTS.md: output frame j comes back
+    // as input frame j + latency). Turning it on starts the FIFO with AIN_PREFILL frames of silence
+    void audio_in_state(bool live, uint32_t latency_frames);
+    bool audio_in_live() const { return ain_live_; }
+    // the host's input for the block about to be rendered (n frames at host_rate; R null: mono, L = R), resampled to
+    // 44.1 kHz into the FIFO. Call it before render() for the same block
+    void push_input(const float *L, const float *R, uint32_t n, double host_rate);
+    uint32_t audio_in_underruns() const { return ain_under_; }
+    // the FIFO's head start: one internal block, the resampler's lookahead and a margin, so a block of input is always
+    // there when the clock runs one internal block ahead of the host
+    static constexpr uint32_t AIN_PREFILL = EMU_BLOCK + 2 * Lagrange4::LOOKAHEAD + 64;
+
 private:
     void pop(float &l, float &r);
 
@@ -131,4 +152,15 @@ private:
     double pace_rate_ = 0;
     void pace(uint32_t n, double host_rate);
     Between between_;
+    // live input
+    void feed_audio_in();
+    fm1core_audio_in_fn ain_ = nullptr;
+    fm1core_audio_in_info_fn ain_info_ = nullptr;
+    bool ain_live_ = false, ain_sent_live_ = false, ain_ever_ = false;
+    uint32_t ain_lat_ = 0, ain_sent_lat_ = 0, ain_under_ = 0;
+    int16_t ain_ring_[RING * 2] = {};
+    uint32_t ain_w_ = 0, ain_r_ = 0;
+    Lagrange4 ain_rs_;
+    double ain_rate_ = 0;
+    void ain_put(float l, float r);
 };

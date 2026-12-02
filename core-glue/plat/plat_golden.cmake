@@ -6,6 +6,9 @@
 include_guard(GLOBAL)
 
 add_executable(plat_golden_test ${CMAKE_CURRENT_LIST_DIR}/plat_golden_test.cpp)
+if(NOT FM1_GOLDEN_CHECKS)
+    set_target_properties(plat_golden_test PROPERTIES EXCLUDE_FROM_ALL ON)
+endif()
 target_link_libraries(plat_golden_test PRIVATE fm1testlib)
 target_compile_options(plat_golden_test PRIVATE -Wall -Wextra)
 
@@ -14,6 +17,9 @@ target_compile_options(plat_golden_test PRIVATE -Wall -Wextra)
 #   <id>_hostsim: the firmware's host simulator (-O2 -ffp-contract=off -std=c99, as its own build), after the core's
 #   generate step; ctest plat_golden_<id>: SCRIPT through both (build/golden/<id>/: the PNGs, the core's PPMs)
 function(plat_golden id)
+    if(NOT FM1_GOLDEN_CHECKS)
+        return()   # (Windows by default: the firmware's own POSIX host sims; FM1_GOLDEN_CHECKS, cmake/FM1Cores.cmake)
+    endif()
     cmake_parse_arguments(A "" "GEN_TARGET;SCRIPT;ALLOWED" "SOURCES;DEFINES;INCLUDES" ${ARGN})
     if(NOT TARGET ${id}_core)
         return()                                   # (a gated core left out of a public build)

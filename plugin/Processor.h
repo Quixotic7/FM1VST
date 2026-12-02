@@ -226,9 +226,10 @@ public:
     void setStateInformation(const void *data, int sizeInBytes) override;
 
     // ---- cores (message thread) ----
-    static juce::File home();                        // <FM1EMU_HOME or ~/Library/Application Support>/fm1emu
+    static juce::File home();                        // <FM1EMU_HOME or ~/Library/Application Support or %APPDATA%>/fm1emu
     static juce::File userCoresDir();                // home()/cores
-    // <bundle>/Contents/Resources/cores for an executable inside a bundle (<bundle>/Contents/MacOS/<exe>), else {}
+    // <bundle>/Contents/Resources/cores for an executable inside a bundle (<bundle>/Contents/MacOS/<exe>; Windows: the
+    // VST3's <bundle>/Contents/x86_64-win/<dll>), else {} (Windows: the cores folder beside the executable)
     static juce::File bundledCoresDirFor(const juce::File &executable);
     // the running bundle's cores folder if it exists, else the build's FM1_CORES_DIR (tests, a dev build)
     static juce::File bundledCoresDir();
@@ -244,6 +245,17 @@ public:
         juce::String message;                        // the last error or warning, for the editor
     };
     CoreStatus getCoreInfo() const;
+
+    // ---- FANTASY CFWs (docs/VIRTUAL-CARTS.md; message thread) ----
+    // A native core that exports fm1core_fantasy is a Fantasy CFW: it reads the shared RemoteFM1 folder (audio/ for
+    // every cart, code/<id>/, data/<id>/), one per user, and the live input where the plugin has one. The folder is
+    // a per-user setting (home()/fantasy.json), default ~/Music/RemoteFM1 on macOS, Documents\RemoteFM1 on Windows;
+    // it is given to the core at every boot (its audio/ created then) and again when it changes.
+    static juce::File sharedFolder();
+    static void setSharedFolderSetting(const juce::File &folder);   // {}: back to the default
+    void sharedFolderChanged();                      // the loaded core gets the folder again (a rescan, fs_changed)
+    bool coreIsFantasy() const;
+    bool audioInputLive() const { return ainLive_.load(); }   // a Fantasy CFW is being fed the input bus
 
     // ---- presets of the loaded core (message thread) ----
     juce::File coreDir() const;                      // home()/<core-id>
@@ -550,6 +562,9 @@ private:
     static constexpr uint32_t kEmuPaceMs = 4;        // an emulated firmware's pacing lead (device.h PACING)
     mutable std::atomic<int> devLatency_{0};         // the device's own part of the latency (latencyLocked)
     fm1core_latency_fn latencyFn_ = nullptr;        // (looked up at boot: no dlsym on the audio thread)
+    fm1core_fs_root_fn fsRoot_ = nullptr;           // a Fantasy CFW's folder entry (looked up at boot)
+    std::atomic<bool> ainLive_{false};              // (the input bus feeds the core: the audio thread writes it)
+    void applyFantasyLocked();                       // the folder to the core (devLock_ held)
     std::atomic<int> coreLatency_{-1};               // the core's own latency (fm1core_latency_frames), read on the
                                                      // audio thread after a block: the timer re-reports a change (an
                                                      // emulated package whose DMA half is larger than 256 frames)
