@@ -27,6 +27,11 @@
 #pragma once
 #include <stdio.h>
 #include <stdlib.h>
+#ifdef _WIN32
+/* (UCRT's process.h declares exit() noreturn too: seen after the macros, that declaration would make fm1core_exit
+ * noreturn and the compiler drop the code after a firmware's exit(); included first, a later include is a no-op) */
+#include <process.h>
+#endif
 
 #ifndef FM1CORE_NATEXIT
 #define FM1CORE_NATEXIT 8

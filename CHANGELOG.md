@@ -22,10 +22,16 @@ README's "Windows" section): Visual Studio 2022 (the Build Tools are enough) and
   Not yet tried against a unit.
 - **Copy screen** puts the image on the Windows clipboard (CF_DIB and PNG). **Video recording** stays macOS only
   (AVFoundation); **Show to editors** needs virtual MIDI ports, which Windows does not have.
-- Verified on Windows: Elasticat and GR!MM pass their conformance, smoke and SysEx tests (`ctest`); ChoralRoot and
-  Felucca need their generators' Python 3.11+ with Pillow's raqm (fribidi) on the build machine.
-  `-DFM1_SKIP_CORES=<names>` leaves single cores out; `-DFM1_GOLDEN_CHECKS` (off on Windows) builds the golden checks'
-  POSIX host sims.
+- **The firmwares' host code** builds unmodified: `core-glue/common/win` supplies what it includes from POSIX and
+  macOS (pthread, unistd, os_unfair_lock, clock_gettime), without `windows.h`. `exit.h` includes UCRT's `process.h`
+  first: its `noreturn` declaration of `exit` must never meet the redirect macro (the code after a firmware's
+  `exit()` was dropped: a halt ended the whole process). The generators run with `PYTHONUTF8=1`.
+- Verified on Windows (`ctest`: 39 passed): ChoralRoot, CoralFlower, PurpleMonkey, Felucca, Melodee, GR!MM and
+  Elasticat pass their smoke, conformance and SysEx tests, the parameter maps theirs; `plugin_test`, `knob_test`,
+  `panel_render_test`, `double_load_test` and `halt_test` pass. The build needs Python 3.11+ and Pillow's raqm
+  (fribidi) for the font generators (README). `-DFM1_SKIP_CORES=<names>` leaves single cores out;
+  `-DFM1_GOLDEN_CHECKS` (off on Windows) builds the golden checks' POSIX host sims; `rfm1_ep_choralroot` (it forks)
+  is not run on Windows.
 
 ### Fantasy CFWs, native
 

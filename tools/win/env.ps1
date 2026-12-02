@@ -25,4 +25,13 @@ if (-not $env:FM1_LLVM) {
 }
 if (-not $env:FM1_LLVM) { throw 'FM1VST: LLVM/clang not found: winget install LLVM.LLVM, or set $env:FM1_LLVM to an LLVM folder' }
 $env:PATH = (Join-Path $env:FM1_LLVM 'bin') + ';' + $env:PATH
+
+# Pillow's raqm (the font generators of ChoralRoot, Felucca and their forks) loads fribidi at run time, which Pillow
+# does not ship on Windows: a folder holding fribidi-0.dll (or MSYS2's libfribidi-0.dll), $env:FM1_FRIBIDI, else
+# %LOCALAPPDATA%\Programs\fribidi\bin, goes on PATH for the configure check and the generate steps
+if (-not $env:FM1_FRIBIDI) {
+    $fb = Join-Path $env:LOCALAPPDATA 'Programs\fribidi\bin'
+    if (Test-Path $fb) { $env:FM1_FRIBIDI = $fb }
+}
+if ($env:FM1_FRIBIDI) { $env:PATH = $env:FM1_FRIBIDI + ';' + $env:PATH }
 $env:FM1_WIN_ENV = '1'

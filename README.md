@@ -592,16 +592,20 @@ FM1VST builds on Windows 10 / 11 (x64) as a **VST3** and a **Standalone** (no AU
 - **LLVM** (clang-cl 17 or newer): `winget install LLVM.LLVM`, or unpack a release's
   `clang+llvm-<v>-x86_64-pc-windows-msvc` archive anywhere and set `$env:FM1_LLVM` to it. The firmwares are GNU C:
   clang-cl compiles them (the glues' GCC flags go to its clang driver), MSVC's own `cl` cannot;
-- **Python 3** with Pillow and fontTools in a venv at the repository's root (found there):
-  `py -m venv build-win-venv; build-win-venv\Scripts\pip install Pillow fonttools numpy`. ChoralRoot's, Felucca's,
-  Melodee's and their forks' generators need **Python 3.11+** and Pillow with **raqm**, which on Windows needs a
-  `fribidi-0.dll` on `PATH` (Pillow does not ship it); without them build the cores that need neither
-  (`-DFM1_ONLY_CORES`, `-DFM1_SKIP_CORES`);
+- **Python 3.11+** with Pillow and fontTools in a venv at the repository's root (found there):
+  `py -3.12 -m venv build-win-venv; build-win-venv\Scripts\pip install Pillow fonttools numpy`;
+- **fribidi** for Pillow's raqm (the font generators of ChoralRoot, Felucca, Melodee and their forks; Pillow's
+  Windows wheels do not ship it): MSYS2's `mingw-w64-x86_64-fribidi` package's `libfribidi-0.dll` (it needs only
+  msvcrt), copied as `fribidi-0.dll` into `%LOCALAPPDATA%\Programs\fribidi\bin` (or any folder named by
+  `$env:FM1_FRIBIDI`): `tools\win\env.ps1` puts it on `PATH`. Without it build the cores that need no raqm
+  (Elasticat, GR!MM and the other Dinghy cores: `-DFM1_ONLY_CORES`, `-DFM1_SKIP_CORES`);
 - Git (the submodules; CMake fetches JUCE).
 
 ```powershell
-git submodule update --init cores/elasticatfm1 cores/grimm remote/RemoteFM1      # (or --recursive: every firmware)
-powershell -ExecutionPolicy Bypass -File tools\win\configure.ps1 -Build build-win "-DFM1_ONLY_CORES=elasticat;grimm"
+git submodule update --init --recursive remote/RemoteFM1 cores/elasticatfm1 cores/grimm cores/ChoralRootFM1 `
+    cores/CoralFlower cores/PurpleMonkeyFM1 cores/Felucca cores/melodee           # (or every firmware)
+powershell -ExecutionPolicy Bypass -File tools\win\configure.ps1 -Build build-win `
+    "-DFM1_ONLY_CORES=elasticat;grimm;choralroot;felucca;melodee" "-DFM1_SKIP_CORES=tessera"
 powershell -ExecutionPolicy Bypass -File tools\win\build.ps1 -Build build-win
 ctest --test-dir build-win --output-on-failure
 ```
@@ -612,6 +616,10 @@ folder: no administrator; Live, Reaper, Bitwig, Cubase and FL Studio scan it), i
 with `cores\` beside it. The fm1emu folder is `%APPDATA%\fm1emu` (user cores in `cores\`, the per-firmware flash and
 presets), the per-instance copies of the cores go to `%LOCALAPPDATA%\fm1emu\instances`, and the Fantasy CFWs' shared
 folder defaults to `Documents\RemoteFM1`.
+
+The firmwares' host code is built unmodified: what it includes from POSIX and macOS (`pthread.h`, `unistd.h`,
+`os/lock.h`, `clock_gettime` ..) comes from `core-glue/common/win` (on the cores' include path on Windows, last;
+without `windows.h`, whose macros collide with firmware code). The generators run in Python's UTF-8 mode.
 
 Differences from macOS: the coroutine is a Win32 fiber; Remote FM-1 runs over WinMM (SysEx only, the FM-1 found by
 its port name); copy screen uses the Windows clipboard; video recording and **Show to editors** (virtual MIDI ports)
