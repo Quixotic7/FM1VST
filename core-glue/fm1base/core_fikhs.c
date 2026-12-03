@@ -5,8 +5,8 @@
  * out. One core, no backup; lib/touch.c (APP_TOUCH: the keys' velocity). The sound (dsp/fikh_core.c with the other
  * dsp files) is fm1.toml's "o2" unit. The 22 algorithms' ECO (plat_cpu_pct over 88 %) never comes: simulated time.
  *
- * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 0.4.3's: "0.4.3" and
- * FM-1_593000403 (fm1.toml id_prefix FM-1_593 + 00 04 03); core_fikhs.cmake derives both from its VERSION. */
+ * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 0.4.4's: "0.4.4" and
+ * FM-1_593000404 (fm1.toml id_prefix FM-1_593 + 00 04 03); core_fikhs.cmake derives both from its VERSION. */
 #define FM1B_CPU2 0                       /* (fm1.toml has no cpu2) */
 #define FM1B_BACKUP 0                     /* (fm1.toml has no backup) */
 #define FM1CORE_SWA_OTA_C "../../cores/FIKH-S/fm1-base/bsp/chip/ota.c"

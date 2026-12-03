@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# FIKH-S 0.4.3 (https://github.com/swtdr34mz-afk/FIKH-S, tag v0.4.3 = fcafee5; swtdr34mz's experimental drone, bass
+# FIKH-S 0.4.4 (https://github.com/swtdr34mz-afk/FIKH-S, tag v0.4.4 = 100a0c1; swtdr34mz's experimental drone, bass
 # and texture synth after the concept of the Forge TME VHIKK X, 22 algorithms, a delay with a frequency shifter in its
 # feedback, an ambient reverb: MPL-2.0, on fm1-base and felucca-bsp, MPL-2.0, its own submodules fm1-base =
 # fm1-base @ 2bb8e74, fm1-base/bsp = felucca-bsp @ 2bd9dbe): the fm1-base glue (core-glue/fm1base/README.md) over the
@@ -10,9 +10,9 @@
 # the screen reader's words (words.tsv); one Python expression, run in the repository's root. The panel's serif faces
 # are committed (ui_serif.h, Liberation Serif Bold, OFL). No samples. Not gated.
 set(_fk ${CMAKE_SOURCE_DIR}/cores/FIKH-S)
-set(_fk_ver 0.4.3)
-# build.py --release 0.4.3 (the release workflow's, the tag): APP_VERSION the release in capitals; the package
-# identity fm1.toml's id_prefix (FM-1_593) + the major, minor and patch as two digits each: FM-1_593000403
+set(_fk_ver 0.4.4)
+# build.py --release 0.4.4 (the release workflow's, the tag): APP_VERSION the release in capitals; the package
+# identity fm1.toml's id_prefix (FM-1_593) + the major, minor and patch as two digits each: FM-1_593000404
 string(TOUPPER "${_fk_ver}" _fk_app_ver)
 string(REGEX MATCH "^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?" _m "${_fk_ver}")
 set(_fk_id "FM-1_593")
