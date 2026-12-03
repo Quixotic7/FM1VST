@@ -445,3 +445,6 @@
 [submodule "spampy"]
 	path = cores/spampy
 	url = https://github.com/Quixotic7/spampy-fm1-source
+[submodule "InfeKt-FM1"]
+	path = cores/InfeKt-FM1
+	url = https://github.com/j0kerpack/InfeKt-FM1
