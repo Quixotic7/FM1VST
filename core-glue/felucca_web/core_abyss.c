@@ -5,7 +5,7 @@
  * device unit is compiled as it is, its hardware headers read as tentacle_hal.h, and its app_main runs on a
  * coroutine: tentacle_glue.h says how.
  * The identity is the release's, FM-1_1300 (tools/build.py PRODUCT and abyss.c's own ABYSS_ID). ABYSS_BUILD, the
- * splash's version line, is "v1.0.1" without the device build's date and commit. */
+ * splash's version line, is "v1.2" without the device build's date and commit. */
 #define FM1CORE_TT_P abyss
 #include "tentacle_glue.h"
 #include "../../cores/abyss/firmware/src/abyss.c"

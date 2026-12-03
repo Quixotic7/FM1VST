@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# ABYSS 1.0.1 (https://github.com/Tentacletunes/abyss, tag v1.0.1 = 7e8440b): Szabolcs' (Tentacletunes) experimental
+# ABYSS 1.2 (https://github.com/Tentacletunes/abyss, tag v1.2 = 1289c5a): Szabolcs' (Tentacletunes) experimental
 # noise synthesizer on felucca-bsp, the base NYMA was built on. Not a Felucca and no web/emu: core_abyss.c compiles
 # the device's own unit, firmware/src/abyss.c, unmodified, with its hardware headers read as tentacle_hal.h
 # (tentacle.cmake's -ivfsoverlay) and its main on a coroutine (tentacle_glue.h).
@@ -11,7 +11,7 @@
 include(${CMAKE_CURRENT_LIST_DIR}/fw_common.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/tentacle.cmake)
 set(_abyss ${CMAKE_SOURCE_DIR}/cores/abyss)
-set(_abyss_ver 1.0.1)
+set(_abyss_ver 1.2)
 tentacle_vfs(abyss ${_abyss})
 fm1_add_core(abyss ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_abyss} UNIT core_abyss.c
              DESC core_abyss_desc.c FAMILY felucca_web LICENSE GPL-3.0-only
