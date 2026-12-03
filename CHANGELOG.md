@@ -3,7 +3,7 @@
 FM1VST's releases. The version is `project(FM1VST VERSION ..)` in CMakeLists.txt (the plugin shows it in its
 settings sheet); a release is the tag `v<version>` on it (.github/workflows/release.yml builds and publishes it).
 
-## Unreleased: Windows, and Fantasy CFWs in the plugin
+## 0.8.0 (2026-12-02): Windows, and Fantasy CFWs in the plugin
 
 ### FM1VST on Windows
 
