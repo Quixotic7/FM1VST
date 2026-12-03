@@ -28,7 +28,7 @@
 #define EN_HOST 1                         /* the device's .pool section off (plat.h EN_POOL) */
 #define EN_VERSION FM1CORE_VERSION
 #define EN_BUILD "v1.5.0 05b992a"         /* the Setup page's build line (build.py: the commit and the build's time) */
-#define FELUCCA_ID "FM-1_8010500"         /* the package identity: build.py --release 1.5.0 (FM-1_8 01 05 00) */
+#define FELUCCA_ID "FM-1_8010600"         /* the package identity: build.py --release 1.6.0 (FM-1_8 01 05 00) */
 #define FM1CORE_PL_SX 1                   /* the installer's M-UPGRADE identity, the screen reader (plat_sx.h) */
 #include "plat_hal.h"
 #include "plat_sx.h"
