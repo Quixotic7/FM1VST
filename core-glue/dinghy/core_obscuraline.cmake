@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Obscura Line 1.0 (https://github.com/MammothCheese/obscuraline, tag v1.0 = aee9436): the Dinghy family glue
+# Obscura Line 1.1 (https://github.com/MammothCheese/obscuraline, tag v1.1 = 52faea1): the Dinghy family glue
 # (core-glue/dinghy/) over the unmodified submodule cores/obscuraline, in its host mode (DINGHY_HOST). platform.c
 # includes "../../tests/host.c" by a relative path (a program: script, WAV, main), so clang's -ivfsoverlay maps that
 # path to obscuraline_host.c, as core_bytemania.cmake does. The headers in firmware/gen are committed, and the
-# device's build.py builds those (NO_GEN); the version is the tag's (tools/build.py --release 1.0: APP_VER "1.0",
+# device's build.py builds those (NO_GEN); the version is the tag's (tools/build.py --release 1.1: APP_VER "1.1",
 # identity FM-1_1980). The .pool section attribute is the device's linker's (-Dsection). store.h reads
 # hal/fm1_flash_map.h (INCLUDES).
 # Public: GPL-3.0-only, the Terminus font SIL OFL 1.1. The art is drawn by its own scripts (tools/style/), the music
 # and the sounds are synthesized.
 include(${CMAKE_CURRENT_LIST_DIR}/dinghy.cmake)
 set(_obl ${CMAKE_SOURCE_DIR}/cores/obscuraline)
-set(_obl_ver 1.0)
+set(_obl_ver 1.1)
 set(_obl_vfs ${CMAKE_BINARY_DIR}/dinghy/obscuraline_vfs.yaml)
 file(WRITE ${_obl_vfs} "{ \"version\": 0, \"case-sensitive\": \"false\", \"roots\": [ { \"type\": \"file\", \"name\": \"${_obl}/tests/host.c\", \"external-contents\": \"${CMAKE_CURRENT_LIST_DIR}/obscuraline_host.c\" } ] }\n")
 fm1_add_core(obscuraline ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_obl}

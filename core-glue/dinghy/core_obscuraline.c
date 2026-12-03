@@ -10,7 +10,7 @@
  *   the flash      the device's own layout in the NOR image (obscuraline_host.c): the game's save in the settings
  *                  record ("OBSL"), written 1.5 s after a change when it is quiet, as on the device
  *   SysEx          in: every frame goes to ota.c's ota_service, as the device's platform_poll hands them: the
- *                  M-UPGRADE identity FM-1_1980 (tools/build.py --release 1.0); out: its replies
+ *                  M-UPGRADE identity FM-1_1980 (tools/build.py --release 1.1); out: its replies
  *   the LEDs       host_leds per id (0..13 buttons, 14 + k keys) lit, host_glow dim
  * MASTER is the glue's (the device's curve, after app_audio, the block zeroed first). DINGHY_HOST also compiles the
  * game's test hooks (the autopilot, the screenshots): all of them wait for an environment variable, and getenv is
@@ -84,7 +84,7 @@ static void fm1core_dg_info(char *buf, uint32_t n)
 }
 
 /* the M-UPGRADE identity: platform.c's platform_poll gives every frame to ota_service */
-#define FELUCCA_ID "FM-1_1980"            /* tools/build.py --release 1.0: FM-1_198 + the minor digit */
+#define FELUCCA_ID "FM-1_1980"            /* tools/build.py --release 1.1: FM-1_198 + the minor digit */
 #define FM1CORE_DG_OTA_C "../../cores/obscuraline/firmware/src/ota.c"
 #define FM1CORE_DG_SYSEX_IN(p, n) fm1core_dg_ota_frame((p), (n))
 
