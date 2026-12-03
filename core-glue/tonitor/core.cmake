@@ -25,7 +25,7 @@ fm1_add_core(tonitor ${CMAKE_CURRENT_LIST_DIR} SOURCE ${CMAKE_SOURCE_DIR}/cores/
 #   - the sound's name (y 140..190 on track 1's screen): host.c's fm1_ticks() steps 1 ms each call, so its sounds
 #     are drawn from other seeds than a power-on at device ms 0;
 #   - the battery corner (x 200..239, y 0..24): host.c attaches no USB host and reads no battery, the core does both
-if(TARGET tonitor_core)
+if(TARGET tonitor_core AND FM1_GOLDEN_CHECKS)   # (off on Windows by default: a POSIX host program, cmake/FM1Cores.cmake)
     add_executable(tonitor_drive ${CMAKE_CURRENT_LIST_DIR}/tonitor_drive.cpp)
     target_link_libraries(tonitor_drive PRIVATE fm1testlib)
     target_compile_options(tonitor_drive PRIVATE -Wall -Wextra)
