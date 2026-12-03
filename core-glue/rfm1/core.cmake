@@ -39,7 +39,7 @@ set_property(GLOBAL PROPERTY FM1_CORE_GLUE_rfm1 ${_rfm1_glue})
 set_property(GLOBAL PROPERTY FM1_CORE_FAMILY_rfm1 rfm1)
 set_property(GLOBAL PROPERTY FM1_CORE_LICENSE_rfm1 "GPL-3.0-only AND MIT")
 set_property(GLOBAL PROPERTY FM1_CORE_VERSION_rfm1 "${PROJECT_VERSION}")
-set_property(GLOBAL PROPERTY FM1_CORE_COMMIT_rfm1 "")
+set_property(GLOBAL PROPERTY FM1_CORE_COMMIT_rfm1 "6b8bcb1e07bf26ebef09a7211b0a37a446eafd52")   # (wasm3 v0.5.0, vendored: never empty, the manifest is read with a tab IFS)
 set_property(GLOBAL PROPERTY FM1_CORE_SOURCE_rfm1 "${CMAKE_SOURCE_DIR}/third_party/wasm3")
 
 set(FM1_RFM1_TEST_FILE ${CMAKE_SOURCE_DIR}/build-fm1emu/rfm1/felucca-1.8.4.rfm1 CACHE FILEPATH
