@@ -442,3 +442,6 @@
 [submodule "elixir"]
 	path = cores/elixir
 	url = https://github.com/dmajka/elixir
+[submodule "spampy"]
+	path = cores/spampy
+	url = https://github.com/Quixotic7/spampy-fm1-source
