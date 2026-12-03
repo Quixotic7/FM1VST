@@ -7,7 +7,8 @@
 // on the native core: PLAY at 1.5 s, the chord key 25 from 3 s for 4 s; its RMS >= 0.02 and ui_info reads the sample
 // from the folder (file:testloop_bpm120.wav ready:1 missing:0), plays (play:1 seq:on) and has the input (ain:1
 // lat:256). Then the input turned off (ain:0 lat:0), and a second instance without a folder runs too (its sample
-// missing: the cart plays on, as section 6 says).
+// missing: the cart plays on, as section 6 says). Last, the stem export (PROJECTS B8): nine 24-bit WAVs in the cart's
+// /data/exports, the MIX audible.
 // argv: MODULE.fm1core TEST_FOLDER PROJECT.flash
 #include <chrono>
 #include <cmath>
@@ -151,6 +152,87 @@ int main(int argc, char **argv)
             check(u.find("ready:1 missing:0") == std::string::npos, "no folder: the sample is not ready (" + u + ")");
             check(u.find("ain:1") == std::string::npos, "no input given: not ain:1");
         }
+    }
+    // the stem export (Elasticat 0.6.98): stopped, SAVE (FILE) tapped twice opens PROJECTS, B8 (key 17) plays the pattern once and
+    // writes T1..T6, S1, S2 and MIX as 24-bit WAVs into its /data/exports/ (<folder>/data/elasticat/exports/)<PROJECT>-<PATTERN>-<nnn>/ through the host's
+    // file layer (FS_MKDIR, FS_WRITE at offsets)
+    std::printf("  -- the stem export\n");
+    if (std::unique_ptr<LoadedCore> lc = CoreLoader::load(module, &err)) {
+        auto root = reinterpret_cast<fm1core_fs_root_fn>(lc->symbol(FM1CORE_FS_ROOT_SYMBOL));
+        if (root)
+            root(folder.c_str());
+        Device dev(lc->core());
+        dev.boot_from(reinterpret_cast<const uint8_t *>(flash.data()), (uint32_t)flash.size());
+        auto step = [&](uint32_t ms) {
+            for (uint32_t t = 0; t < ms; t += 10) {
+                for (int k = 0; k < 10; k++)
+                    dev.run_ms();
+                int16_t d[2 * 1024];
+                while (dev.take_s16(d, 1024) > 0) {
+                }
+            }
+        };
+        const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(20);
+        while (ui(lc->core()).find("ready:1") == std::string::npos && std::chrono::steady_clock::now() < until) {
+            step(10);
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        step(500);
+        for (int tap = 0; tap < 2; tap++) {     // (FILE tapped twice: PROJECTS)
+            dev.buttons(1u << EMU_B_SAVE);
+            step(60);
+            dev.buttons(0);
+            step(150);
+        }
+        step(300);
+        std::printf("        ui_info: %s\n", ui(lc->core()).c_str());
+        dev.keys(1u << 17);              // (B8: B9 is key 20, B10 22, B11 25)
+        step(60);
+        dev.keys(0);
+        // the export: the pattern once plus its tails, the render holding while the writes catch up
+        const fs::path exports = scratch / "data" / "elasticat" / "exports";
+        fs::path dir;
+        bool done = false;
+        const auto until2 = std::chrono::steady_clock::now() + std::chrono::seconds(60);
+        for (uint32_t ms = 0; !done && ms < 60000 && std::chrono::steady_clock::now() < until2; ms += 100) {
+            step(100);
+            if (dir.empty() && fs::is_directory(exports, ec))
+                for (const auto &e : fs::directory_iterator(exports, ec))
+                    dir = e.path();
+            if (!dir.empty() && ms % 1000 == 0) {
+                // done once MIX.wav's header holds its final size (the header is rewritten last)
+                std::string mix;
+                done = read_file((dir / "MIX.wav").u8string(), mix) && mix.size() > 44 &&
+                       (uint32_t)((uint8_t)mix[40] | (uint8_t)mix[41] << 8 | (uint8_t)mix[42] << 16 |
+                                  (uint32_t)(uint8_t)mix[43] << 24) == mix.size() - 44;
+            }
+            if (!done)
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
+        std::printf("        ui_info: %s\n        exported to %s\n", ui(lc->core()).c_str(), dir.u8string().c_str());
+        check(!dir.empty(), "the export made its folder in <folder>/data/elasticat/exports");
+        int whole = 0;
+        for (const char *n : {"T1", "T2", "T3", "T4", "T5", "T6", "S1", "S2", "MIX"}) {
+            std::string w;
+            if (!dir.empty() && read_file((dir / (std::string(n) + ".wav")).u8string(), w) && w.size() > 44 + 44100 &&
+                w.compare(0, 4, "RIFF") == 0 && w.compare(8, 4, "WAVE") == 0 && (uint8_t)w[34] == 24)
+                whole++;
+        }
+        std::string mix;
+        double msum = 0;
+        size_t mn = 0;
+        if (!dir.empty() && read_file((dir / "MIX.wav").u8string(), mix))
+            for (size_t i = 44; i + 3 <= mix.size(); i += 3, mn++) {
+                const int32_t v = (int32_t)((uint32_t)(uint8_t)mix[i] << 8 | (uint32_t)(uint8_t)mix[i + 1] << 16 |
+                                            (uint32_t)(uint8_t)mix[i + 2] << 24) >> 8;
+                msum += (double)v * v;
+            }
+        const double mrms = mn ? std::sqrt(msum / (double)mn) / 8388608.0 : 0;
+        check(mrms >= 0.02, "the MIX sounds (RMS " + std::to_string(mrms) + " >= 0.02)");
+        check(done && whole == 9, "T1..T6, S1, S2, MIX: nine 24-bit WAVs, each over a second (" +
+                                      std::to_string(whole) + " of 9)");
+    } else {
+        check(false, "load: " + err);
     }
     std::printf("fantasy_test: %s\n", fails ? "FAIL" : "ok");
     return fails ? 1 : 0;
