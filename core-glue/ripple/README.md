@@ -2,7 +2,7 @@
 
 | core | firmware | submodule | licence |
 |---|---|---|---|
-| `ripple` | Ripple 0.4 (Charles Vestal) | `cores/fm1-ripple` @ v0.4 (34956a1), with `base` = fm1-base @ 2d8ed74, `base/bsp` = felucca-bsp @ 773b0b9 | MPL-2.0; Lua 5.4.7, Plaits / stmlib, the currents SDK, the MIDI effects: MIT |
+| `ripple` | Ripple 0.6.2 (Charles Vestal) | `cores/fm1-ripple` @ v0.6.2 (c3b1b01), with `base` = fm1-base @ 97bb325, `base/bsp` = felucca-bsp @ 7a9d4da | MPL-2.0; Lua 5.4.7, Plaits / stmlib, the currents SDK, the MIDI effects: MIT |
 
 Ripple runs droplets (Lua) that play currents (Faust, C, C++). Here it is a host-only `.rfm1`
 ([docs/VIRTUAL-CARTS.md](../../docs/VIRTUAL-CARTS.md) section 7): `fm1_add_rfm1(ripple VIRTUAL NEEDS fs1 FOLDERS
