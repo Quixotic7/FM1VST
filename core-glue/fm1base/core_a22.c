@@ -1,10 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The a22 core: A22 (https://github.com/abektes/a22, the pinned, unmodified submodule cores/a22, tag v0.7.2 = 4350390,
+/* The a22 core: A22 (https://github.com/abektes/a22, the pinned, unmodified submodule cores/a22, tag v0.9.0 = 4fa3e1a,
  * MIT, derived from h1 by Jake Handy, with its submodules base = fm1-base and base/bsp = felucca-bsp, MPL-2.0) built as
  * one unit with the fm1-base glue (core-glue/fm1base/README.md). A22's fm1-base is 3039770, newer than h1's: this unit is h1's
  * (core_h1.c, itself after core_sy1.c) with A22's names; the core keeps h1's h1_* entry points. No app SysEx, no
  * lib/touch.c (no APP_TOUCH). The USB MIDI host (fm1.toml usb_host) is not built (FM1B_USB_HOST 0: fm1-base's stubs,
- * the port stays a device), nor USB audio in; the loop's own ring (app.c, 0xC8000..0xDBFFF) is on the NOR image.
+ * the port stays a device), nor USB audio in (0.9.0's stems, fm1.toml usb_audio_channels = 10, need it: FM1B_UAC_CH
+ * stays plat.h's 2, so app.c's PLAT_USB_CH >= 8 paths are left out, as on any build with no USB audio), nor 0.9.0's
+ * companion (fm1-base's file service over USB: app.c's APP_FILES functions are compiled, nothing calls them); the
+ * loop's own ring (app.c, 0xC8000..0xDBFFF) and 0.9.0's four project slots under it (0xAF000..) are on the NOR image.
  * The include list
  * follows fm1-base's device unity build (base/device/unity.c) with the hardware left out: plat.h, the app's header,
  * gfx.c, fm1-base's defaults (fm1b_config.h), the platform's screens (sys_text.c), the store (storage.c on the NOR
@@ -29,8 +32,8 @@
  * plat_core() 1 while it runs; it is never given up or barred. The render's sums are the same as on a two-core FM-1.
  * fm1-base's device half (cpu2.c) is not built; plat_fm1.c's plat_core is renamed away.
  *
- * A22's version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 0.7.2's: "0.7.2" and
- * FM-1_4122000702 (fm1.toml id_prefix FM-1_4122 + 00 07 02); core_a22.cmake derives both from its VERSION.
+ * A22's version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 0.9.0's: "0.9.0" and
+ * FM-1_4122000900 (fm1.toml id_prefix FM-1_4122 + 00 09 00); core_a22.cmake derives both from its VERSION.
  *
  * THE MANAGERS (core-glue/plat/plat_sx.h): fm1-base's main loop (base/device/main_fm1.c fm1_main) gives each SysEx
  * frame to the screen reader (announce.c, 7D 53 52), the log readout (7D 4C 47: "no crash recorded", then "end") and
