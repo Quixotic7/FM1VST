@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Ruido 0.8.0 by Miguel Hernández Domenech (https://github.com/miguelhd/ruido, tag v0.8.0 = f7d7193; GPL-3.0-only), a
+# Ruido 0.8.0 by Miguel Hernández Domenech (https://github.com/miguelhd/ruido, tag v0.8.2 = f3331b2; GPL-3.0-only), a
 # four-oscillator Schmitt-trigger drone synthesizer with a scope HUD. Its firmware is portable C++17 (src/); on the
 # FM-1 it runs over zvenson/dinghy's platform (fetched by its container build at f77bf03, the hardware layer), in its
 # browser simulator over platforms/sim/wasm_bridge.cpp. Its own glue folder (core-glue/ruido): ruido_glue.cpp is the
@@ -12,7 +12,7 @@
 # GATED: the UI's font tables (src/ui/FontSansAA.h, used by every HUD screen) are glyph bitmaps rasterised from
 # Apple's Helvetica Neue (tools/bake_font.mm, lines 164-168: CoreText HelveticaNeue-Medium / -Bold), no licence.
 set(_ru ${CMAKE_SOURCE_DIR}/cores/ruido)
-set(_ru_ver 0.8.0)
+set(_ru_ver 0.8.2)
 if(EXISTS ${_ru}/src/core/Version.h)
     file(STRINGS ${_ru}/src/core/Version.h _ru_vl REGEX "define RUIDO_VERSION_STR")
     if(NOT _ru_vl MATCHES "\"${_ru_ver}\"")
