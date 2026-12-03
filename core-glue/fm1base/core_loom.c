@@ -16,7 +16,7 @@
  * and browser emulator run it (the split render, the same sums).
  *
  * LOOM-8's version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release's for the pinned tag:
- * "0.22.1" (the release in capitals) and FM-1_10002201 (fm1.toml id_prefix FM-1_10 + 00 14 00); core_loom.cmake
+ * "0.22.1" (the release in capitals) and FM-1_10002201 (fm1.toml id_prefix FM-1_10 + 00 22 01); core_loom.cmake
  * derives both from its VERSION.
  *
  * THE MANAGERS (core-glue/plat/plat_sx.h): fm1-base's main loop (base/device/main_fm1.c fm1_main) gives each SysEx
@@ -131,9 +131,11 @@ static uint8_t sx_busy;
 #define so_r fm1core_pl_sxo.r
 #define plat_usb_ch fm1core_loom_dev_usb_ch   /* (the device's: plat_glue.h's and loom_plat.c's take their place) */
 #define plat_core fm1core_loom_dev_core
+#define plat_cache_ram(...) fm1core_loom_dev_cache_ram(__VA_ARGS__)   /* (0.22: loom_plat.c's; the struct keeps its name) */
 #include "plat_fm1.c"
 #undef plat_usb_ch
 #undef plat_core
+#undef plat_cache_ram
 #undef SXQ
 #undef sx_out_q
 #undef so_w
@@ -286,10 +288,17 @@ static void fm1core_loom_sx_service(void) /* main_fm1.c fm1_main, each pass (the
 {
     const uint8_t *p;
     uint32_t n;
-    if (ota_frame_get(&p, &n) && (ann_frame(p, n, fm1_ms) || fm1core_loom_log_frame(p, n) || fm1core_fb_remote_frame(p, n) ||
-                                    app_sysex(p, n)))
+    int waiting, took = 0;
+    plat_sysex_hold();                    /* (APP_SYSEX: a stream the app left open let go, so replies go out) */
+    waiting = ota_frame_get(&p, &n);
+    if (waiting && (ann_frame(p, n, fm1_ms) || fm1core_loom_log_frame(p, n) || fm1core_fb_remote_frame(p, n) ||
+                    app_sysex(p, n))) {
         ota_frame_done();
-    fm1core_loom_usb_cmd(ota_service());  /* M-UPGRADE handshake; backup and restore (other SysEx is dropped) */
+        took = 1;
+    }
+    if (waiting && !took)                 /* (fm1-base 0a31f39: the updater only at the frame none took; the next one
+                                           * waiting would be its own, dropped unseen by the app) */
+        fm1core_loom_usb_cmd(ota_service());   /* M-UPGRADE handshake; backup and restore (other SysEx is dropped) */
     bu_step();                            /* a backup streaming to the host */
 }
 #define FM1CORE_PL_SX_ACCEPT fm1core_loom_sx_accept
@@ -305,6 +314,15 @@ static void fm1core_loom_sx_service(void) /* main_fm1.c fm1_main, each pass (the
 #define FM1CORE_PL_MID_PLANE fm1_led_mid  /* plat_lights_mid: the Arrange page's level meters, the beats */
 #define FM1CORE_PL_PALETTE APP_PALETTE
 #define FM1CORE_PL_DEFAULT_MASTER 512     /* -> master_pos 2048, plat_fm1.c's (the gain APP_GAIN(2048)) */
+/* app.h APP_TICK (since LOOM-8 0.19: the keys read and their notes played in the 1 kHz tick, ui.c app_tick): each
+ * device ms after the input, as main_fm1.c's timer interrupt runs it (in_tick: plat_lock's view, plat_fm1.c) */
+static void fm1core_loom_tick(void)
+{
+    in_tick = 1;
+    app_tick();
+    in_tick = 0;
+}
+#define FM1CORE_PL_TICK_HOOK() fm1core_loom_tick()
 
 static void fm1core_pl_flash_boot(void)  /* fm1_main: a restore's commit cut short by a power loss finished */
 {
