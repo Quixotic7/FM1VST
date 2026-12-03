@@ -30,6 +30,7 @@
 
 #include "Hub.h"
 #include "Look.h"
+#include "Rfm1Catalog.h"
 #include "Widgets.h"
 #include "cores.h"
 
@@ -71,6 +72,7 @@ public:
     // the browser's sources, read when the sheet opens and when the Hub's catalog changes (never per refresh: a scan
     // probes every module)
     const hub::Catalog &catalog() const { return catalog_; }
+    const rfm1cat::Catalog &rfm1Catalog() const { return rfm1Catalog_; }   // (RemoteFM1FW's release and your own files)
     const std::vector<CoreInfo> &natives() const { return natives_; }
     void reloadSources();
     juce::Rectangle<int> cardBounds() const { return cardBounds_; }
@@ -93,6 +95,7 @@ private:
     void timerCallback() override;
     void changeListenerCallback(juce::ChangeBroadcaster *) override;
     hub::Catalog catalog_;
+    rfm1cat::Catalog rfm1Catalog_;
     std::vector<CoreInfo> natives_;
     int sheetWidth() const;
     void layoutCard();

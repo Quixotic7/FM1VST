@@ -548,7 +548,15 @@ static bool micPermissionOk()
 
 static Settings memorySettings;                  // (no app settings: tests)
 
-bool Session::available(const FM1Processor &p) { return p.wrapperType == juce::AudioProcessor::wrapperType_Standalone; }
+bool Session::available(const FM1Processor &p)
+{
+#if JUCE_MAC
+    return p.wrapperType == juce::AudioProcessor::wrapperType_Standalone;
+#else
+    (void)p;                                     // (the encoder is AVFoundation's: VideoRecorder.h; none elsewhere yet)
+    return false;
+#endif
+}
 
 Session::Session(FM1Processor &p) : p_(p)
 {

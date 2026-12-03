@@ -5,8 +5,25 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <stdlib.h>
+#ifdef _WIN32
+// (the unit lock on Windows: a CRT descriptor and _locking on one byte past the holder's line, released at close)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <fcntl.h>
+#include <io.h>
+#include <process.h>
+#include <share.h>
+#include <sys/locking.h>
+#include <sys/stat.h>
+#else
 #include <sys/file.h>
 #include <unistd.h>
+#endif
 
 #include <cstdio>
 #include <cstring>
@@ -152,6 +169,39 @@ void RemoteLink::threadMain()
     setStatus(kOff, "off");
 }
 
+#ifdef _WIN32
+static const long kLockByte = 4096;   // (past the holder's line: readers are never blocked by the lock)
+static int lockOpen(const std::string &path, bool rw)
+{
+    int fd = -1;
+    const std::wstring w = std::filesystem::u8path(path).wstring();
+    _wsopen_s(&fd, w.c_str(), (rw ? _O_RDWR | _O_CREAT : _O_RDONLY) | _O_BINARY | _O_NOINHERIT, _SH_DENYNO,
+              _S_IREAD | _S_IWRITE);
+    return fd;
+}
+static bool lockTry(int fd)
+{
+    return _lseek(fd, kLockByte, SEEK_SET) == kLockByte && _locking(fd, _LK_NBLCK, 1) == 0;
+}
+static void lockClose(int fd)
+{
+    if (_lseek(fd, kLockByte, SEEK_SET) == kLockByte)
+        _locking(fd, _LK_UNLCK, 1);
+    _close(fd);
+}
+static const char *progName()
+{
+    static char name[MAX_PATH] = "";
+    if (!name[0]) {
+        wchar_t w[MAX_PATH];
+        const DWORD n = GetModuleFileNameW(nullptr, w, MAX_PATH);
+        std::string s = n ? std::filesystem::path(std::wstring(w, n)).filename().u8string() : std::string("FM1VST");
+        std::snprintf(name, sizeof name, "%s", s.c_str());
+    }
+    return name;
+}
+#endif
+
 int RemoteLink::takeLock()
 {
     lockError_.clear();
@@ -162,6 +212,27 @@ int RemoteLink::takeLock()
         return -1;
     }
     std::filesystem::create_directories(p.parent_path(), ec);
+#ifdef _WIN32
+    const int fd = lockOpen(opt_.lockPath, true);
+    if (fd < 0) {
+        lockError_ = "cannot open " + opt_.lockPath + ": " + std::strerror(errno);
+        return -1;
+    }
+    if (!lockTry(fd)) {
+        const int e = errno;
+        if (e != EACCES && e != EDEADLOCK)
+            lockError_ = "cannot lock " + opt_.lockPath + ": " + std::strerror(e);
+        _close(fd);
+        return -1;
+    }
+    {
+        char who[160];
+        const int n = std::snprintf(who, sizeof who, "%s (pid %d)\n", progName(), (int)_getpid());
+        if (n > 0 && _lseek(fd, 0, SEEK_SET) == 0 && _write(fd, who, (unsigned)n) == n)
+            _chsize(fd, n);
+    }
+    return fd;
+#else
     const int fd = ::open(opt_.lockPath.c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0644);
     if (fd < 0) {
         lockError_ = "cannot open " + opt_.lockPath + ": " + std::strerror(errno);
@@ -180,16 +251,25 @@ int RemoteLink::takeLock()
     if (::ftruncate(fd, 0) == 0 && n > 0)
         (void)!::pwrite(fd, who, (size_t)n, 0);
     return fd;
+#endif
 }
 
 static std::string lockHolder(const std::string &path)
 {
     char b[160] = {};
+#ifdef _WIN32
+    const int fd = lockOpen(path, false);
+    if (fd < 0)
+        return "";
+    const int n = _read(fd, b, (unsigned)sizeof b - 1);
+    _close(fd);
+#else
     const int fd = ::open(path.c_str(), O_RDONLY | O_CLOEXEC);
     if (fd < 0)
         return "";
     const ssize_t n = ::pread(fd, b, sizeof b - 1, 0);
     ::close(fd);
+#endif
     std::string s(b, n > 0 ? (size_t)n : 0u);
     while (!s.empty() && (s.back() == '\n' || s.back() == '\r'))
         s.pop_back();
@@ -322,7 +402,11 @@ void RemoteLink::runOnce()
         s_ = nullptr;
         loops_[0].id = loops_[1].id = -1;
     }
+#ifdef _WIN32
+    lockClose(fd);
+#else
     ::close(fd);
+#endif
     setStatus(kOff, "off");
 }
 

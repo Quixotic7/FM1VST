@@ -2,7 +2,7 @@
 
 | core | firmware | submodule | licence |
 |---|---|---|---|
-| `elasticat` | Elasticat FM-1 0.6.10 (E1-E6, the mod matrix, the 0.6.0 modes, 0.6.1: projects as files, two inserts per track, 0.6.2: the CAT's fractal, 0.6.3: seven evolving fractals, FX's EFFECTS / SENDS / MASTER pages, 0.6.4: SENDS raise-and-move, 0.6.5: Elektron-style sticky locks and SLIDE, 0.6.6: LOOP ENGINE step entry, SHIFT fixes, 0.6.7: B11 pick mode, 0.6.8: the waveform shows the range, 0.6.9: B11 loop / step layers, 0.6.10: loop keys exactly as live, FIZZ step selection, Quixotic7) | `cores/elasticatfm1` (github.com/Quixotic7/elasticatfm1, `main`) | GPL-3.0-only |
+| `elasticat` | Elasticat FM-1 0.6.101 (0.6.98: stem export to /data/exports; E1-E6, the mod matrix, the 0.6.0 modes, 0.6.1: projects as files, two inserts per track, 0.6.2: the CAT's fractal, 0.6.3: seven evolving fractals, FX's EFFECTS / SENDS / MASTER pages, 0.6.4: SENDS raise-and-move, 0.6.5: Elektron-style sticky locks and SLIDE, 0.6.6: LOOP ENGINE step entry, SHIFT fixes, 0.6.7: B11 pick mode, 0.6.8: the waveform shows the range, 0.6.9: B11 loop / step layers, 0.6.10: loop keys exactly as live, FIZZ step selection, Quixotic7) | `cores/elasticatfm1` (github.com/Quixotic7/elasticatfm1, `main`) | GPL-3.0-only |
 
 Elasticat, the norns sample-mangling sequencer by Quixotic7, rewritten in C for the FM-1 as a host-only `.rfm1`
 ([docs/VIRTUAL-CARTS.md](../../docs/VIRTUAL-CARTS.md)): `fm1_add_rfm1(elasticat VIRTUAL NEEDS fs1 WANTS ain1 FOLDERS
@@ -11,11 +11,18 @@ VIRTUAL-CARTS.md 8: the INPUT machine, REC sampling into a pool slot, the takes 
 the cart runs as before. Samples come from the shared RemoteFM1 folder, `RemoteFM1/audio/` (WAV / AIFF, subfolders
 allowed).
 
+- **A native Fantasy CFW in the plugin** (docs/VIRTUAL-CARTS.md 9; bundled, in the public set since 2026-12-01): the
+  plugin gives it the RemoteFM1 folder (`~/Music/RemoteFM1`, `Documents\RemoteFM1` on Windows; its samples in
+  `audio/`, its projects and takes in `data/elasticat/`) and the input bus as its live input. `ctest -R fantasy_test`
+  runs the .rfm1 test's scenario on the native core (the test loop found in a scratch copy of `test_folder`, PLAY, the
+  chord, the input at latency 256). `conformance_elasticat.txt`: boot, screen, sound, double load (its flash round
+  trip is skipped for now: projects are files in `/data`).
 - **Native C against the ABI:** the firmware implements `fm1core_get` itself (`src/plat/ec_core.c`); its units are
   this glue's `EXTRA_SOURCES` (every `src/{plat,io,ui,dsp,seq,app}/*.c` but the repo's native file-API stand-in
   `src/io/ec_fs_native.c`), with `-Wall -Wextra -ffp-contract=off`. `core_elasticat.c` and `core_elasticat_desc.c` are
   empty placeholders (fm1_add_core wants a unit and a descriptor file). Natively the file API is
-  `../common/rfm1_host.c` (no folder: the core plays its built-in loop); in the `.rfm1` it is the `rfm1_host_1` imports.
+  `../common/rfm1_host.c` (the folder the host gives with `fm1core_fs_root`; without one the core plays its built-in
+  loop); in the `.rfm1` it is the `rfm1_host_1` imports.
 - **Version:** `src/plat/ec_version.h` (`EC_VERSION`).
 - **Memory:** 256 MiB (0.6.0), most of it the sample store's static arena (`EC_SS_ARENA_MIB` 200 in 0.6.1, 219 in 0.6.0; int16 stereo, ~19.8 (0.6.0: ~21.7)
   min); the engine 18 MiB, the app (64 patterns) 9.4 MiB, its memorize copy as a record ≤ 1 MiB, the flash image
@@ -57,4 +64,5 @@ git -C cores/elasticatfm1 checkout FETCH_HEAD && git add cores/elasticatfm1
 
 A fresh clone of this branch needs the GitHub repo pushed first (`git submodule update --init cores/elasticatfm1`).
 
-No `conformance_elasticat.txt` yet: the native plugin build's conformance tests have not been run for this core.
+The native core passes its conformance, smoke and SysEx tests and `fantasy_test` on Windows (2026-12-01; not yet re-run
+on macOS), `conformance_elasticat.txt`.

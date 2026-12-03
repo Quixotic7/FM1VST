@@ -285,6 +285,30 @@ typedef const fm1core_t *(*fm1core_get_fn)(uint32_t abi_version);
  *       fm1core_audio_out right before each audio(), with the same frames: buf holds frames frames of N - 2 int16
  *       (channels 3..N, the next frame N - 2 on), zeroed by the host; the core adds its channels into it during that
  *       audio(), at the master's scale (32767: full scale). A host that does not call it: the core skips the work */
+/* ---- FANTASY CFWs built natively (docs/VIRTUAL-CARTS.md; optional module symbols, no ABI change). A host that
+ * finds fm1core_fantasy treats the core as a Fantasy CFW: it shows the badge, gives it the shared folder and, where
+ * it has one, its live input.
+ *   const char *fm1core_fantasy(void)
+ *       the manifest's fields, one static line: "needs=fs1;wants=ain1;folders=audio:r,data:rw" (fm1_add_rfm1
+ *       VIRTUAL's NEEDS, WANTS and FOLDERS; core-glue/common/rfm1_host.c). Callable before init (a probe)
+ *   void fm1core_fs_root(const char *utf8_root)
+ *       the shared RemoteFM1 folder (absolute host path, UTF-8) that rfm1_host.h's requests are served from; NULL or
+ *       "": none (requests fail with FS_ENOFOLDER). Any thread, any time (the file API locks itself); every call
+ *       moves rfm1_fs_changed() (a "reload folder"), and NULL also stops the API's IO thread: a host calls
+ *       fm1core_fs_root(NULL) before it unloads the module (engine/cores.cpp does)
+ *   void fm1core_audio_in(const int16_t *stereo, uint32_t frames)
+ *   void fm1core_audio_in_info(uint32_t state, uint32_t latency_frames)
+ *       live input (ain1, VIRTUAL-CARTS.md 8): info when the state (0 none, 1 live) or the round trip at 44.1 kHz
+ *       changes, then audio_in right before each audio() with the same frames, interleaved stereo int16 at 44100 */
+#define FM1CORE_FANTASY_SYMBOL "fm1core_fantasy"
+#define FM1CORE_FS_ROOT_SYMBOL "fm1core_fs_root"
+#define FM1CORE_AUDIO_IN_SYMBOL "fm1core_audio_in"
+#define FM1CORE_AUDIO_IN_INFO_SYMBOL "fm1core_audio_in_info"
+typedef const char *(*fm1core_fantasy_fn)(void);
+typedef void (*fm1core_fs_root_fn)(const char *utf8_root);
+typedef void (*fm1core_audio_in_fn)(const int16_t *stereo, uint32_t frames);
+typedef void (*fm1core_audio_in_info_fn)(uint32_t state, uint32_t latency_frames);
+
 #define FM1CORE_LATENCY_SYMBOL "fm1core_latency_frames"
 #define FM1CORE_BOOT_OPTION_SYMBOL "fm1core_boot_option"
 #define FM1CORE_LABELS_EPOCH_SYMBOL "fm1core_labels_epoch"
@@ -305,12 +329,29 @@ typedef const char *(*fm1core_label_fn)(int32_t which);
 typedef uint32_t (*fm1core_audio_out_info_fn)(void);
 typedef void (*fm1core_audio_out_fn)(int16_t *buf, uint32_t frames);
 
-#if defined(__GNUC__) || defined(__clang__)
+#if defined(_WIN32)
+/* (a core module is a DLL: its entry and optional symbols are exported; a host's declaration is harmless) */
+#define FM1CORE_EXPORT __declspec(dllexport)
+#elif defined(__GNUC__) || defined(__clang__)
 #define FM1CORE_EXPORT __attribute__((visibility("default")))
 #else
 #define FM1CORE_EXPORT
 #endif
 FM1CORE_EXPORT const fm1core_t *fm1core_get(uint32_t abi_version);
+#if defined(_WIN32)
+/* (Windows: a DLL exports what is marked, so the optional symbols are declared exported here; a core that defines
+ * one after including this header exports it, as the macOS link's exported_symbol list does) */
+FM1CORE_EXPORT uint32_t fm1core_latency_frames(void);
+FM1CORE_EXPORT int fm1core_boot_option(const char *key, const char *value);
+FM1CORE_EXPORT uint32_t fm1core_labels_epoch(void);
+FM1CORE_EXPORT const char *fm1core_label(int32_t which);
+FM1CORE_EXPORT uint32_t fm1core_audio_out_info(void);
+FM1CORE_EXPORT void fm1core_audio_out(int16_t *buf, uint32_t frames);
+FM1CORE_EXPORT const char *fm1core_fantasy(void);
+FM1CORE_EXPORT void fm1core_fs_root(const char *utf8_root);
+FM1CORE_EXPORT void fm1core_audio_in(const int16_t *stereo, uint32_t frames);
+FM1CORE_EXPORT void fm1core_audio_in_info(uint32_t state, uint32_t latency_frames);
+#endif
 
 #ifdef __cplusplus
 }

@@ -22,7 +22,7 @@
 #   fm1emu_test                                two instances with different packages, the image's round trip,
 #                                              latency, the clock, Melodee (patch 0001) (tests/fm1emu_test.cpp)
 # and tests/fm1emu_bench.sh runs core_bench per package (the RTF table in the README).
-find_program(FM1_CARGO cargo HINTS /opt/homebrew/bin $ENV{HOME}/.cargo/bin)
+find_program(FM1_CARGO cargo HINTS /opt/homebrew/bin $ENV{HOME}/.cargo/bin $ENV{USERPROFILE}/.cargo/bin)
 if(NOT FM1_CARGO)
     message(WARNING "fm1emu core: no cargo found: the core is not built")
     return()
@@ -110,6 +110,14 @@ endif()
 configure_file(${FM1EMU_GLUE}/Cargo.lock ${FM1EMU_CRATE}/Cargo.lock COPYONLY)
 
 set(FM1EMU_CARGO_DIR ${CMAKE_BINARY_DIR}/fm1emu-cargo)
+# (the cdylib cargo writes: Windows fm1emu_core.dll, macOS libfm1emu_core.dylib, else libfm1emu_core.so)
+if(WIN32)
+    set(_fm1emu_lib fm1emu_core.dll)
+elseif(APPLE)
+    set(_fm1emu_lib libfm1emu_core.dylib)
+else()
+    set(_fm1emu_lib libfm1emu_core.so)
+endif()
 set(FM1EMU_MODULE ${CMAKE_BINARY_DIR}/cores/fm1emu.fm1core)
 file(GLOB_RECURSE _fm1emu_deps CONFIGURE_DEPENDS ${FM1EMU_GLUE}/src/*.rs ${FM1EMU_COPY}/crates/fm1-core/src/*.rs
      ${FM1EMU_COPY}/crates/fm1-soc/src/*.rs ${FM1EMU_COPY}/crates/fm1-isa/src/*.rs)
@@ -121,7 +129,7 @@ add_custom_command(
     OUTPUT ${FM1EMU_MODULE}
     COMMAND ${CMAKE_COMMAND} -E env ${_env} ${FM1_CARGO} build --release --manifest-path ${FM1EMU_CRATE}/Cargo.toml
     COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/cores
-    COMMAND ${CMAKE_COMMAND} -E copy ${FM1EMU_CARGO_DIR}/release/libfm1emu_core.dylib ${FM1EMU_MODULE}
+    COMMAND ${CMAKE_COMMAND} -E copy ${FM1EMU_CARGO_DIR}/release/${_fm1emu_lib} ${FM1EMU_MODULE}
     DEPENDS ${_fm1emu_deps} ${FM1EMU_CRATE}/Cargo.toml ${FM1EMU_GLUE}/Cargo.toml ${_stamp_file}
     COMMENT "fm1emu: cargo build --release (fm1-emu ${_short} + patches ${_patch_ids_sp}) -> cores/fm1emu.fm1core"
     VERBATIM)
@@ -168,6 +176,9 @@ function(fm1emu_tests)
         set_tests_properties(core_conformance_fm1emu_${_n} PROPERTIES TIMEOUT 600
             ENVIRONMENT "FM1EMU_HOME=${CMAKE_BINARY_DIR}/conformance/home;FM1EMU_FWSC=${_pkg}")
     endforeach()
+    if(NOT APPLE)
+        return()   # (fm1emu_test measures with mach.h: macOS only; the conformance tests above run everywhere)
+    endif()
     add_executable(fm1emu_test ${CMAKE_SOURCE_DIR}/tests/fm1emu_test.cpp)
     target_link_libraries(fm1emu_test PRIVATE fm1testlib)
     target_compile_options(fm1emu_test PRIVATE -Wall -Wextra)

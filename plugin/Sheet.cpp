@@ -57,6 +57,7 @@ FirmwareMeta FirmwareMeta::of(const String &id, const String &sourceUrl)
         {"fmini", "Synth", "Three-oscillator mono", "ruppert"},
         {"skiff", "Groovebox", "Six-track groovebox", "illuminus5"},
         {"grimm", "Synth", "Dark ambient", "GRiMMBIENT"},
+        {"elasticat", "Groovebox", "Sample mangler", "Quixotic7"},
         {"loom", "Groovebox", "Pocket groovebox", "C. Vestal"},
         {"pigeon", "Groovebox", "Performance sampler", "The Shrimp Blimp"},
         {"speak37", "Other", "Talking synth", "M. Geisler"},
@@ -1176,8 +1177,30 @@ void Sheet::MainPage::refresh(bool full)
     bool hasNative = false;
     for (const CoreInfo &c : sheet_.natives())
         hasNative = hasNative || u8(c.id) == hub::coreIdForHub(key);
-    const FM1Processor::EmuStatus es = p_.getEmuStatus();
-    if (emu) {
+    FM1Processor::EmuStatus es = p_.getEmuStatus();
+    const FM1Processor::Rfm1Firmware rf = p_.getRfm1Firmware();
+    {
+        const FM1Processor::Rfm1Status rs = p_.getRfm1Status();
+        if (!es.busy && !es.error && (rs.busy || rs.error))
+            es.busy = rs.busy, es.error = rs.error, es.text = rs.text, es.progress = rs.progress;
+    }
+    if (!emu && rf.valid()) {
+        String meta = String::fromUTF8(".rfm1 \xc2\xb7 wasm3") +
+                      (rf.fantasy ? String::fromUTF8(" \xc2\xb7 Fantasy CFW") : String()) +
+                      (rf.author.isNotEmpty() ? String::fromUTF8(" \xc2\xb7 ") + rf.author : String());
+        Colour mc = C(Look::C::muted);
+        if (s.halted) {
+            meta = "Halted (exit " + String(s.haltCode & 0xFF) + "): Restart below" +
+                   (s.message.isNotEmpty() ? String::fromUTF8(" \xc2\xb7 ") + s.message : String());
+            mc = C(Look::C::red);
+        } else if (s.message.isNotEmpty()) {
+            meta = s.message;
+            mc = C(Look::C::amber);
+        }
+        firmware_.set(rf.name, rf.version, meta, mc);
+        about_.setLabel("About " + rf.name);
+        about_.setValue(rf.version);
+    } else if (emu) {
         const hub::Entry e = he ? *he : fw.entry();
         // (a firmware with a native core too: that core's tag and author, as the browser shows them)
         const FirmwareMeta nm = FirmwareMeta::of(hub::coreIdForHub(key), {});
@@ -1536,17 +1559,50 @@ private:
     int sel_ = 0, hoverI_ = -1;
 };
 
+// what a Fantasy CFW uses, in words (docs/VIRTUAL-CARTS.md: the card says "reads your audio folder")
+static String fantasyUses(const CoreInfo &c)
+{
+    juce::StringArray parts;
+    const String folders = u8(c.fantasy_folders);
+    juce::StringArray reads, writes;
+    for (const String &f : juce::StringArray::fromTokens(folders, ",", ""))
+        if (f.isNotEmpty()) {
+            const String name = f.upToFirstOccurrenceOf(":", false, false), mode = f.fromFirstOccurrenceOf(":", false, false);
+            (mode.contains("w") ? writes : reads).add(name);
+        }
+    if (!reads.isEmpty())
+        parts.add("Reads your RemoteFM1 " + reads.joinIntoString(", ") + " folder" + (reads.size() > 1 ? "s" : ""));
+    if (!writes.isEmpty())
+        parts.add("keeps its own files in " + writes.joinIntoString(", "));
+    if (c.uses("ain1"))
+        parts.add("uses the audio input when there is one");
+    return parts.joinIntoString("; ") + (parts.isEmpty() ? "" : ".");
+}
+
 // one firmware of the browser: FM1VST's native core, the Hub's package (emulated), or both
 struct FirmwareItem {
     String key;                                   // the Hub's id (a native core's own id mapped: hub::hubIdForCore)
     String name, tag, author, category;
     std::optional<CoreInfo> native;
     std::optional<hub::Entry> emu;
+    std::optional<rfm1cat::Entry> rfm1;           // (engine 3: the .rfm1 engine, wasm3)
     bool nativeBehind() const { return native && emu && hub::hubNewer(emu->version, u8(native->version)); }
-    // the engine a click starts: the one there is; with both, native unless its version is behind the Hub's (RemoteFM1's
-    // newest-wins)
-    int defaultEngine() const { return !native ? 2 : !emu ? 1 : nativeBehind() ? 2 : 1; }
-    String version(int engine) const { return engine == 1 && native ? u8(native->version) : emu ? emu->version : String(); }
+    // the engine a click starts: native when there is one (unless its version is behind the Hub's: RemoteFM1's
+    // newest-wins), else the .rfm1 (wasm3: lighter than the emulated chip), else the emulated package
+    int defaultEngine() const
+    {
+        if (native && !nativeBehind())
+            return 1;
+        return rfm1 ? 3 : emu ? 2 : 1;
+    }
+    String version(int engine) const
+    {
+        if (engine == 1 && native)
+            return u8(native->version);
+        if (engine == 3 && rfm1)
+            return rfm1->version;
+        return emu ? emu->version : rfm1 ? rfm1->version : native ? u8(native->version) : String();
+    }
 };
 
 class CoreCard : public Widget {
@@ -1558,6 +1614,12 @@ public:
             tip << "\nNative: FM1VST's core " << u8(item.native->version)
                 << (item.native->license.empty() ? String() : ", " + u8(item.native->license))
                 << (item.native->gated.empty() ? String() : "\nNot in public builds: " + u8(item.native->gated));
+        if (item.rfm1)
+            tip << "\n.rfm1: " << item.rfm1->file << " on the .rfm1 engine (wasm3)"
+                << (item.rfm1->local != juce::File() ? String(", your file") : String(", RemoteFM1FW's release"));
+        if ((item.native && item.native->fantasy) || (item.rfm1 && item.rfm1->fantasy))
+            tip << "\nFantasy CFW: runs only in RemoteFM1 hosts, never on an FM-1. "
+                << (item.native && item.native->fantasy ? fantasyUses(*item.native) : String());
         if (item.emu)
             tip << "\nEmulated: the Hub's package " << item.emu->version << " on fm1-emu" << (item.emu->beta ? " (beta)" : "")
                 << (item.emu->note.isNotEmpty() ? "\nKnown not to run on fm1-emu: " + item.emu->note : String());
@@ -1595,14 +1657,24 @@ public:
         const juce::Font bf = Look::font(9.5f, Look::Bold);
         g.setFont(bf);
         Rectangle<float> line = in;
-        for (int e = 2; e >= 1; e--) {
-            if ((e == 1 && !item.native) || (e == 2 && !item.emu))
+        const bool fantasy = (item.native && item.native->fantasy) || (item.rfm1 && item.rfm1->fantasy);
+        for (int e = 3; e >= (fantasy ? 0 : 1); e--) {
+            if (e == 0) {                         // (a Fantasy CFW: host-only, its badge in the accent, outlined)
+                const String t = "FANTASY";
+                const Rectangle<float> b = line.removeFromRight(Look::textWidth(bf, t) + 10).withSizeKeepingCentre(Look::textWidth(bf, t) + 10, 15);
+                line.removeFromRight(4);
+                g.setColour(look.accent());
+                g.drawRoundedRectangle(b.reduced(0.5f), 4, 1.0f);
+                g.drawText(t, b, juce::Justification::centred, false);
                 continue;
-            const String t = e == 1 ? "NATIVE" : "EMU";
+            }
+            if ((e == 1 && !item.native) || (e == 2 && !item.emu) || (e == 3 && !item.rfm1))
+                continue;
+            const String t = e == 1 ? "NATIVE" : e == 2 ? "EMU" : "RFM1";
             const Rectangle<float> b = line.removeFromRight(Look::textWidth(bf, t) + 10).withSizeKeepingCentre(Look::textWidth(bf, t) + 10, 15);
             line.removeFromRight(4);
             const bool on = running == e;
-            const bool dim = e == 2 && item.emu->note.isNotEmpty();
+            const bool dim = e == 2 && item.emu && item.emu->note.isNotEmpty();
             g.setColour(on ? look.accent() : C(Look::C::line));
             if (on)
                 g.fillRoundedRectangle(b, 4);
@@ -1694,6 +1766,64 @@ public:
         own_.setCaption("M-VAVE's stock V15 (your FM-1.fwsc) or any FM-1 package");
         own_.setValue(String::fromUTF8("Open\xe2\x80\xa6"));
         own_.onClick = [this] { openOwn(); };
+        stack_.add(ownRfm1_);
+        ownRfm1_.setCaption("A firmware built for RemoteFM1 hosts (a Fantasy CFW too): run on the .rfm1 engine");
+        ownRfm1_.setValue(String::fromUTF8("Open\xe2\x80\xa6"));
+        ownRfm1_.onClick = [this] { openOwnRfm1(); };
+        // Fantasy CFWs' shared folder (docs/VIRTUAL-CARTS.md 3): where it is, change it, open it (and rescan)
+        stack_.add(folder_);
+        folder_.setValue(String::fromUTF8("Change\xe2\x80\xa6"));
+        folder_.onClick = [this] { chooseFolder(); };
+        folder_.setTooltip("Fantasy CFWs read samples from this folder's audio subfolder (WAV / AIFF, subfolders allowed) "
+                           "and keep their own files in data. One folder for every Fantasy CFW, on every RemoteFM1 host.");
+        stack_.add(folderOpen_);
+        folderOpen_.setCaption("Show it in " + String(juce::SystemStats::getOperatingSystemType() & juce::SystemStats::Windows
+                                                          ? "Explorer" : "Finder") +
+                               "; a running Fantasy CFW rescans it");
+        folderOpen_.setValue("Open");
+        folderOpen_.onClick = [this] {
+            const juce::File f = FM1Processor::sharedFolder();
+            if (f.createDirectory())
+                f.getChildFile("audio").createDirectory();
+            f.startAsProcess();
+            ed_.proc().sharedFolderChanged();
+        };
+        refreshFolder();
+    }
+    void refreshFolder() { folder_.setCaption(FM1Processor::sharedFolder().getFullPathName()); }
+    void openOwnRfm1()
+    {
+        chooser_ = std::make_unique<juce::FileChooser>("Open an .rfm1 firmware",
+                                                       juce::File::getSpecialLocation(juce::File::userHomeDirectory), "*.rfm1");
+        juce::Component::SafePointer<FirmwarePage> self(this);
+        chooser_->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+                              [self](const juce::FileChooser &fc) {
+                                  const juce::File f = fc.getResult();
+                                  if (!self || f == juce::File())
+                                      return;
+                                  const String err = self->ed_.proc().openLocalRfm1(f);
+                                  self->sheet_.reloadSources();
+                                  self->ed_.coreChanged();
+                                  if (err.isEmpty())
+                                      self->sheet_.showPage(kMain);
+                                  else
+                                      self->status_.setText(err, C(Look::C::red));
+                              });
+    }
+    void chooseFolder()
+    {
+        chooser_ = std::make_unique<juce::FileChooser>("The RemoteFM1 folder for Fantasy CFWs", FM1Processor::sharedFolder());
+        juce::Component::SafePointer<FirmwarePage> self(this);
+        chooser_->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
+                              [self](const juce::FileChooser &fc) {
+                                  const juce::File f = fc.getResult();
+                                  if (!self || f == juce::File())
+                                      return;
+                                  FM1Processor::setSharedFolderSetting(f);
+                                  self->ed_.proc().sharedFolderChanged();
+                                  self->refreshFolder();
+                                  self->relayout();
+                              });
     }
     void paintOverChildren(juce::Graphics &g) override
     {
@@ -1724,6 +1854,28 @@ public:
             it.emu = e;
             out.push_back(std::move(it));
         }
+        for (const rfm1cat::Entry &e : sheet_.rfm1Catalog().firmwares) {
+            if (e.local != juce::File()) {           // (your own file: an item of its own)
+                FirmwareItem it;
+                it.key = "file:" + e.sha256.substring(0, 16);
+                it.name = e.name, it.tag = "your .rfm1", it.author = e.author, it.category = "Other";
+                it.rfm1 = e;
+                out.push_back(std::move(it));
+                continue;
+            }
+            const String key = hub::hubIdForCore(e.id);
+            auto f = std::find_if(out.begin(), out.end(), [&](const FirmwareItem &i) { return i.key == key; });
+            if (f != out.end()) {
+                if (!f->rfm1 || hub::hubNewer(e.version, f->rfm1->version))
+                    f->rfm1 = e;
+                continue;
+            }
+            FirmwareItem it;
+            it.key = key, it.name = e.name, it.tag = e.tag, it.author = e.author;
+            it.category = FirmwareMeta::categories().contains(e.category) ? e.category : String("Other");
+            it.rfm1 = e;
+            out.push_back(std::move(it));
+        }
         std::sort(out.begin(), out.end(), [](const FirmwareItem &a, const FirmwareItem &b) {
             return a.name.compareNatural(b.name) < 0;
         });
@@ -1736,7 +1888,8 @@ public:
         for (size_t i = 0; same && i < list.size(); i++)
             same = list[i].key == grid_.cards[i]->item.key && list[i].version(1) == grid_.cards[i]->item.version(1) &&
                    list[i].version(2) == grid_.cards[i]->item.version(2) && (bool)list[i].native == (bool)grid_.cards[i]->item.native &&
-                   (bool)list[i].emu == (bool)grid_.cards[i]->item.emu;
+                   (bool)list[i].emu == (bool)grid_.cards[i]->item.emu && (bool)list[i].rfm1 == (bool)grid_.cards[i]->item.rfm1 &&
+                   list[i].version(3) == grid_.cards[i]->item.version(3);
         if (!same) {
             grid_.cards.clear();
             for (FirmwareItem &it : list) {
@@ -1756,9 +1909,12 @@ public:
     {
         FM1Processor &p = ed_.proc();
         const FM1Processor::EmuFirmware fw = p.getEmuFirmware();
-        const String cur = fw.valid() ? fw.id : hub::hubIdForCore(u8(p.getCoreInfo().info.id));
+        const FM1Processor::Rfm1Firmware rf = p.getRfm1Firmware();
+        const String cur = fw.valid() ? fw.id
+                         : rf.valid() ? (rf.local ? "file:" + rf.sha256.substring(0, 16) : hub::hubIdForCore(rf.id))
+                                      : hub::hubIdForCore(u8(p.getCoreInfo().info.id));
         for (auto &c : grid_.cards) {
-            const int r = c->item.key != cur ? 0 : fw.valid() ? 2 : 1;
+            const int r = c->item.key != cur ? 0 : fw.valid() ? 2 : rf.valid() ? 3 : 1;
             if (r != c->running) {
                 c->running = r;
                 c->repaint();
@@ -1770,10 +1926,10 @@ public:
     {
         const hub::Catalog &cat = sheet_.catalog();
         hub::Service &svc = ed_.proc().hubService();
-        int nEmu = 0, nNat = 0;
+        int nEmu = 0, nNat = 0, nRfm1 = 0;
         for (const auto &c : grid_.cards)
-            nEmu += (bool)c->item.emu, nNat += (bool)c->item.native;
-        String t = String(nNat) + " native, " + String(nEmu) + " on the Hub";
+            nEmu += (bool)c->item.emu, nNat += (bool)c->item.native, nRfm1 += (bool)c->item.rfm1;
+        String t = String(nNat) + " native, " + String(nRfm1) + " .rfm1, " + String(nEmu) + " on the Hub";
         Colour col = C(Look::C::muted);
         if (svc.refreshing())
             t << String::fromUTF8(" \xc2\xb7 checking the Hub\xe2\x80\xa6");
@@ -1783,7 +1939,10 @@ public:
             t << String::fromUTF8(" \xc2\xb7 offline: the catalog of ") << cat.updated, col = C(Look::C::amber);
         else
             t << String::fromUTF8(" \xc2\xb7 offline: the built-in list (") << cat.updated << ")", col = C(Look::C::amber);
-        const FM1Processor::EmuStatus es = ed_.proc().getEmuStatus();
+        FM1Processor::EmuStatus es = ed_.proc().getEmuStatus();
+        const FM1Processor::Rfm1Status rs = ed_.proc().getRfm1Status();
+        if (!es.busy && (rs.busy || rs.error))        // (an .rfm1 download: the same line)
+            es.busy = rs.busy, es.error = rs.error, es.text = rs.text, es.progress = rs.progress;
         if (es.busy)
             t << "\n" << es.text << (es.progress >= 0 ? " " + String(juce::roundToInt(es.progress * 100)) + " %" : String());
         else if (es.error && es.text.isNotEmpty())
@@ -1804,7 +1963,7 @@ public:
     }
     void setEngine(int e)
     {
-        engineSel_ = juce::jlimit(0, 2, e);
+        engineSel_ = juce::jlimit(0, 3, e);
         engineSeg_.setSelected(engineSel_);
         filter();
     }
@@ -1821,10 +1980,12 @@ private:
         const String want = chipSel_ <= 0 ? String() : FirmwareMeta::categories()[chipSel_];
         for (auto &c : grid_.cards) {
             const FirmwareItem &it = c->item;
-            const bool engOk = engineSel_ == 0 || (engineSel_ == 1 && it.native) || (engineSel_ == 2 && it.emu);
+            const bool engOk = engineSel_ == 0 || (engineSel_ == 1 && it.native) || (engineSel_ == 2 && it.emu) ||
+                               (engineSel_ == 3 && it.rfm1);
             const bool catOk = want.isEmpty() || it.category == want;
             const String hay = it.name + " " + it.key + " " + it.tag + " " + it.author + " " + it.category +
-                               (it.native ? " native" : "") + (it.emu ? " emulated emu hub" : "");
+                               (it.native ? " native" : "") + (it.emu ? " emulated emu hub" : "") +
+                               (it.rfm1 ? " rfm1 wasm" + String(it.rfm1->fantasy ? " fantasy" : "") : "");
             c->setVisible(engOk && catOk && (q.isEmpty() || hay.containsIgnoreCase(q)));
         }
         grid_.resized();
@@ -1855,12 +2016,15 @@ private:
     Look &look_;
     juce::TextEditor search_;
     Holder searchHolder_{look_, search_, 46};
-    Segmented engineSeg_{look_, {"All", "Native", "Emulated"}};
+    Segmented engineSeg_{look_, {"All", "Native", "Emulated", ".rfm1"}};
     Row engineRow_{look_, "Engine", &engineSeg_, 220, 30};
     Chips chips_{look_, FirmwareMeta::categories()};
     Text status_{look_, 11.5f, Look::C::muted};
     CardGrid grid_{look_};
     Row own_{look_, "Your own .fwsc"};
+    Row ownRfm1_{look_, "Your own .rfm1"};
+    Row folder_{look_, "RemoteFM1 folder (Fantasy CFWs)"};
+    Row folderOpen_{look_, "Open the RemoteFM1 folder"};
     std::unique_ptr<juce::FileChooser> chooser_;
     int chipSel_ = 0, engineSel_ = 0;
 };
@@ -1872,7 +2036,7 @@ public:
     {
         stack_.add(title_);
         title_.setPadding(6, 10);
-        for (KeyValue *k : {&author_, &core_, &clock_, &licence_, &source_, &package_, &gated_, &module_})
+        for (KeyValue *k : {&author_, &core_, &clock_, &licence_, &source_, &package_, &gated_, &fantasy_, &folder_, &module_})
             stack_.add(*k);
         stack_.add(hCredits_);
         stack_.add(credits_);
@@ -1886,6 +2050,16 @@ public:
         const FM1Processor::EmuFirmware fw = ed_.proc().getEmuFirmware();
         for (KeyValue *k : {&author_, &clock_, &package_})
             k->setVisible(fw.valid());
+        const FM1Processor::Rfm1Firmware rf = ed_.proc().getRfm1Firmware();
+        const bool fantasy = s.loaded && !fw.valid() && c.fantasy;
+        fantasy_.setVisible(fantasy);
+        folder_.setVisible(fantasy);
+        if (fantasy) {
+            fantasy_.setValue("A Fantasy CFW: it runs only in RemoteFM1 hosts (FM1VST, RemoteFM1.com, the apps), never "
+                              "on an FM-1. " + fantasyUses(c) +
+                              (c.uses("ain1") ? String(ed_.proc().audioInputLive() ? " (live now)" : " (no input now)") : String()));
+            folder_.setValue(FM1Processor::sharedFolder().getFullPathName());
+        }
         if (s.loaded && fw.valid()) {
             // an emulated firmware: the Hub's entry (or the user's file), its package, the engine
             title_.setText(fw.name + "  " + fw.version, C(Look::C::text));
@@ -1898,6 +2072,24 @@ public:
             package_.setValue((fw.pkg.isNotEmpty() ? fw.pkg : String("your file")) + "\nSHA-256 " + fw.sha256.substring(0, 16) +
                               String::fromUTF8("\xe2\x80\xa6") + (fw.size > 0 ? ", " + String(fw.size) + " bytes" : String()));
             package_.setTooltip("SHA-256 " + fw.sha256);
+            module_.setValue(u8(c.path));
+            for (KeyValue *k : {&core_, &licence_, &source_, &module_})
+                k->setVisible(true);
+            gated_.setVisible(false);
+            credits_.setText(c.credits.empty() ? String("(none)") : u8(c.credits), C(Look::C::rowText));
+        } else if (s.loaded && rf.valid()) {
+            // an .rfm1 cart: its manifest's identity, the engine, the file
+            title_.setText(rf.name + "  " + rf.version, C(Look::C::text));
+            author_.setValue(rf.author.isNotEmpty() ? rf.author : String("(not given)"));
+            author_.setVisible(true);
+            core_.setValue(String::fromUTF8("the .rfm1 engine (rfm1, core ABI ") + String((int)c.abi) +
+                           String::fromUTF8("): RemoteFM1's format in wasm3 v0.5.0 (MIT)"));
+            licence_.setValue(String("the firmware's own: see its credits below"));
+            source_.setValue(rf.local ? String("your file") : rf.url);
+            package_.setValue(juce::File(rf.file).getFileName() + "\nSHA-256 " + rf.sha256.substring(0, 16) +
+                              String::fromUTF8("\xe2\x80\xa6"));
+            package_.setTooltip("SHA-256 " + rf.sha256);
+            package_.setVisible(true);
             module_.setValue(u8(c.path));
             for (KeyValue *k : {&core_, &licence_, &source_, &module_})
                 k->setVisible(true);
@@ -1932,7 +2124,8 @@ private:
     Look &look_;
     Text title_{look_, 19.0f, Look::C::text, Look::Bold};
     KeyValue core_{look_, "Core"}, licence_{look_, "Licence"}, source_{look_, "Source"}, gated_{look_, "Gated"},
-        module_{look_, "Module"}, author_{look_, "Author"}, clock_{look_, "Clock"}, package_{look_, "Package"};
+        module_{look_, "Module"}, author_{look_, "Author"}, clock_{look_, "Clock"}, package_{look_, "Package"},
+        fantasy_{look_, "Fantasy CFW"}, folder_{look_, "Folder"};
     Heading hCredits_{look_, "Credits and notices"};
     Text credits_{look_, 12.5f, Look::C::rowText, Look::Regular};
     Heading hPlugin_{look_, "FM1VST"};
@@ -2151,7 +2344,9 @@ Sheet::Sheet(FM1Editor &ed) : ed_(ed), look_(ed.look()), back_(ed.look(), Look::
     setWantsKeyboardFocus(true);
     setInterceptsMouseClicks(true, true);
     catalog_ = ed.proc().hubService().catalog();  // (the native cores are scanned when the sheet opens)
+    rfm1Catalog_ = ed.proc().rfm1Service().catalog();
     ed.proc().hubService().addChangeListener(this);
+    ed.proc().rfm1Service().addChangeListener(this);
     main_ = std::make_unique<MainPage>(*this, ed);
     firmware_ = std::make_unique<FirmwarePage>(*this, ed);
     about_ = std::make_unique<AboutPage>(*this, ed);
@@ -2170,6 +2365,7 @@ Sheet::Sheet(FM1Editor &ed) : ed_(ed), look_(ed.look()), back_(ed.look(), Look::
 Sheet::~Sheet()
 {
     ed_.proc().hubService().removeChangeListener(this);
+    ed_.proc().rfm1Service().removeChangeListener(this);
     stopTimer();
     if (audio_)
         fm1standalone::saveAudioState();
@@ -2179,14 +2375,18 @@ void Sheet::reloadSources()
 {
     natives_ = ed_.proc().firmwareCores();
     catalog_ = ed_.proc().hubService().catalog();
+    rfm1Catalog_ = ed_.proc().rfm1Service().catalog();
 }
 
 void Sheet::changeListenerCallback(juce::ChangeBroadcaster *)
 {
     // the Hub's catalog came (or a download moved): the browser's list again, when it shows
     const hub::Catalog c = ed_.proc().hubService().catalog();
-    const bool changed = c.updated != catalog_.updated || c.origin != catalog_.origin || c.firmwares.size() != catalog_.firmwares.size();
+    const rfm1cat::Catalog r = ed_.proc().rfm1Service().catalog();
+    const bool changed = c.updated != catalog_.updated || c.origin != catalog_.origin || c.firmwares.size() != catalog_.firmwares.size() ||
+                         r.origin != rfm1Catalog_.origin || r.firmwares.size() != rfm1Catalog_.firmwares.size();
     catalog_ = c;
+    rfm1Catalog_ = r;
     if (page_ == kFirmware)
         changed ? firmware_->rebuild() : firmware_->tick();
     else if (page_ == kMain && isOpen())
@@ -2204,12 +2404,16 @@ void Sheet::pickInBrowser(const String &key, int engine)
             it = std::move(i);
     if (!it)
         return;
-    if (engine < 1 || (engine == 1 && !it->native) || (engine == 2 && !it->emu))
+    if (engine < 1 || (engine == 1 && !it->native) || (engine == 2 && !it->emu) || (engine == 3 && !it->rfm1))
         engine = it->defaultEngine();
     const FM1Processor::EmuFirmware fw = p.getEmuFirmware();
+    const FM1Processor::Rfm1Firmware rf = p.getRfm1Firmware();
     if (engine == 1) {
-        if (fw.valid() || u8(p.getCoreInfo().info.id) != u8(it->native->id))
+        if (fw.valid() || rf.valid() || u8(p.getCoreInfo().info.id) != u8(it->native->id))
             p.switchCore(u8(it->native->id));
+    } else if (engine == 3) {
+        if (!(rf.valid() && rf.sha256 == it->rfm1->sha256))
+            p.selectRfm1Firmware(*it->rfm1);     // (from the cache or your file at once; else downloaded)
     } else if (!(fw.valid() && fw.sha256 == it->emu->sha256)) {
         p.selectEmuFirmware(*it->emu);           // (from the cache at once; else downloaded, the progress on the main page)
     }
@@ -2221,6 +2425,7 @@ void Sheet::open(bool animate)
 {
     reloadSources();
     ed_.proc().hubService().refresh();           // (the worker: at most every 10 minutes)
+    ed_.proc().rfm1Service().refresh();
     showPage(kMain);
     refresh();
     setVisible(true);

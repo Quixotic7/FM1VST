@@ -3,6 +3,89 @@
 FM1VST's releases. The version is `project(FM1VST VERSION ..)` in CMakeLists.txt (the plugin shows it in its
 settings sheet); a release is the tag `v<version>` on it (.github/workflows/release.yml builds and publishes it).
 
+## 0.8.0 (2026-12-02): Windows, and Fantasy CFWs in the plugin
+
+### FM1VST on Windows
+
+FM1VST builds and runs on Windows 10 / 11 (x64): the **VST3** (installed per user to
+`%LOCALAPPDATA%\Programs\Common\VST3\FM1VST.vst3`, which hosts scan like `Common Files\VST3`) and the **Standalone**
+(`FM1VST.exe` with its `cores\` beside it). Build it with `tools\win\configure.ps1` and `tools\win\build.ps1` (the
+README's "Windows" section): Visual Studio 2022 (the Build Tools are enough) and LLVM's clang-cl, Ninja.
+
+- **The cores** are DLLs (`*.fm1core`) built by clang-cl from the firmwares' unmodified GNU C (the glues' GCC flags
+  go to the clang driver; `-std=gnu11` as on macOS). Each instance loads its own copy
+  (`%LOCALAPPDATA%\fm1emu\instances\<uuid>\`), as on macOS; the user folder is `%APPDATA%\fm1emu\cores\`.
+- **The coroutine** (the Dinghy family's main loop, Melodee, Tonitor ..) is a Win32 fiber on Windows
+  (core-glue/common/coro.c).
+- **Remote FM-1** over WinMM (plugin/RemoteMidiWin.c, RemoteFM1's host glue unmodified on a small pthread shim):
+  discovery follows the macOS rule, the unit's USB IDs (1209:0001) read from the device tree (a port's PnP interface,
+  then its parents; a stock FM-1 is never touched; ports without USB IDs by their "FM-1" name), frames over SysEx (no
+  libusb bulk yet). Tried with a unit on RemoteFM1 (USB, Windows 11's MIDI Services): found by HELLO, 479 frames in
+  30 s all acknowledged (mean 26 ms, max 31), no decode errors, the session ended cleanly; the unit's panel came back:
+  the encoders (detents) and MASTER (its 0..1023 sweep) as events; no key or button messages were seen in two
+  runs (WinMM showed none at all: not confirmed either way). `tools/remote_probe` (`cmake --build .. --target remote_probe`) runs that check
+  against a unit without the plugin; `FM1VST_REMOTE_DEBUG=1` prints each port's USB IDs and whether it is a candidate, and every short
+  message the unit sends.
+- **Emulated firmwares** (the fm1emu core, Rust: rustup's MSVC toolchain) build and run on Windows: Felucca 1.8.4
+  from the Hub passes the core's conformance (boot, screen, sound, the flash round trip, a double load).
+- **fm1-emu gets an x86-64 JIT** (core-glue/fm1emu/patches/0005, for Windows, Linux and macOS on x86-64): Felucca
+  1.8.4 at 360 MHz now runs at 1.6x real time on an Intel Xeon W-2275, where fm1-emu's interpreter ran at 0.3x
+  (upstream's JIT is AArch64 macOS only). It is checked against the interpreter (fm1-core's random-block tests and
+  `jit_check`: the same machine state every 10 ms); `FM1EMU_JIT=0` turns it off.
+- **Copy screen** puts the image on the Windows clipboard (CF_DIB and PNG; tests use private in-process stores,
+  never the system clipboard). **Video recording** stays macOS only (AVFoundation): elsewhere the Standalone offers
+  none of it. **Show to editors** needs virtual MIDI ports, which Windows does not have.
+- **The firmwares' host code** builds unmodified: `core-glue/common/win` supplies what it includes from POSIX and
+  macOS (pthread, unistd, os_unfair_lock, clock_gettime), without `windows.h`. `exit.h` includes UCRT's `process.h`
+  first: its `noreturn` declaration of `exit` must never meet the redirect macro (the code after a firmware's
+  `exit()` was dropped: a halt ended the whole process). The generators run with `PYTHONUTF8=1`.
+- Verified on Windows (`ctest`: 41 passed, `remote_test` and `ui_render_test` included): ChoralRoot, CoralFlower, PurpleMonkey, Felucca, Melodee, GR!MM and
+  Elasticat pass their smoke, conformance and SysEx tests, the parameter maps theirs; `plugin_test`, `knob_test`,
+  `panel_render_test`, `double_load_test` and `halt_test` pass. The build needs Python 3.11+ and Pillow's raqm
+  (fribidi) for the font generators (README). `-DFM1_SKIP_CORES=<names>` leaves single cores out;
+  `-DFM1_GOLDEN_CHECKS` (off on Windows) builds the golden checks' POSIX host sims; `rfm1_ep_choralroot` (it forks)
+  is not run on Windows.
+
+### .rfm1 firmwares in the plugin
+
+The plugin runs `.rfm1` firmwares ([docs/RFM1-FORMAT.md](docs/RFM1-FORMAT.md)), the format the RemoteFM1 apps run,
+on a third engine beside Native and Emulated: **the .rfm1 engine** (`core-glue/rfm1`, `rfm1.fm1core`: the cart in
+wasm3 v0.5.0, behind the core ABI; the panel is the cart's own memory). On macOS and Windows alike.
+
+- **The browser** lists RemoteFM1FW's release (its `SHA256SUMS`, the cards from `catalog/catalog.json`; 152 files
+  today) beside the native cores and the Hub, with an RFM1 badge and an ".rfm1" engine filter; a pick downloads the file
+  through the Hub's service (the SHA-256 checked, cached), or runs it from the cache at once. **Your own .rfm1** (the
+  firmware page's "Open...") is kept in `<fm1emu>/rfm1/user`. A firmware with several engines starts native, else
+  .rfm1, else emulated.
+- A **Fantasy CFW** cart (Elasticat's `.rfm1`) gets the RemoteFM1 folder and the live input as a native one does.
+- The state keeps the cart by id, version and SHA-256 (a project reopened offline finds it in the cache or your
+  files) and its flash; the working flash, presets and backups are per cart (`<fm1emu>/rfm1/<id>`).
+- wasm3 interprets: on an Intel Xeon W-2275, Felucca's `.rfm1` runs at 13x real time, ChoralRoot's 5.7x, Elasticat's
+  4.2x (core-glue/rfm1/README.md). Not served yet: more outputs (aout1), readouts (rd1), ep1, tk1.
+- Tests: `core_conformance_rfm1`, `fantasy_test_rfm1`, `rfm1_plugin_test` (your file, the state, a Fantasy cart, the
+  catalog and a download, a bad file); the `.rfm1` files they use are machine-local (`build-fm1emu/rfm1/`).
+
+### Fantasy CFWs, native
+
+A Fantasy CFW ([docs/VIRTUAL-CARTS.md](docs/VIRTUAL-CARTS.md)) now runs as a native core in the plugin, with its
+shared folder and the live input:
+
+- **The RemoteFM1 folder:** `~/Music/RemoteFM1` on macOS, `Documents\RemoteFM1` on Windows, changeable on the
+  firmware page ("RemoteFM1 folder", and "Open" to show it and make a running cart rescan). `audio/` is shared by
+  every cart; a cart keeps its own files in `data/<id>/`. core-glue/common/rfm1_host.c serves `rfm1_host.h` natively
+  (until now it answered "no folder"): an IO thread per instance, the section 4 contract (asynchronous, the cart's
+  buffer written only during its own poll), the sandbox of section 3.
+- **The live input (ain1):** the plugin has a stereo input bus (optional: mono or none also load); a Fantasy CFW
+  that wants ain1 gets it, resampled to 44.1 kHz, right before each audio block. Other cores ignore it.
+- **Fantasy CFWs are marked:** a FANTASY badge on the firmware card, what it uses in its tooltip and in About.
+- **Elasticat** (Quixotic7's sample-mangling sequencer) is bundled as a native Fantasy CFW, in the public set
+  (`tools/release/cores.tsv`), its submodule pinned at 0.6.101 (stem export: PROJECTS B8 writes the tracks, sends and mix as WAVs to /data/exports).
+- The core ABI is unchanged (6): optional module symbols `fm1core_fantasy`, `fm1core_fs_root`, `fm1core_audio_in`,
+  `fm1core_audio_in_info` (core-api/fm1core.h); `fm1_add_rfm1(.. VIRTUAL NEEDS .. WANTS .. FOLDERS ..)` gives the
+  native core its manifest too.
+- Tests: `common_rfm1_host_test` (the file API: sandbox, every operation, cancel, the request limit) and
+  `fantasy_test` (native Elasticat finds the test loop in a RemoteFM1 folder, plays it, takes the input).
+
 ## 0.7.0 (2026-11-25): build your firmware as an .rfm1
 
 ### The .rfm1 toolchain, for firmware authors

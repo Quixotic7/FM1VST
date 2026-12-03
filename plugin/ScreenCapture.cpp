@@ -137,7 +137,7 @@ bool saveRaw(const juce::File &f, const uint16_t *lcdBe)
 
 }   // namespace fm1screen
 
-#if !JUCE_MAC
+#if !JUCE_MAC && !JUCE_WINDOWS
 // (no clipboard for images elsewhere)
 namespace fm1clip {
 void setPasteboardName(const std::string &) {}

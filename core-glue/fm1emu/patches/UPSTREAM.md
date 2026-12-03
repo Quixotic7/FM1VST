@@ -10,6 +10,7 @@ submodule stays at upstream's commit. When upstream merges a fix, bump the pin a
 | `0002-fm1-core-the-wasm-JIT-compiles-the-FPU-float-if-bloc.patch` | Melodee 1.4.4 can't keep up at 360 MHz in the browser | PR not opened yet (text below) |
 | `0003-fm1-soc-the-TIMER4-count-without-a-u128-division.patch` | 1.5 % of a busy firmware's time in one division | PR not opened yet (text below) |
 | `0004-fm1-web-run-for-a-span-of-emulated-time-fm1_run_fram.patch` | X0X 1.1.0 sounds garbled in Chrome (bursty rendering) | PR not opened yet (text below) |
+| `0005-fm1-core-an-x86-64-JIT-Windows-Linux-macOS.patch` | FM1VST's own: no JIT on x86-64, the interpreter at 0.3x real time | PR not opened yet (text below) |
 
 0002-0004 are one performance pass (2026-10-18), measured in headless Chromium with a real
 AudioWorklet (`web/engines/emu/bench-browser.mjs`) and in Node, profiled with V8's profiler and
@@ -179,3 +180,46 @@ Body:
 > buffered ahead, so the work per quantum is even. RemoteFM1's engine buffers 40 ms: X0X has no
 > glitches left at 240-360 MHz, and Melodee's LEDs stop flickering (their on-fractions are taken
 > over even stretches of emulated time).
+
+## 0005: an x86-64 JIT (FM1VST's own)
+
+FM1VST builds fm1-emu natively for Windows. On x86-64, fm1-emu ran on its interpreter (upstream's JIT is AArch64
+macOS only): Felucca 1.8.4 at 360 MHz ran at 0.3x real time on an Intel Xeon W-2275. With this patch it runs at 1.6x
+in FM1VST's `core_bench`. The patch is FM1VST's (core-glue/fm1emu/patches), not RemoteFM1's; its commit message has
+the design in full.
+
+### Pull request text (ready to paste)
+
+Title: `fm1-core: an x86-64 JIT (Windows, Linux, macOS)`
+
+Body:
+
+> The block JIT compiles for AArch64 macOS only, so on an x86-64 host the emulator runs on the
+> interpreter: about 0.3x real time at 360 MHz on an Intel Xeon W-2275 under Windows, too slow to
+> play.
+>
+> `jit_x64.rs` is `jit.rs`'s design with an x86-64 back end (`jit_x64asm.rs`, every encoding
+> checked against llvm-mc in a test). lib.rs includes it as `mod jit` on x86-64 Windows, Linux and
+> macOS. It compiles the same blocks' plain prefixes, with the interpreter as the oracle and the
+> same exact timing. It adds:
+>
+> - the System V convention for the generated code on every OS;
+> - patched jumps between blocks and a pc-to-body table for computed jumps;
+> - add / subtract flags kept lazy;
+> - native code for the inline loads and stores, the pair and increment accesses, the FPU (SSE),
+>   divide and the dual-issue pairs;
+> - code memory released when its Cpu is dropped.
+>
+> Compiled code stops only where the interpreter would: a store to a RAM code word does not end
+> the block. Where the code leaves inside a block, run_fast goes on with the interpreter, so the
+> two cores interleave as they do without the JIT. TIMER4's count also takes one division when the
+> clock is a whole multiple of 24 MHz (at 360 MHz a constant divisor). It gives the same value,
+> and its two 64-bit divisions were 6 % of the x86-64 build's time.
+>
+> The tests run random blocks of micro-ops (aliased registers, flags, loads and stores, pairs,
+> every block end) and the FPU's conversion edges against `exec_fast`. The new example
+> `jit_check` boots a package with the JIT on and off and compares the clock, both cores, RAM,
+> the LCD and the audio. Felucca 1.8.4 is identical at every 10 ms over 3 s. It runs at 1.6x real
+> time with the JIT and 0.25x without (Xeon W-2275, Windows 11). The one result that may differ
+> is an f32 add or multiply of two different NaNs: the payload passed through depends on operand
+> order.

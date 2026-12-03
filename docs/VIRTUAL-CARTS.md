@@ -101,7 +101,7 @@ needs no prompt: the per-cart sandbox is enough (Q5).
 | iOS app | `Documents/RemoteFM1/` | visible in the Files app (the app already has `UIFileSharingEnabled`). Users copy samples there, or AirDrop |
 | iOS AU extension | the App Group container | the extension can't read `Documents`, so `RemoteFM1/` lives *in* the App Group and the app shows it in Files through a File Provider (Q7). Then the app's folder is the same one, not a copy |
 | Android | inside the Storage Access Framework (SAF) folder the user already picks for States and Backups: `<picked>/RemoteFM1/` | reads with `ContentResolver.openFileDescriptor` (seekable), on a host IO thread. The Android session owns that code |
-| FM1VST | `~/Music/RemoteFM1/` on macOS (`Documents\RemoteFM1` on Windows), changeable in the plugin's settings | FM1VST doesn't host `.rfm1` yet: it needs a wasm3 host first (`rfm1_run` is the start). Later (Q8) |
+| FM1VST | `~/Music/RemoteFM1/` on macOS (`Documents\RemoteFM1` on Windows), changeable in the plugin's settings | FM1VST runs Fantasy CFWs as **native cores** (section 9); hosting `.rfm1` files needs a wasm3 host first (`rfm1_run` is the start). Later (Q8) |
 
 ## 4. The file API (`rfm1_host_1`, capability `fs1`)
 
@@ -282,8 +282,34 @@ no more calls), after `rfm1_audio_in_info(1, N)` (`--audio-in-latency N`, defaul
 changed, then `rfm1_audio_in`, then `rfm1_audio`). A cart whose manifest has no `ain1`, or that does not
 export `rfm1_audio_in`, is run without input (said on stderr), as a host would.
 
-**Native cores** (`fm1core.h`): the same two calls become optional descriptor fields at the next ABI bump. Not now:
-until then they are module symbols only the `.rfm1` shim sees, and the plugin's native build has no input.
+**Native cores** (`fm1core.h`): the same two calls are optional module symbols, `fm1core_audio_in` /
+`fm1core_audio_in_info` (descriptor fields at the next ABI bump). The plugin feeds them since its native Fantasy CFW
+support (section 9).
+
+## 9. Native Fantasy CFWs (FM1VST, 2026-12-01)
+
+A Fantasy CFW built as a native core runs in the plugin (macOS and Windows) with the same folder and input as in the
+apps, without a wasm3 host. Nothing in the cart changes: its units call `rfm1_host.h` as in the `.rfm1`.
+
+- **The build:** `fm1_add_rfm1(<id> VIRTUAL NEEDS .. WANTS .. FOLDERS ..)` also gives the native core
+  (`core_<id>_obj`) `FM1CORE_FANTASY` and the manifest's three lists, whether or not the build makes the `.rfm1`.
+  The glue lists `../common/rfm1_host.c` among its units (Elasticat's does).
+- **The module's symbols** (optional, core ABI unchanged; `fm1core.h`): `fm1core_fantasy()` returns
+  `"needs=fs1;wants=ain1;folders=audio:r,data:rw"` (a host's probe reads it before init: the FANTASY badge, what the
+  card says); `fm1core_fs_root(path)` gives the folder (any thread; every call moves `fs_changed`; NULL: no folder,
+  and the IO thread stops: the engine calls it before unloading the module); `fm1core_audio_in` /
+  `fm1core_audio_in_info` as in section 8.
+- **The file API natively** (`core-glue/common/rfm1_host.c`): one IO thread per loaded instance, started by the first
+  request. It reads into a staging buffer; `fs_poll` copies the result into the cart's buffer when the cart asks, so
+  the cart's memory is written only during its own calls (section 4) and a cancel never races a write. The sandbox is
+  section 3's: `/audio`, `/code/<id>`, `/data/<id>` by the manifest's folders, writes only in `/data` (made on the first
+  write), no `..`, `.`, empty parts, backslashes, drive letters or links out of the folder. At most 32 requests, 1 MiB
+  each, as in the apps.
+- **The plugin:** the folder setting is per user (`<fm1emu home>/fantasy.json`), default `~/Music/RemoteFM1` /
+  `Documents\RemoteFM1`; it is given at every boot (its `audio/` made then) and again when it changes or the user opens
+  it (a rescan). The input bus feeds a cart that wants `ain1`: resampled to 44.1 kHz into a FIFO the clock takes from
+  right before each `audio()` (`Device::push_input`); `latency_frames` is the FIFO's head start plus the plugin's own
+  output latency (the host's converters are not known to a plugin).
 
 ## Decisions (owner, 2026-11-01)
 

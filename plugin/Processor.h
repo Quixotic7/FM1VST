@@ -134,6 +134,7 @@
 #include "AudioTap.h"
 #include "EditorPort.h"
 #include "EmuClock.h"
+#include "Rfm1Catalog.h"
 #include "HostRefresh.h"
 #include "Hub.h"
 
@@ -226,9 +227,10 @@ public:
     void setStateInformation(const void *data, int sizeInBytes) override;
 
     // ---- cores (message thread) ----
-    static juce::File home();                        // <FM1EMU_HOME or ~/Library/Application Support>/fm1emu
+    static juce::File home();                        // <FM1EMU_HOME or ~/Library/Application Support or %APPDATA%>/fm1emu
     static juce::File userCoresDir();                // home()/cores
-    // <bundle>/Contents/Resources/cores for an executable inside a bundle (<bundle>/Contents/MacOS/<exe>), else {}
+    // <bundle>/Contents/Resources/cores for an executable inside a bundle (<bundle>/Contents/MacOS/<exe>; Windows: the
+    // VST3's <bundle>/Contents/x86_64-win/<dll>), else {} (Windows: the cores folder beside the executable)
     static juce::File bundledCoresDirFor(const juce::File &executable);
     // the running bundle's cores folder if it exists, else the build's FM1_CORES_DIR (tests, a dev build)
     static juce::File bundledCoresDir();
@@ -244,6 +246,17 @@ public:
         juce::String message;                        // the last error or warning, for the editor
     };
     CoreStatus getCoreInfo() const;
+
+    // ---- FANTASY CFWs (docs/VIRTUAL-CARTS.md; message thread) ----
+    // A native core that exports fm1core_fantasy is a Fantasy CFW: it reads the shared RemoteFM1 folder (audio/ for
+    // every cart, code/<id>/, data/<id>/), one per user, and the live input where the plugin has one. The folder is
+    // a per-user setting (home()/fantasy.json), default ~/Music/RemoteFM1 on macOS, Documents\RemoteFM1 on Windows;
+    // it is given to the core at every boot (its audio/ created then) and again when it changes.
+    static juce::File sharedFolder();
+    static void setSharedFolderSetting(const juce::File &folder);   // {}: back to the default
+    void sharedFolderChanged();                      // the loaded core gets the folder again (a rescan, fs_changed)
+    bool coreIsFantasy() const;
+    bool audioInputLive() const { return ainLive_.load(); }   // a Fantasy CFW is being fed the input bus
 
     // ---- presets of the loaded core (message thread) ----
     juce::File coreDir() const;                      // home()/<core-id>
@@ -405,6 +418,31 @@ public:
     void emuTimerForTest() { emuTimer(); }
     hub::Service &hubService() { return *hub_; }
 
+    // ---- .rfm1 firmwares (message thread): the .rfm1 engine (core-glue/rfm1: wasm3) runs a cart from RemoteFM1FW's
+    // release (plugin/Rfm1Catalog.h: downloaded with the Hub's service, SHA-256 checked, cached) or your own file. The
+    // state keeps the cart by id, version and SHA-256 (child "rfm1"), and the flash; the working flash, presets and
+    // backups are per cart: home()/rfm1/<id>/. A Fantasy CFW cart gets the RemoteFM1 folder and the input as a native
+    // one does.
+    static constexpr const char *kRfm1Core = "rfm1";
+    struct Rfm1Firmware {
+        juce::String id, name, author, version, sha256, file, url;
+        bool fantasy = false, local = false;
+        bool valid() const { return sha256.isNotEmpty(); }
+        static Rfm1Firmware of(const rfm1cat::Entry &e);
+        rfm1cat::Entry entry() const;
+    };
+    bool isRfm1() const;                              // the .rfm1 engine with a cart picked
+    Rfm1Firmware getRfm1Firmware() const;
+    void selectRfm1Firmware(const rfm1cat::Entry &e); // cached or yours: booted at once; else downloaded, then booted
+    juce::String openLocalRfm1(const juce::File &file);   // your own file: kept (rfm1cat::userDir), booted; "" or why
+    struct Rfm1Status {
+        bool busy = false, error = false;
+        juce::String text;
+        double progress = -1;
+    };
+    Rfm1Status getRfm1Status() const;
+    rfm1cat::Service &rfm1Service() { return *rfm1Svc_; }
+
     // ---- Remote FM-1 (message thread; stored in the state). On: the link takes the unit lock and runs; off: SESSION 0,
     // the unit back on its waiting screen. Neither blocks.
     void setRemoteEnabled(bool on);
@@ -535,6 +573,14 @@ private:
 
     // emulated firmwares (written with devLock_ held on the message thread)
     juce::SharedResourcePointer<hub::Service> hub_;
+    juce::SharedResourcePointer<rfm1cat::Service> rfm1Svc_;
+    // .rfm1 firmwares (written with devLock_ held on the message thread)
+    Rfm1Firmware rfm1_;                              // the cart picked (valid() with the rfm1 engine)
+    juce::String rfm1Pending_, rfm1Error_;           // the SHA-256 being fetched for this instance; the last failure
+    Rfm1Firmware rfm1PendingFw_;
+    bool switchRfm1Locked(const Rfm1Firmware &fw, std::optional<std::vector<uint8_t>> bytes);
+    void applyRfm1(const Rfm1Firmware &fw);
+    void rfm1FileArrived(const Rfm1Firmware &fw, const juce::File &file, const juce::String &error);
     std::shared_ptr<std::atomic<bool>> alive_ = std::make_shared<std::atomic<bool>>(true);   // (async callbacks)
     EmuFirmware emu_;                                // the firmware picked (valid() with the fm1emu core)
     std::vector<uint8_t> emuPkg_;                    // its package's bytes ("": not here yet)
@@ -550,6 +596,9 @@ private:
     static constexpr uint32_t kEmuPaceMs = 4;        // an emulated firmware's pacing lead (device.h PACING)
     mutable std::atomic<int> devLatency_{0};         // the device's own part of the latency (latencyLocked)
     fm1core_latency_fn latencyFn_ = nullptr;        // (looked up at boot: no dlsym on the audio thread)
+    fm1core_fs_root_fn fsRoot_ = nullptr;           // a Fantasy CFW's folder entry (looked up at boot)
+    std::atomic<bool> ainLive_{false};              // (the input bus feeds the core: the audio thread writes it)
+    void applyFantasyLocked();                       // the folder to the core (devLock_ held)
     std::atomic<int> coreLatency_{-1};               // the core's own latency (fm1core_latency_frames), read on the
                                                      // audio thread after a block: the timer re-reports a change (an
                                                      // emulated package whose DMA half is larger than 256 frames)

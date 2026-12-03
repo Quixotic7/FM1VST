@@ -168,6 +168,9 @@ while IFS=$'\t' read -r kind id cver commit clic fam src; do
     rel="${src#$root/}"
     url="$(git -C "$root" config -f .gitmodules --get "submodule.$rel.url" 2>/dev/null || true)"
     url="${url%.git}"
+    # (a tree vendored in this repository, not a submodule: the .rfm1 engine's third_party/wasm3. Never empty: the rows
+    # below are read with a tab IFS, which would shift the columns)
+    [ -n "$url" ] || url="https://github.com/Quixotic7/FM1VST/tree/v$version/$rel"
     d="$lic/cores/$id"
     mkdir -p "$d"
     (cd "$src" && find . -maxdepth 3 \( -name .git -o -name build -o -name node_modules -o -name tools -o -name video \

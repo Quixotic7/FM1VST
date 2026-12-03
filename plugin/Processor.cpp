@@ -158,7 +158,10 @@ static juce::String legalName(const juce::String &name)
 
 // ============================================================ processor ===
 FM1Processor::FM1Processor()
-    : juce::AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true))
+    : juce::AudioProcessor(BusesProperties()
+                               // (a Fantasy CFW's live input, ain1: docs/VIRTUAL-CARTS.md 8; other cores ignore it)
+                               .withInput("Input", juce::AudioChannelSet::stereo(), true)
+                               .withOutput("Output", juce::AudioChannelSet::stereo(), true))
 {
     // Remote FM-1: the link exists from the start (its thread starts with the first enable); the unit lock lives with
     // every other fm1emu file (FM1EMU_HOME relocates it)
@@ -696,7 +699,15 @@ juce::File FM1Processor::bundledCoresDirFor(const juce::File &exe)
     const juce::File macos = exe.getParentDirectory(), contents = macos.getParentDirectory();
     if (macos.getFileName() == "MacOS" && contents.getFileName() == "Contents")
         return contents.getChildFile("Resources").getChildFile("cores");
+    // Windows: the VST3 bundle's DLL is FM1VST.vst3\Contents\x86_64-win\FM1VST.vst3 (its cores in Contents\Resources),
+    // the Standalone's FM1VST.exe has cores\ beside it
+    if (macos.getFileName().endsWith("-win") && contents.getFileName() == "Contents")
+        return contents.getChildFile("Resources").getChildFile("cores");
+#if JUCE_WINDOWS
+    return macos.getChildFile("cores");
+#else
     return {};
+#endif
 }
 
 juce::File FM1Processor::bundledCoresDir()
@@ -716,6 +727,8 @@ juce::File FM1Processor::coreDir() const
 {
     if (coreId_ == kEmuCore && emu_.valid())     // (each emulated firmware its own folder: presets, backups)
         return home().getChildFile(kEmuCore).getChildFile(juce::File::createLegalFileName(emu_.id));
+    if (coreId_ == kRfm1Core && rfm1_.valid())   // (each .rfm1 cart its own: flash, presets, backups)
+        return home().getChildFile(kRfm1Core).getChildFile(juce::File::createLegalFileName(rfm1_.id));
     return home().getChildFile(coreId_);
 }
 
@@ -732,7 +745,7 @@ std::vector<CoreInfo> FM1Processor::firmwareCores() const
 {
     std::vector<CoreInfo> out;
     for (const CoreInfo &c : listCores())
-        if (c.id != kEmuCore)
+        if (c.id != kEmuCore && c.id != kRfm1Core)
             out.push_back(c);
     return out;
 }
@@ -784,6 +797,18 @@ void FM1Processor::bootLocked()
     videoTap_.freeze(AudioTap::kPowerOn);        // (a take ends before the new firmware's first sample)
     panelReleaseAll();                           // (a latched panel button never reaches a boot)
     panelPowerOns_.fetch_add(1);
+    if (coreId_ == kRfm1Core) {                  // the .rfm1 engine: its cart first (flash size, buttons, panel)
+        auto opt = reinterpret_cast<fm1core_boot_option_fn>(loaded_->symbol(FM1CORE_BOOT_OPTION_SYMBOL));
+        auto info = reinterpret_cast<const char *(*)(void)>(loaded_->symbol("fm1core_rfm1_info"));
+        if (!rfm1_.valid() || !juce::File(rfm1_.file).existsAsFile()) {
+            message_ = rfm1_.valid() ? rfm1_.name + ": its file is not here yet" : juce::String("no .rfm1 firmware picked");
+        } else if (!opt || opt("file", rfm1_.file.toRawUTF8()) != 1) {
+            const juce::String why = info ? juce::String::fromUTF8(info()).fromFirstOccurrenceOf("error=", false, false) : "";
+            message_ = rfm1_.name + ": " + (why.isNotEmpty() ? why : juce::String("the .rfm1 engine refused it"));
+        } else {
+            message_.clear();
+        }
+    }
     std::vector<uint8_t> bytes;
     const bool emu = coreId_ == kEmuCore;
     if (emu) {
@@ -820,10 +845,14 @@ void FM1Processor::bootLocked()
     emuMeasure_.store(emu && emuRunning_);
     latencyFn_ = reinterpret_cast<fm1core_latency_fn>(loaded_->symbol(FM1CORE_LATENCY_SYMBOL));
     governorReset_.store(true);
+    applyFantasyLocked();                        // (before init: the cart's first scan finds the folder)
     const uint32_t size = loaded_->core()->flash_size;
     if (bytes.size() > size)
         bytes.resize(size);
     dev_ = std::make_unique<Device>(loaded_->core());
+    if (coreInfo_.fantasy && coreInfo_.uses("ain1"))   // (a Fantasy CFW that wants the live input: its two calls)
+        dev_->set_audio_in(reinterpret_cast<fm1core_audio_in_fn>(loaded_->symbol(FM1CORE_AUDIO_IN_SYMBOL)),
+                           reinterpret_cast<fm1core_audio_in_info_fn>(loaded_->symbol(FM1CORE_AUDIO_IN_INFO_SYMBOL)));
     if (emu)
         dev_->set_pace_ms(kEmuPaceMs);           // (the emulated FM-1 by the host's time, evenly: device.h PACING)
     dev_->set_between([this](uint32_t, bool frame) {
@@ -846,6 +875,61 @@ void FM1Processor::bootLocked()
     setLatencySamples(latencyLocked());
 }
 
+// ------------------------------------------------------- Fantasy CFWs ---
+static juce::File fantasySettingsFile() { return FM1Processor::home().getChildFile("fantasy.json"); }
+
+juce::File FM1Processor::sharedFolder()
+{
+    const juce::var v = juce::JSON::parse(fantasySettingsFile().loadFileAsString());
+    const juce::String p = v.getProperty("folder", juce::var()).toString();
+    if (p.isNotEmpty() && juce::File::isAbsolutePath(p))
+        return juce::File(p);
+    return juce::File(juce::String::fromUTF8(CoreLoader::shared_folder_default().c_str()));
+}
+
+void FM1Processor::setSharedFolderSetting(const juce::File &folder)
+{
+    juce::DynamicObject::Ptr o = new juce::DynamicObject();
+    if (folder != juce::File())
+        o->setProperty("folder", folder.getFullPathName());
+    home().createDirectory();
+    fantasySettingsFile().replaceWithText(juce::JSON::toString(juce::var(o.get())) + "\n");
+}
+
+bool FM1Processor::coreIsFantasy() const
+{
+    const juce::ScopedLock l(devLock_);
+    return loaded_ != nullptr && coreInfo_.fantasy;
+}
+
+void FM1Processor::applyFantasyLocked()
+{
+    if (loaded_)                                 // (asked at every boot: the .rfm1 engine's cart answers once loaded)
+        if (auto f = reinterpret_cast<fm1core_fantasy_fn>(loaded_->symbol(FM1CORE_FANTASY_SYMBOL))) {
+            coreInfo_.fantasy = false;
+            coreInfo_.fantasy_needs.clear(), coreInfo_.fantasy_wants.clear(), coreInfo_.fantasy_folders.clear();
+            if (const char *m = f())
+                CoreLoader::parse_fantasy(m, coreInfo_);
+        }
+    fsRoot_ = loaded_ && coreInfo_.fantasy ? reinterpret_cast<fm1core_fs_root_fn>(loaded_->symbol(FM1CORE_FS_ROOT_SYMBOL))
+                                           : nullptr;
+    if (!fsRoot_)
+        return;
+    const juce::File f = sharedFolder();
+    // (the shared samples' folder made at once, so the user finds where to put them; the cart's /data is made by the
+    // file API on its first write)
+    if (f != juce::File() && (f.isDirectory() || f.createDirectory()))
+        f.getChildFile("audio").createDirectory();
+    fsRoot_(f.isDirectory() ? f.getFullPathName().toRawUTF8() : nullptr);
+}
+
+void FM1Processor::sharedFolderChanged()
+{
+    const juce::ScopedLock l(devLock_);
+    if (dev_)
+        applyFantasyLocked();                    // (the module's file API locks itself against its IO thread)
+}
+
 // the latency: the device's own, and an emulated core's FIFO (fm1core_latency_frames: 256 frames before its first audio)
 int FM1Processor::latencyLocked() const
 {
@@ -861,6 +945,8 @@ void FM1Processor::teardownLocked()
 {
     videoTap_.freeze(AudioTap::kPowerOn);
     latencyFn_ = nullptr;
+    fsRoot_ = nullptr;
+    ainLive_.store(false);
     unbindTier2Locked();                         // (before the module goes: no slot may call into it)
     dev_.reset();
     loaded_.reset();                             // shutdown, unload, the per-instance copy deleted
@@ -997,6 +1083,7 @@ bool FM1Processor::switchCoreLocked(const juce::String &id, std::optional<std::v
     pendingFlash_.reset();
     currentPreset_.clear();
     clearEmuLocked();                            // (a native core: no emulated firmware)
+    rfm1_ = {};                                  // (.. and no .rfm1 cart)
     if (!loadCoreLocked(id)) {
         if (oldId == kEmuCore)
             emu_ = oldEmu, emuPkg_ = std::move(oldPkg);
@@ -1140,6 +1227,7 @@ bool FM1Processor::switchEmuLocked(const EmuFirmware &fw, std::vector<uint8_t> p
     pendingFlash_.reset();
     currentPreset_.clear();
     clearEmuLocked();
+    rfm1_ = {};
     emu_ = fw;
     emuPkg_ = std::move(pkg);
     if (!loadCoreLocked(kEmuCore)) {             // (the module is missing: back to what ran)
@@ -1283,6 +1371,176 @@ juce::String FM1Processor::openLocalPackage(const juce::File &file)
         return "cannot write into " + hub::packagesDir().getFullPathName();
     applyEmu(fw, std::vector<uint8_t>((const uint8_t *)mb.getData(), (const uint8_t *)mb.getData() + mb.getSize()));
     return {};
+}
+
+// ---------------------------------------------------------- .rfm1 firmwares ---
+FM1Processor::Rfm1Firmware FM1Processor::Rfm1Firmware::of(const rfm1cat::Entry &e)
+{
+    Rfm1Firmware f;
+    f.id = e.id, f.name = e.name, f.author = e.author, f.version = e.version, f.sha256 = e.sha256.toLowerCase();
+    f.url = e.url, f.fantasy = e.fantasy, f.local = e.local != juce::File();
+    if (f.local)
+        f.file = e.local.getFullPathName();
+    return f;
+}
+
+rfm1cat::Entry FM1Processor::Rfm1Firmware::entry() const
+{
+    rfm1cat::Entry e;
+    e.id = id, e.name = name, e.author = author, e.version = version, e.sha256 = sha256, e.url = url, e.fantasy = fantasy;
+    if (local)
+        e.local = juce::File(file);
+    return e;
+}
+
+bool FM1Processor::isRfm1() const
+{
+    const juce::ScopedLock l(devLock_);
+    return coreId_ == kRfm1Core && rfm1_.valid();
+}
+
+FM1Processor::Rfm1Firmware FM1Processor::getRfm1Firmware() const
+{
+    const juce::ScopedLock l(devLock_);
+    return coreId_ == kRfm1Core ? rfm1_ : Rfm1Firmware{};
+}
+
+bool FM1Processor::switchRfm1Locked(const Rfm1Firmware &fw, std::optional<std::vector<uint8_t>> bytes)
+{
+    requestedCore_ = kRfm1Core;
+    saveWorkingFlashLocked();                    // the old firmware's flash, into its own folder
+    const juce::String oldId = coreId_;
+    teardownLocked();
+    pendingFlash_.reset();
+    currentPreset_.clear();
+    clearEmuLocked();
+    rfm1_ = fw;                                  // (before the load: coreDir() and the boot use it)
+    if (!loadCoreLocked(kRfm1Core)) {            // (the engine is missing: back to what ran)
+        const juce::String why = message_;
+        rfm1_ = {};
+        loadCoreLocked(oldId);
+        message_ = why;
+        if (prepared_)
+            bootLocked();
+        return false;
+    }
+    if (bytes)
+        pendingFlash_ = std::move(bytes);        // (none: the cart's working flash)
+    halted_.store(false);
+    haltCode_.store(0);
+    if (prepared_)
+        bootLocked();
+    return true;
+}
+
+void FM1Processor::applyRfm1(const Rfm1Firmware &fw)
+{
+    suspendProcessing(true);
+    {
+        const juce::ScopedLock l(devLock_);
+        rfm1Pending_.clear();
+        rfm1Error_.clear();
+        switchRfm1Locked(fw, std::nullopt);
+    }
+    relabelParameters();
+    suspendProcessing(false);
+    updateHostDisplay(ChangeDetails().withProgramChanged(true));
+}
+
+void FM1Processor::selectRfm1Firmware(const rfm1cat::Entry &e)
+{
+    Rfm1Firmware fw = Rfm1Firmware::of(e);
+    if (fw.local) {
+        applyRfm1(fw);
+        return;
+    }
+    const juce::File cachedFile = hub::packageFile(fw.id, fw.version, fw.sha256);
+    juce::MemoryBlock mb;
+    if (cachedFile.existsAsFile() && cachedFile.loadFileAsData(mb) &&
+        hub::verify(mb.getData(), mb.getSize(), fw.sha256, 0).isEmpty()) {
+        fw.file = cachedFile.getFullPathName();
+        applyRfm1(fw);
+        return;
+    }
+    {
+        const juce::ScopedLock l(devLock_);
+        rfm1Pending_ = fw.sha256;
+        rfm1PendingFw_ = fw;
+        rfm1Error_.clear();
+    }
+    auto alive = alive_;
+    hub_->fetch(e.hubEntry(), [this, alive, fw](juce::File f, juce::String err) {
+        if (alive->load())
+            rfm1FileArrived(fw, f, err);
+    });
+}
+
+void FM1Processor::rfm1FileArrived(const Rfm1Firmware &fw, const juce::File &file, const juce::String &error)
+{
+    bool pick = false, waiting = false;
+    {
+        const juce::ScopedLock l(devLock_);
+        pick = rfm1Pending_ == fw.sha256;
+        waiting = coreId_ == kRfm1Core && rfm1_.sha256 == fw.sha256 && !juce::File(rfm1_.file).existsAsFile();
+        if (pick)
+            rfm1Pending_.clear();
+        if (file == juce::File() && (pick || waiting)) {
+            rfm1Error_ = error.isNotEmpty() ? error : fw.name + ": the file could not be downloaded";
+            return;
+        }
+    }
+    if (file == juce::File())
+        return;
+    Rfm1Firmware got = fw;
+    got.file = file.getFullPathName();
+    if (waiting) {                               // a state's cart, waiting for its file: on, with the state's flash
+        suspendProcessing(true);
+        {
+            const juce::ScopedLock l(devLock_);
+            rfm1_.file = got.file;
+            rfm1Error_.clear();
+            powerCycleLocked(std::nullopt);
+        }
+        relabelParameters();
+        suspendProcessing(false);
+    } else if (pick) {
+        applyRfm1(got);
+    }
+}
+
+juce::String FM1Processor::openLocalRfm1(const juce::File &file)
+{
+    juce::String err;
+    const juce::File kept = rfm1cat::addUserFile(file, err);
+    if (kept == juce::File())
+        return err;
+    rfm1cat::Entry e;
+    if (!rfm1cat::readManifest(kept, e))
+        return kept.getFileName() + " is not an .rfm1 firmware";
+    e.tag = "your file";
+    applyRfm1(Rfm1Firmware::of(e));
+    return getCoreInfo().message;
+}
+
+FM1Processor::Rfm1Status FM1Processor::getRfm1Status() const
+{
+    Rfm1Status st;
+    Rfm1Firmware pending;
+    juce::String sha;
+    {
+        const juce::ScopedLock l(devLock_);
+        sha = rfm1Pending_;
+        pending = rfm1PendingFw_;
+        if (rfm1Error_.isNotEmpty())
+            st.error = true, st.text = rfm1Error_;
+    }
+    if (sha.isNotEmpty()) {
+        st.busy = true;
+        st.text = "Downloading " + pending.name + " " + pending.version + juce::String::fromUTF8("\xe2\x80\xa6");
+        if (auto j = hub_->job(sha))
+            st.progress = j->progress;
+    }
+    return st;
 }
 
 FM1Processor::EmuStatus FM1Processor::getEmuStatus() const
@@ -1998,6 +2256,20 @@ void FM1Processor::getStateInformation(juce::MemoryBlock &dest)
             e.setProperty("local", emu_.local, nullptr);
             t.appendChild(e, nullptr);
         }
+        if (coreId_ == kRfm1Core && rfm1_.valid()) {
+            juce::ValueTree e("rfm1");
+            e.setProperty("id", rfm1_.id, nullptr);
+            e.setProperty("name", rfm1_.name, nullptr);
+            e.setProperty("author", rfm1_.author, nullptr);
+            e.setProperty("version", rfm1_.version, nullptr);
+            e.setProperty("sha256", rfm1_.sha256, nullptr);
+            e.setProperty("url", rfm1_.url, nullptr);
+            e.setProperty("fantasy", rfm1_.fantasy, nullptr);
+            e.setProperty("local", rfm1_.local, nullptr);
+            if (rfm1_.local)
+                e.setProperty("file", juce::File(rfm1_.file).getFileName(), nullptr);
+            t.appendChild(e, nullptr);
+        }
     }
     {
         const int c = emuChoice_.load();
@@ -2144,6 +2416,52 @@ void FM1Processor::setStateInformation(const void *data, int sizeInBytes)
         id = FM1_DEFAULT_CORE;                   // (the engine with no firmware: the default firmware instead)
         bytes.reset();
     }
+    if (id == kRfm1Core) {
+        // an .rfm1 cart: its file (yours from rfm1cat::userDir, the release's from the package cache, else fetched)
+        const juce::ValueTree e = t.getChildWithName("rfm1");
+        Rfm1Firmware fw;
+        if (e.isValid()) {
+            fw.id = e.getProperty("id", "").toString();
+            fw.name = e.getProperty("name", fw.id).toString();
+            fw.author = e.getProperty("author", "").toString();
+            fw.version = e.getProperty("version", "").toString();
+            fw.sha256 = e.getProperty("sha256", "").toString().toLowerCase();
+            fw.url = e.getProperty("url", "").toString();
+            fw.fantasy = (bool)e.getProperty("fantasy", false);
+            fw.local = (bool)e.getProperty("local", false);
+        }
+        if (fw.valid()) {
+            juce::File f = fw.local ? rfm1cat::userDir().getChildFile(e.getProperty("file", "").toString())
+                                    : hub::packageFile(fw.id, fw.version, fw.sha256);
+            const bool missing = !f.existsAsFile();
+            if (!missing)
+                fw.file = f.getFullPathName();
+            suspendProcessing(true);
+            {
+                const juce::ScopedLock l(devLock_);
+                switchRfm1Locked(fw, std::move(bytes));
+                currentPreset_ = t.getProperty("preset", "").toString();
+                if (missing && fw.local)
+                    rfm1Error_ = fw.name + ": your own file is not in " + rfm1cat::userDir().getFullPathName() +
+                                 ": open it again (the set's flash is kept)";
+                else if (missing)
+                    rfm1Pending_ = fw.sha256, rfm1PendingFw_ = fw;
+            }
+            relabelParameters();
+            suspendProcessing(false);
+            updateHostDisplay(ChangeDetails().withProgramChanged(true));
+            if (missing && !fw.local && fw.url.isNotEmpty()) {
+                auto alive = alive_;
+                hub_->fetch(fw.entry().hubEntry(), [this, alive, fw](juce::File file, juce::String err) {
+                    if (alive->load())
+                        rfm1FileArrived(fw, file, err);
+                });
+            }
+            return;
+        }
+        id = FM1_DEFAULT_CORE;
+        bytes.reset();
+    }
     suspendProcessing(true);
     {
         const juce::ScopedLock l(devLock_);
@@ -2176,7 +2494,9 @@ void FM1Processor::releaseResources() { saveWorkingFlash(); }
 bool FM1Processor::isBusesLayoutSupported(const BusesLayout &layouts) const
 {
     const auto out = layouts.getMainOutputChannelSet();
-    return layouts.inputBuses.isEmpty() && (out == juce::AudioChannelSet::stereo() || out == juce::AudioChannelSet::mono());
+    const auto in = layouts.getMainInputChannelSet();   // (none, mono or stereo: the input bus is optional)
+    return (out == juce::AudioChannelSet::stereo() || out == juce::AudioChannelSet::mono()) &&
+           (in.isDisabled() || in == juce::AudioChannelSet::stereo() || in == juce::AudioChannelSet::mono());
 }
 
 // a key newly down gets its velocity first (panel->key_vel): the MIDI note's that pressed it, the unit's (RemoteFM1
@@ -2675,6 +2995,21 @@ void FM1Processor::renderBlock(juce::AudioBuffer<float> &buffer, juce::MidiBuffe
     applyHostParameters();
     pullEditorMidi();
 
+    // a Fantasy CFW's live input (ain1): the input bus, read before the output overwrites the buffer
+    if (dev_->audio_in_wanted()) {
+        const int inCh = getMainBusNumInputChannels();
+        const bool live = inCh > 0 && buffer.getNumChannels() >= inCh;
+        if (live != dev_->audio_in_live()) {
+            // the round trip the cart is told (44.1 kHz frames): the FIFO's head start and this plugin's output
+            // latency; the host's converters are not known here
+            const uint32_t lat = Device::AIN_PREFILL + (uint32_t)std::lround(devLatency_.load() * 44100.0 / sampleRate_);
+            dev_->audio_in_state(live, live ? lat : 0u);
+            ainLive_.store(live);
+        }
+        if (live)
+            dev_->push_input(buffer.getReadPointer(0), inCh > 1 ? buffer.getReadPointer(1) : nullptr, (uint32_t)n,
+                             sampleRate_);
+    }
     float *L = buffer.getWritePointer(0);
     float *R = buffer.getNumChannels() > 1 ? buffer.getWritePointer(1) : nullptr;
     if (!R && scratch_.empty()) {

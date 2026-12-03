@@ -8,7 +8,7 @@
 // firmware's param_format. Prints the map as a table. FM1EMU_HOME points under the build (the per-instance copy of
 // the module goes there).
 #include <fcntl.h>
-#include <unistd.h>
+#include "posix_compat.h"
 
 #include <set>
 

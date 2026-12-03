@@ -575,13 +575,62 @@ the submodule's gitignored `build/`), and the test runs it to make `build/refere
 stale. Without SDL2, configure with `-DFM1_REFERENCE_TESTS=OFF` (or it is turned off with a warning) and
 `replay_test` is not built.
 
-Requirements: CMake 3.22+, clang, network access on the first configure (JUCE 8.0.15 via FetchContent), a C++17 standard library (macOS only for now: the core uses `os/lock.h`, the
+Requirements: CMake 3.22+, clang, network access on the first configure (JUCE 8.0.15 via FetchContent), a C++17 standard library (macOS; Windows: below. The core uses `os/lock.h`, the
 loader `dlopen` and `<uuid/uuid.h>`), SDL2 from Homebrew for the reference emulator, and a `python3` with
 Pillow and fontTools for the submodules' header generators (each repo's `tools/build.py` `generate()`; CMake picks the
 first `python3` on `PATH` that has both, or pass `-DCR_PYTHON=/path/to/python3`). The generated headers go to each
 submodule's `build/gen` (Felucca's generate step also writes `build/genwav`), which those repos gitignore, so the
 submodules stay clean. Felucca's sample tables are generated from its `assets/samples-cc0/` (in its repo: no
 download).
+
+### Windows
+
+FM1VST builds on Windows 10 / 11 (x64) as a **VST3** and a **Standalone** (no AU). What it takes:
+
+- **Visual Studio 2022** or its **Build Tools** with "Desktop development with C++" (MSVC's libraries, the Windows SDK,
+  CMake and Ninja come with it);
+- **LLVM** (clang-cl 17 or newer): `winget install LLVM.LLVM`, or unpack a release's
+  `clang+llvm-<v>-x86_64-pc-windows-msvc` archive anywhere and set `$env:FM1_LLVM` to it. The firmwares are GNU C:
+  clang-cl compiles them (the glues' GCC flags go to its clang driver), MSVC's own `cl` cannot;
+- **Python 3.11+** with Pillow and fontTools in a venv at the repository's root (found there):
+  `py -3.12 -m venv build-win-venv; build-win-venv\Scripts\pip install Pillow fonttools numpy`;
+- **fribidi** for Pillow's raqm (the font generators of ChoralRoot, Felucca, Melodee and their forks; Pillow's
+  Windows wheels do not ship it): MSYS2's `mingw-w64-x86_64-fribidi` package's `libfribidi-0.dll` (it needs only
+  msvcrt), copied as `fribidi-0.dll` into `%LOCALAPPDATA%\Programs\fribidi\bin` (or any folder named by
+  `$env:FM1_FRIBIDI`): `tools\win\env.ps1` puts it on `PATH`. Without it build the cores that need no raqm
+  (Elasticat, GR!MM and the other Dinghy cores: `-DFM1_ONLY_CORES`, `-DFM1_SKIP_CORES`);
+- Git (the submodules; CMake fetches JUCE).
+
+```powershell
+git submodule update --init --recursive remote/RemoteFM1 cores/elasticatfm1 cores/grimm cores/ChoralRootFM1 `
+    cores/CoralFlower cores/PurpleMonkeyFM1 cores/Felucca cores/melodee cores/fm1-emu   # (or every firmware)
+powershell -ExecutionPolicy Bypass -File tools\win\configure.ps1 -Build build-win `
+    "-DFM1_ONLY_CORES=elasticat;grimm;choralroot;felucca;melodee;fm1emu;rfm1" "-DFM1_SKIP_CORES=tessera"
+powershell -ExecutionPolicy Bypass -File tools\win\build.ps1 -Build build-win
+ctest --test-dir build-win --output-on-failure
+```
+
+The VST3 is installed after each build to `%LOCALAPPDATA%\Programs\Common\VST3\FM1VST.vst3` (the VST3 per-user
+folder: no administrator; Live, Reaper, Bitwig, Cubase and FL Studio scan it), its cores in
+`FM1VST.vst3\Contents\Resources\cores`. The Standalone is `build-win\FM1VST_artefacts\Release\Standalone\FM1VST.exe`
+with `cores\` beside it. The fm1emu folder is `%APPDATA%\fm1emu` (user cores in `cores\`, the per-firmware flash and
+presets), the per-instance copies of the cores go to `%LOCALAPPDATA%\fm1emu\instances`, and the Fantasy CFWs' shared
+folder defaults to `Documents\RemoteFM1`.
+
+The firmwares' host code is built unmodified: what it includes from POSIX and macOS (`pthread.h`, `unistd.h`,
+`os/lock.h`, `clock_gettime` ..) comes from `core-glue/common/win` (on the cores' include path on Windows, last;
+without `windows.h`, whose macros collide with firmware code). The generators run in Python's UTF-8 mode.
+
+The emulated firmwares (the fm1emu engine) need Rust (rustup's MSVC toolchain; `env.ps1` finds
+`%USERPROFILE%\.cargo\bin`); add `fm1emu` to `FM1_ONLY_CORES`. On x86-64 they run on the x86-64 JIT that
+core-glue/fm1emu's patch 0005 adds to fm1-emu: Felucca 1.8.4 runs at 1.6x real time on a Xeon W-2275, where the
+interpreter ran at 0.3x (`FM1EMU_JIT=0` still picks the interpreter). The `.rfm1` engine (`rfm1`, core-glue/rfm1)
+needs nothing more: add `rfm1` to `FM1_ONLY_CORES`.
+
+Differences from macOS: the coroutine is a Win32 fiber; Remote FM-1 runs over WinMM (SysEx only; the FM-1 found
+by its USB IDs, read from the device tree; `tools/remote_probe` checks a unit without the plugin); copy screen uses
+the Windows clipboard; video recording and **Show to editors** (virtual MIDI ports) are macOS only; the golden checks (the firmwares' own POSIX host sims) are off (`-DFM1_GOLDEN_CHECKS=ON` to try them),
+as are the reference emulator's replay tests.
 
 ## Licensing
 

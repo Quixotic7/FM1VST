@@ -3,7 +3,7 @@
 // freshly loaded core.
 #pragma once
 #include <sys/stat.h>
-#include <sys/wait.h>
+#include "posix_compat.h"
 
 #include <algorithm>
 #include <cstring>

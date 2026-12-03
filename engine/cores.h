@@ -6,6 +6,7 @@
 // dlopen'ed (it recognises the path and the file's inode), so two instruments loading the same file would share
 // one firmware. load() therefore copies the module to a unique path first,
 //     ~/Library/Caches/fm1emu/instances/<uuid>/<name>.fm1core   (FM1EMU_HOME: <FM1EMU_HOME>/Caches/fm1emu/...)
+//     %LOCALAPPDATA%m1emu\instances\<uuid>\<name>.fm1core      (Windows: LoadLibrary maps a path once, too)
 // and dlopens the copy: a new file is a new image with its own globals. The copy (and its folder) is deleted when
 // the LoadedCore goes away. RTLD_LOCAL keeps one copy's symbols from binding another's (the module exports only
 // fm1core_get anyway).
@@ -21,6 +22,11 @@ struct CoreInfo {
     std::string family, license, gated, credits;   // (gated, credits: "" for none; credits from ABI 6)
     uint32_t abi = 0;
     uint32_t flash_size = 0;
+    // a Fantasy CFW (docs/VIRTUAL-CARTS.md) built natively: the module exports fm1core_fantasy (fm1core.h). Its
+    // manifest's lists, comma separated: needs ("fs1"), wants ("ain1"), folders ("audio:r,data:rw")
+    bool fantasy = false;
+    std::string fantasy_needs, fantasy_wants, fantasy_folders;
+    bool uses(const std::string &cap) const;   // cap in needs or wants
 };
 
 class LoadedCore {
@@ -53,6 +59,12 @@ public:
     static std::string default_user_dir();
     // ~/Library/Caches/fm1emu/instances (the per-instance copies live in a fresh folder under it)
     static std::string instances_dir();
+    // the shared RemoteFM1 folder's default (docs/VIRTUAL-CARTS.md 3): ~/Music/RemoteFM1 on macOS,
+    // Documents\RemoteFM1 on Windows ($FM1EMU_HOME/RemoteFM1 when set); not created here
+    static std::string shared_folder_default();
+    // fm1core_fantasy's line ("needs=..;wants=..;folders=..") into out's fantasy fields (fantasy set): the probe's, and a
+    // host's after an engine loaded its cart (the .rfm1 engine: the symbol answers only then)
+    static void parse_fantasy(const std::string &line, CoreInfo &out);
 
     // every *.fm1core in dirs (not recursive), in the order given, each probed once (loaded, its descriptor read,
     // unloaded); a file that fails to load or has another ABI is skipped and reported in errors (if given)

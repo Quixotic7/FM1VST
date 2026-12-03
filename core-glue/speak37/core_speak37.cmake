@@ -30,7 +30,7 @@ fm1_add_core(speak37 ${CMAKE_CURRENT_LIST_DIR} SOURCE ${CMAKE_SOURCE_DIR}/cores/
 # AC791N 0 MHZ (it never measures a clock), the core 360 MHZ, the FM-1's (speak37_golden.cpp). The
 # test's other screens are states it sets up directly (knobs swept far past both ends, pages and touches written into
 # the UI's state, the clock moved by hand), not reachable from the panel.
-if(TARGET speak37_core AND NOT CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
+if(TARGET speak37_core AND FM1_GOLDEN_CHECKS AND NOT CMAKE_SYSTEM_NAME STREQUAL "Emscripten")   # (FM1_GOLDEN_CHECKS: off on Windows by default, the test is POSIX C)
     set(_sp_src ${CMAKE_SOURCE_DIR}/cores/Speak37)
     add_executable(speak37_sp_screen ${_sp_src}/tests/sp_screen.c)
     target_include_directories(speak37_sp_screen PRIVATE ${_sp_src}/build/gen)

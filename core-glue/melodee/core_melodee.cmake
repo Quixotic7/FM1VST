@@ -42,7 +42,7 @@ fm1_add_rfm1(melodee AUTHORS "Kerem Kilic (Ellic Studio)" MEMORY_MIB 16 WANTS rd
 
 # The golden check (golden/me_golden.c): the core's screen against Melodee's own host renderer, tests/ui_render.c,
 # built from the submodule as its tests/run_tests.sh builds it (-O1 -w -DMELODEE_USB_AUDIO=1)
-if(TARGET melodee_core AND NOT FM1_RFM1_ONLY)
+if(TARGET melodee_core AND NOT FM1_RFM1_ONLY AND FM1_GOLDEN_CHECKS)   # (FM1_GOLDEN_CHECKS: off on Windows)
     set(_me_src ${CMAKE_SOURCE_DIR}/cores/melodee)
     add_executable(melodee_ui_render ${_me_src}/tests/ui_render.c)
     target_include_directories(melodee_ui_render PRIVATE ${_me_src}/build/gen ${_me_src}/firmware/src ${_me_src}/tests)

@@ -10,6 +10,12 @@
 #include <time.h>
 #include "coro.h"
 
+#ifdef _WIN32   /* (no clock_gettime: C11's timespec_get, a fine enough clock for a mean over 20000 switches) */
+#define FM1_NOW(ts) timespec_get((ts), TIME_UTC)
+#else
+#define FM1_NOW(ts) clock_gettime(CLOCK_MONOTONIC, (ts))
+#endif
+
 static int fails;
 static void check(int c, const char *what)
 {
@@ -119,12 +125,12 @@ int main(void)
             struct timespec a, b;
             const int N = 20000;
             double us;
-            clock_gettime(CLOCK_MONOTONIC, &a);
+            FM1_NOW(&a);
             for (i = 0; i < (unsigned)N; i++) {
                 fw_ms++;
                 fm1coro_resume(c);
             }
-            clock_gettime(CLOCK_MONOTONIC, &b);
+            FM1_NOW(&b);
             us = ((b.tv_sec - a.tv_sec) * 1e9 + (b.tv_nsec - a.tv_nsec)) / 1e3 / N;
             printf("        (a resume + yield: %.2f us)\n", us);
             check(us < 50.0, "a switch pair is cheap (< 50 us)");
