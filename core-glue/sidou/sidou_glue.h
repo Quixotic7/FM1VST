@@ -47,5 +47,5 @@ extern uint8_t fm1core_sd_lcd_on;
  * firmware's out; USB up and configured (a host is there) */
 int fm1core_sd_midi_in(uint32_t pkt);
 int fm1core_sd_midi_out_take(uint32_t *pkt);
-void fm1core_sd_usb_attached(void);
+void fm1core_sd_usb_attached(uint32_t ms);   /* (and the ms usb.c keeps) */
 void fm1core_sd_midi_dump(void);

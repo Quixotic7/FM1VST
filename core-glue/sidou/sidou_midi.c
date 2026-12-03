@@ -8,14 +8,22 @@
  *         while the update protocol's frames waiting leave no room for its bytes (sx_fits, as ep1_take asks it for
  *         a whole USB packet's)
  *   out   usb.c's ep1_tx: the update protocol's replies first, never split by notes, then MIDI out
- * USB is up and configured from the boot on (a host is there: MIDI out flows, SysEx replies go out). */
+ * USB is up and configured from the boot on (a host is there: MIDI out flows, SysEx replies go out), while the port
+ * is the computer's. SIDOU 2.1's SETTINGS > USB > KEYBOARD makes the port a USB host for a keyboard (usb_host.c): on
+ * the device the computer's link goes down and the hosted keyboard's MIDI comes in instead. Here no device is ever on
+ * the line (hal/fm1_usb.h fm1_usb_line), so while the port hosts, the core's MIDI in is taken and dropped (the
+ * computer's link is down) and nothing goes out; COMPUTER brings the link back. The ms usb.c keeps (fm1_ms, the
+ * host's waits and timeouts) is the tick's, as midi_usb_isr sets it on the device. */
 #include "sidou_glue.h"
 #include "midi.c"
 
 #include <stdio.h>
 
-void fm1core_sd_usb_attached(void)
+void fm1core_sd_usb_attached(uint32_t ms)
 {
+    fm1_ms = ms;                          /* (midi_usb_isr's: TIMER5's ms) */
+    if (uh.on)                            /* (the port hosts a keyboard: usb_host_task keeps usb.up 0) */
+        return;
     usb.up = 1;
     usb.config = 1;
     usb.suspended = 0;
@@ -23,6 +31,8 @@ void fm1core_sd_usb_attached(void)
 
 int fm1core_sd_midi_in(uint32_t pkt)
 {
+    if (uh.on)                            /* the port hosts a keyboard: the computer's link is down, its MIDI lost */
+        return 1;
     if (MQ - (mi_w - mi_r) < EP1_ROOM)
         usb_in_pump();                    /* (the main loop's: the copies SIDOU's ring has taken) */
     if (MQ - (mi_w - mi_r) < EP1_ROOM)
