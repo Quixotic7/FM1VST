@@ -101,7 +101,7 @@ static int el_sx_accept(const uint8_t *f, uint32_t n)
 {
     return fm1sx_is_mupg(f, n) || (n >= 3u && f[0] == 0x7Du && f[1] == 'K' && f[2] == 'T');
 }
-#define FELUCCA_ID "FM-1_359010504"       /* tools/build.py product_for("v1.5.4") */
+#define FELUCCA_ID "FM-1_359010701"       /* tools/build.py product_for("v1.7.1") */
 #define FM1SX_OTA_C "../../cores/elixir/firmware/src/ota.c"
 #define FM1SX_OTA_IN el_sxi
 #define FM1SX_OTA_OUT el_sxo

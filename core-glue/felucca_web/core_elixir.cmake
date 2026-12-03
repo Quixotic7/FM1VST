@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Elixir 1.5.4 (https://github.com/dmajka/elixir, tag v1.5.4 = 243d14a): Dan Majka's drum synth and sequencer, grown
+# Elixir 1.7.1 (https://github.com/dmajka/elixir, tag v1.7.1 = 49d0bd0): Dan Majka's drum synth and sequencer, grown
 # from a port of the Erica Synths LXR-02 firmware, on Felucca's hardware layer. The author's browser unit,
 # web/emu/elixir_web.c, unmodified, with the glue of core_elixir.c (not fw_core.h: it is not Felucca 1.6's unit); what
 # the glue adds to it (the library's and the updater's SysEx, the USB audio's stems, the splash's mute, UBOOT) and what
@@ -8,8 +8,8 @@
 # the UI's font, palettes and keycaps, and the 85 factory kits of assets/kits/factory. Needs Pillow with libraqm
 # (aa_raster.py); no generator imports fontTools. Hrtl's DLC and UNTZ kit packs (tools/gen_kit_packs.py, for the web
 # pages) are in no device build and not here.
-# ELIXIR_VERSION "v1.5.4": build.py --release 1.5.4 (.github/workflows/release.yml, from the tag); the identity
-# FM-1_359010504 (build.py product_for) is core_elixir.c's FELUCCA_ID. A new version: both, and VERSION.
+# ELIXIR_VERSION "v1.7.1": build.py --release 1.7.1 (.github/workflows/release.yml, from the tag); the identity
+# FM-1_359010701 (build.py product_for) is core_elixir.c's FELUCCA_ID. A new version: both, and VERSION.
 #
 # GATED (CORES-PLAN.md 6): the firmware compiles in the LXR-02's 85 factory kits (assets/kits/factory, through
 # tools/gen_factory_kits.py), the work of Erica Synths. assets/kits/README.md says they are distributed with Elixir
@@ -18,7 +18,7 @@
 # factory_kits.h always, build.py always generates it). The gate is for these kits only. The owner's call
 # (2026-11-29): built as the author ships it, with the kits, hosted on RemoteFM1FW only.
 set(_x ${CMAKE_SOURCE_DIR}/cores/elixir)
-set(_x_ver 1.5.4)
+set(_x_ver 1.7.1)
 include(${CMAKE_CURRENT_LIST_DIR}/fw_common.cmake)
 fm1_add_core(elixir ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_x}
              UNIT core_elixir.c DESC core_elixir_desc.c FAMILY felucca_web LICENSE GPL-3.0-only
