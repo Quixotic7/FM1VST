@@ -6,7 +6,7 @@
  * CLAP: simulated), blocks of 128 frames. Its MIDI clock and START / STOP out run on the 10 kHz tick (app_tick_fast,
  * plat_midi_rt), as fm1-base's host simulator runs it: ten a device ms, so the clocks of one ms share its time. The
  * engine is one o2 unit (dsp/engine.c, which includes the six machines, the master and the sequencer).
- * APP_VERSION and FELUCCA_ID are build.py --release 0.1.7's: "0.1.7" and FM-1_574000107 (core_six_machines.cmake). */
+ * APP_VERSION and FELUCCA_ID are build.py --release 0.1.9's: "0.1.9" and FM-1_574000109 (core_six_machines.cmake). */
 #define SWTDR_OTA_C "../../cores/six-machines/fm1-base/bsp/chip/ota.c"
 #define FM1B_BACKUP 1                     /* fm1.toml backup = true */
 #define FM1B_CPU2 1                       /* fm1.toml cpu2 = true */

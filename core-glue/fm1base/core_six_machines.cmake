@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# SIX MACHINES 0.1.7 (https://github.com/swtdr34mz-afk/SIX_MACHINES, tag v0.1.7 = b612c84; swtdr34mz's performance
+# SIX MACHINES 0.1.9 (https://github.com/swtdr34mz-afk/SIX_MACHINES, tag v0.1.9 = fa3b02a; swtdr34mz's performance
 # drum machine, six synthesized machines with a step sequencer and sixteen performance pads: MPL-2.0, no samples, on
 # fm1-base and felucca-bsp, MPL-2.0, its own submodules fm1-base = fm1-base @ b0c384b, fm1-base/bsp = felucca-bsp @
 # 7b77bfb): the fm1-base glue (core-glue/fm1base/README.md, swtdr_unit.h) over the unmodified submodule. The app is
@@ -7,9 +7,9 @@
 # CONF from fm1.toml, GEN = build/gen), run in the root with X0X_FONTSET=barlow, as the release workflow
 # (.github/workflows/build.yml) sets it. The sound engine is fm1.toml's o2 units. Not gated.
 set(_sxm ${CMAKE_SOURCE_DIR}/cores/six-machines)
-set(_sxm_ver 0.1.7)
-# build.py --release 0.1.7 (the workflow: the tag without its v): APP_VERSION the release in capitals; the package
-# identity fm1.toml's id_prefix (FM-1_574) + the major, minor and patch as two digits each: FM-1_574000107
+set(_sxm_ver 0.1.9)
+# build.py --release 0.1.9 (the workflow: the tag without its v): APP_VERSION the release in capitals; the package
+# identity fm1.toml's id_prefix (FM-1_574) + the major, minor and patch as two digits each: FM-1_574000109
 string(TOUPPER "${_sxm_ver}" _sxm_app_ver)
 string(REGEX MATCH "^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?" _m "${_sxm_ver}")
 set(_sxm_id "FM-1_574")
