@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# FM-1 SID 0.3.1 (https://github.com/joakimeriksson/fm1-sid, tag v0.3.1 = 677fd3c): the Dinghy family glue
+# FM-1 SID 0.4 (https://github.com/joakimeriksson/fm1-sid, tag v0.4 = 2abb7c1): the Dinghy family glue
 # (core-glue/dinghy/) over the unmodified submodule cores/fm1-sid, its Dinghy build (firmware/build_dinghy.sh:
 # firmware/fm1sid.c on its copy of Dinghy 0.3, dinghy/src/platform.c) in the host branch (DINGHY_HOST). platform.c
 # includes "../../tests/host.c", a file FM-1 SID does not ship: clang's -ivfsoverlay maps that path to sid_host.c
@@ -59,7 +59,7 @@ fm1_add_core(sid ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_sid}
              UNIT core_sid.c DESC core_sid_desc.c EXTRA_SOURCES ${_sid_extra}
              FAMILY dinghy LICENSE GPL-3.0-only
              CREDITS "FM-1 SID by Joakim Eriksson: the C64 tune player (PSID and RSID on its own 6510), the GoatTracker 2 player and editor, the SID synth with its step sequencer, the effects and fm1-sid's own SID model. GPL-3.0-only as a whole: the player, the 6510 and the own model BSD-2-Clause. reSID 0.16 by Dag Lem, GPL-2.0-or-later. GoatTracker 2's playroutine by Lasse Öörni (Cadaver) and contributors, GPL-2.0-or-later. The songs are GoatTracker 2's example songs (GPL-2.0-or-later): Dojo, Unleash The F****** Fury, On A Sanction From CIA, The Consultant and Transylvanian Whipping by Cadaver (Covert Bitops), My Own Hyperspace by Jammer, Sixpack Of Cola by No-XS (after beek), GhostTrackers by Hein, Everlasting Annoyance by Richard Bayliss (The New Dimension), I'll Be A Pimp In Cabrini Green by Randall. On Dinghy 0.3 by zvenson, over Felucca's platform by Leo Kuroshita (Hügelton Instruments), with SLOOP's changes by isod89, GPL-3.0-only. The screen's font is rendered from DejaVu Sans Mono (Bitstream Vera licence, DejaVu changes public domain). The full notices: the release's licences/cores/sid/ (LICENSING.md)."
-             NO_GEN VERSION 0.3.1 DEFINES APP_VER="0.3.1"
+             NO_GEN VERSION 0.4 DEFINES APP_VER="0.4"
              INCLUDES ${_sid}/firmware ${_sid}/dinghy/src ${_sid}/src ${_sid}/player ${CMAKE_CURRENT_LIST_DIR}/sid_gen
                       ${_sid_gen} ${CMAKE_CURRENT_LIST_DIR}
              FLAGS "-ivfsoverlay" "${_sid_vfs}")
