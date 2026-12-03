@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# JT-80x0 (M-vance until 3.0) 3.2.0 by Kris (bk40-home) (https://github.com/bk40-home/M-vance, tag v3.2.0 = 0763417): a
+# JT-80x0 (M-vance until 3.0) 3.2.0 by Kris (bk40-home) (https://github.com/bk40-home/M-vance, tag v3.3.1 = 359bff4): a
 # JP-8000/8080-style virtual analog, his JT-8000 (Jteensy8000) engine ported to the FM-1, on Dinghy. The Dinghy family glue
 # (core-glue/dinghy/) over the unmodified submodule cores/M-vance, in its host mode (DINGHY_HOST), as M-Vsynth2's core
 # (the model: the same author's Dinghy fork, the same tests/host.c): platform.c includes "../../tests/host.c" by a
 # relative path (a program: script, WAV, main), so clang's -ivfsoverlay maps that path to mvance_host.c. The engine is
 # its own unit, firmware/src/mv_dsp.c (through mvance_dsp.c, EXTRA_SOURCES), as tools/build.py builds it apart at -O2.
 # The headers in firmware/gen are committed (NO_GEN); firmware/hal is on the path for store.h's fm1_flash_map.h. The
-# version is the tag's (tools/build.py --release 3.2.0: APP_VER "3.2.0", the identity FM-1_968082). The .pool section
+# version is the tag's (tools/build.py --release 3.3.1: APP_VER "3.3.1", the identity FM-1_968082). The .pool section
 # attribute is the device's linker's: an alignment here (core_mvance.c defines section(x); mvance.c has no function section()).
 # The nested submodule third_party/fm1-kit (SUBMODULES_RECURSIVE) is compiled in since 3.x: fk_sustain (CC 64) and
 # fk_touch (the keys' velocity and pressure, GLO > KEYS), the latter on its own host path, FK_TOUCH 1 as the FM-1's
@@ -15,7 +15,7 @@
 # are other builds'. Bluetooth MIDI (fm1-kit's fk_ble) is the device's only: FK_BLE 0, as its host mode.
 include(${CMAKE_CURRENT_LIST_DIR}/dinghy.cmake)
 set(_mva ${CMAKE_SOURCE_DIR}/cores/M-vance)
-set(_mva_ver 3.2.0)
+set(_mva_ver 3.3.1)
 set(_mva_vfs ${CMAKE_BINARY_DIR}/dinghy/mvance_vfs.yaml)
 file(WRITE ${_mva_vfs} "{ \"version\": 0, \"case-sensitive\": \"false\", \"roots\": [ { \"type\": \"file\", \"name\": \"${_mva}/tests/host.c\", \"external-contents\": \"${CMAKE_CURRENT_LIST_DIR}/mvance_host.c\" } ] }\n")
 fm1_add_core(mvance ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_mva}

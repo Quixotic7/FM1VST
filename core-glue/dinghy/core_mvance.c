@@ -17,7 +17,7 @@
  *                  (fm1core_dg_sync below)
  *   SysEx          in: a frame whose first byte is 41 (Roland's: the JP-8080 program transfer, mv_xfer.c) or 7E (the
  *                  Universal Device Inquiry) goes to app_sysex, the rest to ota.c's ota_service, as the device's
- *                  platform_poll hands them: the M-UPGRADE identity FM-1_968082 (tools/build.py --release 3.2.0:
+ *                  platform_poll hands them: the M-UPGRADE identity FM-1_968082 (tools/build.py --release 3.3.1:
  *                  "FM-1_96808" + the minor); out: their replies (sysex_send, ota_wire_send)
  *   the LEDs       host_leds per id (0..13 buttons, 14 + k keys): lit; host_glow (fm1_led_key_glow): dim
  * MASTER is the glue's (the device's curve, after app_audio). Not here: USB audio (uac_out.c), Bluetooth MIDI (fm1-kit's
@@ -104,7 +104,7 @@ static void fm1core_dg_info(char *buf, uint32_t n)
 
 /* the M-UPGRADE identity and the program transfer: platform.c's platform_poll gives a frame starting with 41 or 7E to
  * the app, the rest to ota_service */
-#define FELUCCA_ID "FM-1_968082"          /* tools/build.py --release 3.2.0 */
+#define FELUCCA_ID "FM-1_968082"          /* tools/build.py --release 3.3.1 */
 #define FM1CORE_DG_OTA_C "../../cores/M-vance/firmware/src/ota.c"
 #if MV_XFER
 #define FM1CORE_DG_SYSEX_IN(p, n) \
