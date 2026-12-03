@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# BOURDON 0.38 (https://github.com/kevinsint/bourdon, tag v0.38 = 3b8aa27): a drone instrument, one unit (app/main.c)
+# BOURDON 0.40 (https://github.com/kevinsint/bourdon, tag v0.40 = 48a3e70): a drone instrument, one unit (app/main.c)
 # on felucca-bsp (its submodule bsp, 18eadad), run by the Dinghy family's glue (it is not a Dinghy app: core_bourdon.c
 # says what is shared). Built as scripts/compile.sh builds it, main.c whole, but felucca-bsp's hardware files are
 # replaced: empty files with their names, first on the include path, with their calls in core_bourdon.c. bsp/chip
@@ -10,7 +10,7 @@
 # (app/font.h) is the firmware's own.
 include(${CMAKE_CURRENT_LIST_DIR}/dinghy.cmake)
 set(_brd ${CMAKE_SOURCE_DIR}/cores/bourdon)
-set(_brd_ver 0.38)
+set(_brd_ver 0.40)
 set(_brd_inc ${CMAKE_BINARY_DIR}/dinghy/bourdon_inc)
 foreach(_f fm1_time.h fm1_sys.h fm1_irq.h fm1_guard.h fm1_timer.h fm1_input.h fm1_adc.h fm1_audio.h fm1_lcd.h
            fm1_flash.h libc.c usb.c)
