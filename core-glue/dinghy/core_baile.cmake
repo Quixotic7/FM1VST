@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# BAILE 0.3 by saulofilho (https://github.com/saulofilho/baile-fm1, tag v0.3 = b591d3b): a Brazilian funk tracker, a
+# BAILE 0.3 by saulofilho (https://github.com/saulofilho/baile-fm1, tag v0.4 = c902de8): a Brazilian funk tracker, a
 # fork of KAWA 0.10 (Omnipotard). The Dinghy family glue (core-glue/dinghy/) over the unmodified submodule
 # cores/baile-fm1, in its host mode (DINGHY_HOST). platform.c includes "../../tests/host.c" by a relative path, so
 # clang's -ivfsoverlay maps that path to baile_host.c. The app is one unit, source/firmware/src/kawa.c, as
 # tools/build.py builds it. The headers in firmware/gen are committed (NO_GEN): kawa_breaks.h, the six breaks, comes
 # out of tools/gen_breaks.py byte for byte (synthesised: numpy, no input file). The version and the package identity
-# are tools/build.py --release 0.3's: APP_VER "0.3", FM-1_808130 (kawa.c).
+# are tools/build.py --release 0.4's: APP_VER "0.4", FM-1_808130 (kawa.c).
 # The .pool section attribute (gfx.c) is the device linker's: an alignment here (FLAGS).
 include(${CMAKE_CURRENT_LIST_DIR}/dinghy.cmake)
 set(_baile ${CMAKE_SOURCE_DIR}/cores/baile-fm1)
-set(_baile_ver 0.3)
+set(_baile_ver 0.4)
 set(_baile_src ${_baile}/source)
 set(_baile_vfs ${CMAKE_BINARY_DIR}/dinghy/baile_vfs.yaml)
 file(WRITE ${_baile_vfs} "{ \"version\": 0, \"case-sensitive\": \"false\", \"roots\": [ { \"type\": \"file\", \"name\": \"${_baile_src}/tests/host.c\", \"external-contents\": \"${CMAKE_CURRENT_LIST_DIR}/baile_host.c\" } ] }\n")
