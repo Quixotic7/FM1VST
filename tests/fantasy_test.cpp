@@ -9,12 +9,14 @@
 // lat:256). Then the input turned off (ain:0 lat:0), and a second instance without a folder runs too (its sample
 // missing: the cart plays on, as section 6 says).
 // argv: MODULE.fm1core TEST_FOLDER PROJECT.flash
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "test_util.h"
@@ -97,7 +99,15 @@ int main(int argc, char **argv)
         size_t at = 0;                           // (the input loops, 10 ms ahead of the clock)
         double sum = 0;
         uint64_t n = 0;
+        // The core scans the folder and loads the sample on its own thread, while the emulator here runs far faster
+        // than real time: before PLAY, hold the clock at 1.4 s (up to 20 s of real time) until the sample is ready,
+        // or a busy runner fails the test (scan:busy slot1:loading)
+        const auto waitUntil = std::chrono::steady_clock::now() + std::chrono::seconds(20);
         for (uint32_t ms = 0; ms < 7000; ms += 10) {
+            const bool hold = withFolder && ms == 1400 && ui(lc->core()).find("ready:1") == std::string::npos &&
+                              std::chrono::steady_clock::now() < waitUntil;
+            if (hold)
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
             if (withFolder) {
                 float l[441], r[441];
                 for (int k = 0; k < 441; k++, at = (at + 1) % inL.size())
@@ -118,6 +128,8 @@ int main(int argc, char **argv)
                 if (ms >= 3000)
                     for (uint32_t i = 0; i < 2 * got; i++, n++)
                         sum += (double)s[i] * s[i];
+            if (hold)
+                ms -= 10;                        // (this 10 ms again: the input and the core keep running)
         }
         const double rms = n ? std::sqrt(sum / (double)n) / 32768.0 : 0;
         const std::string u = ui(lc->core());
