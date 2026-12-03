@@ -1,0 +1,85 @@
+Installing FM1VST @VERSION@ (Windows 10 or 11, x64)
+====================================================
+
+This zip holds two builds of the instrument:
+
+  FM1VST.vst3\       the VST3 plug-in (Ableton Live, Bitwig, Reaper, Cubase, FL Studio ..), a folder
+  Standalone\        the Standalone app: FM1VST.exe and its cores\ folder (no DAW needed)
+
+There is no installer: copy them where you want them.
+
+
+Before extracting: unblock the zip
+----------------------------------
+
+FM1VST is not code-signed, and Windows marks everything extracted from a downloaded zip as coming from the internet.
+Right-click the zip > Properties, tick "Unblock" at the bottom of the General tab, OK; then extract it (right-click >
+Extract All..).
+
+If you skip this, SmartScreen stops FM1VST.exe on its first start ("Windows protected your PC"): click "More info",
+then "Run anyway". Or in PowerShell, after extracting:
+
+  Get-ChildItem -Recurse "<the extracted folder>" | Unblock-File
+
+Check the download first if you like: in PowerShell, Get-FileHash FM1VST-@VERSION@-Windows-x64.zip, compared with
+SHA256SUMS on the release page.
+
+
+The VST3
+--------
+
+Copy the whole FM1VST.vst3 folder (not only the file inside it) into one of the VST3 folders hosts scan:
+
+  %LOCALAPPDATA%\Programs\Common\VST3\      for you only, no administrator needed (create the folder if it is
+                                            missing: paste the path into Explorer's address bar)
+  C:\Program Files\Common Files\VST3\       for every user of the PC (needs administrator)
+
+Its cores are inside it (FM1VST.vst3\Contents\Resources\cores): keep the folder whole. Replace an older FM1VST.vst3
+there when you update, and keep only one copy, or the host lists FM1VST twice.
+
+
+The Standalone
+--------------
+
+Copy the Standalone folder anywhere (e.g. %LOCALAPPDATA%\Programs\FM1VST) and start FM1VST.exe. It needs its cores
+folder beside it: move the folder, not the exe alone (a shortcut to the exe is fine).
+
+
+The Visual C++ runtime
+----------------------
+
+FM1VST uses Microsoft's Visual C++ runtime, which most PCs with a DAW already have. If Windows says VCRUNTIME140.dll
+or MSVCP140.dll was not found (or a host does not list FM1VST at all), install the Microsoft Visual C++
+Redistributable for x64: https://aka.ms/vs/17/release/vc_redist.x64.exe
+
+
+Making your DAW see it
+----------------------
+
+  Ableton Live   Options > Settings (Preferences before Live 12) > Plug-Ins: turn on "Use VST3 Plug-in System
+                 Folders", then Rescan.
+                 FM1VST appears under Plug-Ins > Quixotic7.
+  Reaper         Options > Preferences > Plug-ins > VST: the VST3 folder above is in the path list; "Re-scan".
+  Bitwig         Settings > Locations: the per-user and system plug-in locations on, then rescan.
+  FL Studio      Options > Manage plugins > Find more plugins (the per-user VST3 folder is scanned).
+  Cubase         Studio > VST Plug-in Manager: rescan (Cubase scans both folders).
+  Other hosts    rescan plug-ins in the host's settings.
+
+
+Remote FM-1
+-----------
+
+FM1VST can use a real M-VAVE FM-1 as its panel. The unit must run the RemoteFM1 firmware:
+https://quixotic7.github.io/RemoteFM1/ . Then turn on Remote FM-1 in FM1VST's settings sheet (the corner button).
+On Windows the unit's frames go over MIDI SysEx (there is no faster USB bulk link yet).
+
+Not on Windows yet: video recording, and "Show to editors" (Windows has no virtual MIDI ports).
+
+
+Your files
+----------
+
+FM1VST keeps its data in %APPDATA%\fm1emu\ (presets, themes, the per-firmware flash, extra cores you add to its
+cores\ folder) and running copies of the cores in %LOCALAPPDATA%\fm1emu\instances\. The Fantasy CFWs' shared folder
+is Documents\RemoteFM1 unless you pick another. Uninstalling is deleting FM1VST.vst3 and the Standalone folder and,
+if you like, those folders.

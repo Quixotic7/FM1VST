@@ -1,17 +1,25 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# FM1VST's release: the public build (FM1_PUBLIC_BUILD=ON: the 21 public cores of tools/release/cores.tsv and the fm1emu engine, a Rust module
-# built with cargo, ChoralRoot the default) for Apple
-# silicon, tested, checked, zipped and packaged as an installer (.pkg) by the same scripts a local run uses
-# (tools/release_tests.sh, tools/package_release.sh).
-#   - a tag v<version> (git tag v0.6.2 && git push origin v0.6.2): builds and publishes the GitHub Release (the zip,
-#     the pkg, SHA256SUMS, the notes); the tag must equal CMakeLists.txt's project(FM1VST VERSION ..)
-#   - Run workflow (workflow_dispatch), or a push to the release-ci branch: the same build as a dry run, uploaded as an
-#     artifact, nothing published
-# Unsigned (ad-hoc) for now. Developer ID signing and notarisation run once these secrets exist (until then those steps
+# FM1VST's release: the public build (FM1_PUBLIC_BUILD=ON: the public cores of tools/release/cores.tsv and the fm1emu
+# engine, a Rust module built with cargo, ChoralRoot the default), tested, checked and packaged by the same scripts a
+# local run uses, in three jobs:
+#   - macos-arm64: Apple silicon, AU, VST3 and Standalone as a zip and an installer (.pkg) (tools/release_tests.sh,
+#     tools/package_release.sh)
+#   - windows-x64: VST3 and Standalone as a zip (tools/win/configure.ps1, build.ps1, release_tests.ps1,
+#     package_release.ps1): Visual Studio 2022, the runner's LLVM clang-cl and Ninja, MSYS2's fribidi for Pillow's
+#     raqm, rustup's MSVC cargo
+#   - publish, after both: one GitHub Release for both platforms (the three files, one SHA256SUMS over them, the macOS
+#     notes with the Windows section put in)
+# When:
+#   - a tag v<version> (git tag v0.6.2 && git push origin v0.6.2): builds and publishes the GitHub Release; the tag
+#     must equal CMakeLists.txt's project(FM1VST VERSION ..)
+#   - Run workflow (workflow_dispatch), or a push to the release-ci branch: the same builds as a dry run, uploaded as
+#     artifacts (publish merges them too and uploads the merged set), nothing published
+# macOS: unsigned (ad-hoc) for now. Developer ID signing and notarisation run once these secrets exist (until then those steps
 # are skipped): MACOS_CERT_P12 (base64 of the .p12), MACOS_CERT_PASSWORD, MACOS_SIGN_IDENTITY ("Developer ID
 # Application: .. (TEAMID)"), and for notarisation APPLE_ID, APPLE_TEAM_ID, APPLE_APP_PASSWORD. The installer package is
 # signed (productsign, in tools/package_release.sh) when MACOS_INSTALLER_IDENTITY ("Developer ID Installer: ..
 # (TEAMID)", its certificate in the same .p12) is set as well, and then notarised and stapled with the zip.
+# Windows: unsigned (no Authenticode certificate yet): SmartScreen warns on FM1VST.exe (tools/release/INSTALL-Windows.txt).
 # A failing build step publishes the tail of its log as an error annotation (.github/scripts/logged.sh).
 name: release
 
@@ -32,8 +40,8 @@ jobs:
   macos-arm64:
     runs-on: macos-15                # (macos-14 is retired: "not supported", 2026-11-25)
     timeout-minutes: 120
-    permissions:
-      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     env:
       DEPLOYMENT_TARGET: '11.0'
       BUILD_DIR: build-release
@@ -51,6 +59,7 @@ jobs:
           submodules: recursive
 
       - name: The version
+        id: version
         shell: bash
         run: |
           v="$(sed -n 's/^project(FM1VST VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)"
@@ -63,6 +72,7 @@ jobs:
             echo "FM1_RELEASE_VERSION=$t" >> "$GITHUB_ENV"
           fi
           echo "VERSION=$v" >> "$GITHUB_ENV"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "FM1VST $v ($GITHUB_REF_TYPE $GITHUB_REF_NAME)"
 
       - name: Python (Pillow, fontTools, numpy) for the cores' generate steps
@@ -102,6 +112,16 @@ jobs:
       - name: libusb, static, for macOS ${{ env.DEPLOYMENT_TARGET }}
         shell: bash
         run: .github/scripts/logged.sh libusb tools/libusb_static.sh "$RUNNER_TEMP/libusb" "$DEPLOYMENT_TARGET" "$GITHUB_ENV"
+
+      - name: The .rfm1 test files (RemoteFM1FW's releases; rfm1_plugin_test and the .rfm1 engine's tests skip without them)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build-fm1emu/rfm1
+          gh release download 2026-11-29 -R Quixotic7/RemoteFM1FW -p felucca-1.8.4.rfm1 -D build-fm1emu/rfm1 --clobber
+          gh release download 2026-12-01b -R Quixotic7/RemoteFM1FW -p elasticat-0.6.101.rfm1 -D build-fm1emu/rfm1 --clobber
+          ls -l build-fm1emu/rfm1
 
       - name: Configure
         shell: bash
@@ -217,6 +237,219 @@ jobs:
             ${{ env.BUILD_DIR }}/release-manifest.tsv
           if-no-files-found: ignore
 
+  windows-x64:
+    runs-on: windows-2022             # (VS 2022 Enterprise, LLVM, Ninja, rustup, MSYS2 at C:\msys64: the image's readme)
+    timeout-minutes: 180
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    env:
+      BUILD_DIR: build-release
+      DIST_DIR: dist
+      FM1_RELEASE_STRICT: '1'
+    steps:
+      # (before the checkout: the submodules' deep paths, and the firmwares' generators and the fm1emu patches want the
+      # text as committed, LF, not Git for Windows' default autocrlf)
+      - name: Git for Windows (long paths, no CRLF conversion)
+        shell: pwsh
+        run: |
+          git config --system core.longpaths true
+          git config --system core.autocrlf false
+
+      - name: Check out (with every submodule)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: The version
+        id: version
+        shell: bash
+        run: |
+          v="$(sed -n 's/^project(FM1VST VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)"
+          if [ -z "$v" ]; then echo "::error title=version::no project(FM1VST VERSION ..) in CMakeLists.txt"; exit 1; fi
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then
+            t="${GITHUB_REF_NAME#v}"
+            if [ "$t" != "$v" ]; then
+              echo "::error title=version::the tag ${GITHUB_REF_NAME} is not CMakeLists.txt's version $v"; exit 1
+            fi
+            echo "FM1_RELEASE_VERSION=$t" >> "$GITHUB_ENV"
+          fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "FM1VST $v ($GITHUB_REF_TYPE $GITHUB_REF_NAME)"
+
+      - name: Python (Pillow, fontTools, numpy) for the cores' generate steps
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Pillow's Windows wheels carry raqm but not fribidi, which raqm loads at run time (fribidi-0.dll on PATH:
+      # tools/win/env.ps1 puts $env:FM1_FRIBIDI there). MSYS2's mingw-w64-x86_64-fribidi DLL needs only msvcrt (README)
+      - name: MSYS2's fribidi
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: false
+          install: mingw-w64-x86_64-fribidi
+
+      - name: Dependencies
+        shell: pwsh
+        run: |
+          # (only the DLL, in a folder of its own: MSYS2's mingw64\bin on PATH would shadow other DLLs)
+          $fb = Join-Path $env:RUNNER_TEMP 'fribidi\bin'
+          New-Item -ItemType Directory -Force -Path $fb | Out-Null
+          $dll = Join-Path '${{ steps.msys2.outputs.msys2-location }}' 'mingw64\bin\libfribidi-0.dll'
+          Copy-Item -LiteralPath $dll -Destination (Join-Path $fb 'libfribidi-0.dll')
+          Copy-Item -LiteralPath $dll -Destination (Join-Path $fb 'fribidi-0.dll')
+          "FM1_FRIBIDI=$fb" >> $env:GITHUB_ENV
+          python -m pip install --upgrade Pillow fonttools numpy
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "CR_PYTHON=$((Get-Command python).Source)" >> $env:GITHUB_ENV
+          $env:PATH = "$fb;$env:PATH"
+          python -c "from PIL import features; import PIL, fontTools, numpy; print('Pillow', PIL.__version__, 'raqm', features.version('raqm'), 'fribidi', features.version('fribidi')); assert features.check('raqm'), 'Pillow has no raqm'"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # the runner's tools (tools/win/env.ps1 finds LLVM in %ProgramFiles%\LLVM, Visual Studio through vswhere)
+          & (Join-Path $env:ProgramFiles 'LLVM\bin\clang-cl.exe') --version
+          ninja --version; cmake --version
+
+      - name: Rust (stable, MSVC) for the fm1emu core (core-glue/fm1emu, cargo)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: The fm1emu core's cargo cache
+        shell: bash
+        run: echo "FM1EMU_PIN=$(git rev-parse HEAD:cores/fm1-emu)" >> "$GITHUB_ENV"
+
+      - name: Restore the fm1emu core's cargo target dir (the patched fm1-emu crates compile in a few minutes)
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.BUILD_DIR }}/fm1emu-cargo
+          key: fm1emu-cargo-${{ runner.os }}-${{ env.FM1EMU_PIN }}-${{ hashFiles('core-glue/fm1emu/**') }}
+          restore-keys: fm1emu-cargo-${{ runner.os }}-${{ env.FM1EMU_PIN }}-
+
+      # (pwsh -Command, the cmake arguments quoted: an unquoted -D.. would be taken for a parameter of the script.
+      # configure.ps1 reads CR_PYTHON from the environment)
+      - name: The .rfm1 test files (RemoteFM1FW's releases; rfm1_plugin_test and the .rfm1 engine's tests skip without them)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build-fm1emu/rfm1
+          gh release download 2026-11-29 -R Quixotic7/RemoteFM1FW -p felucca-1.8.4.rfm1 -D build-fm1emu/rfm1 --clobber
+          gh release download 2026-12-01b -R Quixotic7/RemoteFM1FW -p elasticat-0.6.101.rfm1 -D build-fm1emu/rfm1 --clobber
+          ls -l build-fm1emu/rfm1
+
+      - name: Configure
+        shell: bash
+        run: |
+          .github/scripts/logged.sh configure pwsh -NoProfile -Command "& ./tools/win/configure.ps1 -Build '$BUILD_DIR' \
+            '-DFM1_PUBLIC_BUILD=ON' '-DFM1_COPY_PLUGIN=OFF' \"-DFM1_CARGO=\$((Get-Command cargo).Source)\"; exit \$LASTEXITCODE"
+          cat "$BUILD_DIR/release-manifest.tsv"
+
+      - name: Build
+        shell: bash
+        run: .github/scripts/logged.sh build pwsh -NoProfile -Command "& ./tools/win/build.ps1 -Build '$BUILD_DIR'; exit \$LASTEXITCODE"
+
+      - name: Test
+        shell: bash
+        run: .github/scripts/logged.sh test pwsh -NoProfile -File tools/win/release_tests.ps1 -Build "$BUILD_DIR"
+
+      - name: Package (the zip)
+        shell: bash
+        run: .github/scripts/logged.sh package pwsh -NoProfile -File tools/win/package_release.ps1 -Build "$BUILD_DIR" -Out "$DIST_DIR"
+
+      - name: Upload the build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM1VST-${{ env.VERSION }}-Windows-x64
+          path: |
+            ${{ env.DIST_DIR }}/*.zip
+            ${{ env.DIST_DIR }}/SHA256SUMS-Windows
+            ${{ env.DIST_DIR }}/RELEASE-NOTES-Windows.md
+          if-no-files-found: warn
+
+      - name: Upload the test log (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-windows
+          path: |
+            ${{ env.BUILD_DIR }}/Testing/Temporary/LastTest.log
+            ${{ env.BUILD_DIR }}/CMakeFiles/CMakeConfigureLog.yaml
+            ${{ env.BUILD_DIR }}/release-manifest.tsv
+          if-no-files-found: ignore
+
+  # One release, both platforms: the two jobs' files, their own checksums verified, one SHA256SUMS over the three, and
+  # the notes merged (macOS's intro, the Windows section from tools/win/package_release.ps1, then macOS's cores table
+  # and what's new, then the sums). On a dry run the merged set is uploaded as an artifact; a tag publishes it.
+  publish:
+    needs: [macos-arm64, windows-x64]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      DIST_DIR: dist
+      VERSION: ${{ needs.macos-arm64.outputs.version }}
+    steps:
+      - name: The two builds
+        uses: actions/download-artifact@v4
+        with:
+          pattern: FM1VST-${{ needs.macos-arm64.outputs.version }}-*
+          path: ${{ env.DIST_DIR }}
+          merge-multiple: true
+
+      - name: One SHA256SUMS, one set of notes
+        shell: bash
+        env:
+          WIN_VERSION: ${{ needs.windows-x64.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -z "$VERSION" ] || [ "$VERSION" != "$WIN_VERSION" ]; then
+            echo "::error title=publish::the jobs disagree on the version (macOS '$VERSION', Windows '$WIN_VERSION')"; exit 1
+          fi
+          mac="FM1VST-$VERSION-macOS-arm64"; win="FM1VST-$VERSION-Windows-x64"
+          cd "$DIST_DIR"
+          for f in "$mac.zip" "$mac.pkg" "$win.zip" SHA256SUMS SHA256SUMS-Windows RELEASE-NOTES.md RELEASE-NOTES-Windows.md; do
+            [ -f "$f" ] || { echo "::error title=publish::$f is not in the jobs' artifacts"; exit 1; }
+          done
+          # (each job's sums still hold for what came down: the macOS one's after its stapling)
+          sha256sum -c SHA256SUMS
+          sha256sum -c SHA256SUMS-Windows
+          sha256sum "$mac.zip" "$mac.pkg" "$win.zip" > SHA256SUMS.all
+          grep -q '^### The cores in this build' RELEASE-NOTES.md || { echo "::error title=publish::no cores table in the macOS notes"; exit 1; }
+          grep -q '^SHA-256 (SHA256SUMS):' RELEASE-NOTES.md || { echo "::error title=publish::no sums in the macOS notes"; exit 1; }
+          {
+            echo '### macOS'
+            echo
+            awk -v w=RELEASE-NOTES-Windows.md '
+              /^### The cores in this build/ && !done { while ((getline l < w) > 0) print l; done = 1 }
+              /^SHA-256 \(SHA256SUMS\):/ { exit }
+              { print }' RELEASE-NOTES.md
+            echo "SHA-256 (SHA256SUMS):"
+            echo
+            # shellcheck disable=SC2016  # (markdown backticks, not an expansion)
+            sed 's/^\([0-9a-f]*\)  \(.*\)$/- `\2`: `\1`/' SHA256SUMS.all
+          } > RELEASE-NOTES.all
+          mv SHA256SUMS.all SHA256SUMS
+          mv RELEASE-NOTES.all RELEASE-NOTES.md
+          rm SHA256SUMS-Windows RELEASE-NOTES-Windows.md
+          cat SHA256SUMS
+          cat RELEASE-NOTES.md
+
+      - name: Upload the merged release (a dry run)
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM1VST-${{ env.VERSION }}-release
+          path: |
+            ${{ env.DIST_DIR }}/*.zip
+            ${{ env.DIST_DIR }}/*.pkg
+            ${{ env.DIST_DIR }}/SHA256SUMS
+            ${{ env.DIST_DIR }}/RELEASE-NOTES.md
+
       - name: Publish the release
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
@@ -227,4 +460,5 @@ jobs:
           files: |
             ${{ env.DIST_DIR }}/FM1VST-${{ env.VERSION }}-macOS-arm64.zip
             ${{ env.DIST_DIR }}/FM1VST-${{ env.VERSION }}-macOS-arm64.pkg
+            ${{ env.DIST_DIR }}/FM1VST-${{ env.VERSION }}-Windows-x64.zip
             ${{ env.DIST_DIR }}/SHA256SUMS
