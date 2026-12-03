@@ -21,6 +21,11 @@ static volatile uint32_t fm1core_sd_usb_reg[16];
 FM1_INLINE void fm1_usb_reset(void) {}
 FM1_INLINE void fm1_usb_attach(void *ep0) { (void)ep0; }
 FM1_INLINE void fm1_usb_off(void) {}
+/* SIDOU 2.1's USB host for keyboards (FELUCCA_USB_HOST, usb_host.c): the PHY's host setup does nothing, and the line
+ * is always idle (D+ and D- both low): no device is ever plugged into the port, so a port switched to KEYBOARD
+ * waits for one (sidou_midi.c: the core's MIDI then stays out, as the computer's does on the device) */
+FM1_INLINE void fm1_usb_host_attach(void *ep0) { (void)ep0; }
+FM1_INLINE uint32_t fm1_usb_line(void) { return 0u; }
 FM1_INLINE uint32_t fm1_usb_sie_on(void) { return 4u; }
 FM1_INLINE void fm1_usb_sie_wr_start(uint32_t r, uint32_t v)
 {
