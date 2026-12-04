@@ -448,3 +448,6 @@
 [submodule "InfeKt-FM1"]
 	path = cores/InfeKt-FM1
 	url = https://github.com/j0kerpack/InfeKt-FM1
+[submodule "fm1-break-choppah"]
+	path = cores/fm1-break-choppah
+	url = https://github.com/profikid/fm1-break-choppah
