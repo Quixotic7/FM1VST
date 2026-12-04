@@ -451,3 +451,6 @@
 [submodule "fm1-break-choppah"]
 	path = cores/fm1-break-choppah
 	url = https://github.com/profikid/fm1-break-choppah
+[submodule "FLAT-20"]
+	path = cores/FLAT-20
+	url = https://github.com/thenewwazoo/FLAT-20
