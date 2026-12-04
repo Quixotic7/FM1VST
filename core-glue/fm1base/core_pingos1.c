@@ -13,8 +13,8 @@
  * implementation (plat_fm1.c), the second core simulated (below) and the app (app.c: the sequencer, the screens, the
  * library). The engine (engine/ch_*.c) is fm1.toml's "o2" units, compiled apart (core_pingos1.cmake).
  *
- * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 1.0.1's: "1.0.1" and
- * FM-1_888010001 (fm1.toml id_prefix FM-1_888 + 01 00 01), from core_pingos1.cmake.
+ * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 1.0.2's: "1.0.2" and
+ * FM-1_888010002 (fm1.toml id_prefix FM-1_888 + 01 00 01), from core_pingos1.cmake.
  * THE SECOND CORE (fm1.toml cpu2 = true, FM1B_CPU2): each job runs at once, in order, on the host's one thread, as
  * fm1-base's host simulator runs it: the tracks the app gives the second core render "there" and are summed as on a
  * two-core unit.

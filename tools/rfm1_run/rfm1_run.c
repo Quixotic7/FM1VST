@@ -26,6 +26,8 @@
  *                    Without it the imports answer FS_ENOFOLDER
  *     --press B@MS[+D]  button B (its label: PLAY, OCT+, HOME ..) held from device ms MS for D ms (default 60);
  *                    repeat for more
+ *     --key K@MS[+D] key K (0..26) held from device ms MS for D ms (default 60), for what a key let go does: no chord
+ *                    of it (--keys none); repeat for more
  *     --info-at MS   ui_info printed at device ms MS (repeat)
  *     --turn R@MS[:N] knob R (SELECT ALGO PRESETS K1..K4) turned N detents (default 1, - anticlockwise) at device ms MS
  *     --readouts     each new readout (rd1, docs/RFM1.md "Readouts (rd1)": seq, control, kind, bar, title, value) and
@@ -1533,7 +1535,7 @@ static void ep_ms(uint32_t ms)         /* the calls due at ms, before its tick (
 static void usage(void)
 {
     fputs("usage: rfm1_run [--seconds S] [--settle MS] [--keys K,K,..] [--vel V] [--lean L] [--tap B,..] [--sysex FILE] [--wav FILE]\n"
-          "                [--min-rms X] [--folder DIR] [--press B@MS[+D]].. [--info-at MS].. [--expect-ui S]..\n"
+          "                [--min-rms X] [--folder DIR] [--press B@MS[+D]].. [--key K@MS[+D]].. [--info-at MS].. [--expect-ui S]..\n"
           "                [--flash-in FILE] [--flash-out FILE] [--screen FILE.ppm] [--midi-out FILE]\n"
           "                [--profile] [--frame-ms N] [--helpers]\n"
           "                [--audio-in FILE.wav [--audio-in-once] [--audio-in-latency N] [--audio-in-off-at MS]]\n"
@@ -1565,6 +1567,8 @@ int main(int argc, char **argv)
                                                "PLAY", "REC", "OCT-", "OCT+"};
     struct { int b; uint32_t at, dur; } press[256];
     int npress = 0, ninfo = 0, nexpect = 0;
+    struct { uint32_t k, at, dur; } ktap[64];
+    int nktap = 0;
     uint32_t info_at[64];
     const char *expect[16], *folder = NULL, *flash_in = NULL, *flash_out = NULL, *screen = NULL;
     const char *ain_path = NULL;                 /* --audio-in */
@@ -1622,6 +1626,19 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--screen") && more) screen = argv[++i];
         else if (!strcmp(a, "--info-at") && more && ninfo < 64) info_at[ninfo++] = (uint32_t)strtoul(argv[++i], NULL, 10);
         else if (!strcmp(a, "--expect-ui") && more && nexpect < 16) expect[nexpect++] = argv[++i];
+        else if (!strcmp(a, "--key") && more && nktap < 64) {   /* K@MS[+D] */
+            char *e = NULL;
+            const char *v = argv[++i];
+            const unsigned long kk = strtoul(v, &e, 10);
+            if (e == v || kk >= 27u || *e != '@') {
+                usage();
+                return 2;
+            }
+            ktap[nktap].k = (uint32_t)kk;
+            ktap[nktap].at = (uint32_t)strtoul(e + 1, &e, 10);
+            ktap[nktap].dur = *e == '+' ? (uint32_t)strtoul(e + 1, NULL, 10) : 60u;
+            nktap++;
+        }
         else if (!strcmp(a, "--press") && more && npress < 256) {
             char lab[16], *at = strchr(argv[++i], '@');
             const size_t ln = at ? (size_t)(at - argv[i]) : 0;
@@ -2228,6 +2245,15 @@ int main(int argc, char **argv)
                 wr32(P(buttons_tap), rd32(P(buttons_tap)) | m);
             } else if (ms == press[k].at + press[k].dur)
                 wr32(P(buttons), rd32(P(buttons)) & ~m);
+        }
+        for (int k = 0; k < nktap; k++) {        /* --key: held from at, let go after dur */
+            const uint32_t m = 1u << ktap[k].k;
+            if (ms == ktap[k].at) {
+                wr8(P(key_vel) + ktap[k].k, (uint8_t)vel);
+                wr32(P(keys), rd32(P(keys)) | m);
+                wr32(P(keys_tap), rd32(P(keys_tap)) | m);
+            } else if (ms == ktap[k].at + ktap[k].dur)
+                wr32(P(keys), rd32(P(keys)) & ~m);
         }
         for (int k = 0; k < nturn; k++)   /* --turn: the role's detents, as a host turns a knob (enc_id, enc_dir) */
             if (ms == turn[k].at) {

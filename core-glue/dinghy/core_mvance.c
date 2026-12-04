@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The M-vance core: M-vance by Kris (bk40-home) (https://github.com/bk40-home/M-vance, the pinned, unmodified
+/* The M-vance core: JT-80x0 (M-vance until 3.0; the repository and the id keep the name) by Kris (bk40-home) (https://github.com/bk40-home/M-vance, the pinned, unmodified
  * submodule cores/M-vance), a JP-8000/8080-style virtual analog (his JT-8000 engine) on Dinghy's platform.c over
  * Felucca's, built as its host mode (DINGHY_HOST). platform.c then includes "../../tests/host.c", a program (script,
  * WAV, main()): core_mvance.cmake maps that path to mvance_host.c (clang's -ivfsoverlay), whose platform_poll is the
@@ -10,14 +10,14 @@
  *   the engine     mv_dsp.c, its own unit as on the device (tools/build.py: -O2 apart), EXTRA_SOURCES; one core (the
  *                  host mode: mv_dsp.c leaves the second core out, every voice renders on the one)
  *   the input      into the shim's fm1_in, edges (host_edges / host_rel) and encoder steps (host_enc); the keys are
- *                  switches
+ *                  switches, with their velocity and pressure through fk_touch's own host model (dinghy_fk_touch.h)
  *   the flash      store.h's FM-1 layout over the NOR image (mvance_host.c), under M-vance's STORE_MAGIC "MVNC": the
  *                  settings at 0xFC000, the programs in the blobs (mv_prog.c), the clips in slot 1 (mv_clip.c). The
  *                  main loop saves when nothing sounds (the settings 2 s after a change); flash_sync does it at once
  *                  (fm1core_dg_sync below)
  *   SysEx          in: a frame whose first byte is 41 (Roland's: the JP-8080 program transfer, mv_xfer.c) or 7E (the
  *                  Universal Device Inquiry) goes to app_sysex, the rest to ota.c's ota_service, as the device's
- *                  platform_poll hands them: the M-UPGRADE identity FM-1_968087 (tools/build.py --release 2.7.1:
+ *                  platform_poll hands them: the M-UPGRADE identity FM-1_968082 (tools/build.py --release 3.3.1:
  *                  "FM-1_96808" + the minor); out: their replies (sysex_send, ota_wire_send)
  *   the LEDs       host_leds per id (0..13 buttons, 14 + k keys): lit; host_glow (fm1_led_key_glow): dim
  * MASTER is the glue's (the device's curve, after app_audio). Not here: USB audio (uac_out.c), Bluetooth MIDI (fm1-kit's
@@ -29,6 +29,8 @@
 #include "mvance.c"
 
 #include "exit_end.h"
+
+#include "dinghy_fk_touch.h"             /* GLO > KEYS: the panel's key velocity and aftertouch */
 
 /* the ISR: the block zeroed first (platform.c's fm1_alnk0_irq hands app_audio a zeroed half), then MASTER and the
  * clip */
@@ -54,6 +56,7 @@ static void fm1core_dg_hal_in(uint32_t notes, uint32_t held, uint32_t down, uint
     host_rel |= up;
     for (i = 0; i < 7u; i++)
         host_enc[i] += enc[i];
+    fm1core_fk_touch_in(notes);           /* (tests/host.c platform_poll: fk_touch_host_tick before the pass) */
 }
 static uint8_t fm1core_dg_led_level(uint32_t id)
 {
@@ -101,7 +104,7 @@ static void fm1core_dg_info(char *buf, uint32_t n)
 
 /* the M-UPGRADE identity and the program transfer: platform.c's platform_poll gives a frame starting with 41 or 7E to
  * the app, the rest to ota_service */
-#define FELUCCA_ID "FM-1_968087"          /* tools/build.py --release 2.7.1 */
+#define FELUCCA_ID "FM-1_968082"          /* tools/build.py --release 3.3.1 */
 #define FM1CORE_DG_OTA_C "../../cores/M-vance/firmware/src/ota.c"
 #if MV_XFER
 #define FM1CORE_DG_SYSEX_IN(p, n) \

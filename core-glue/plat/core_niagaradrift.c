@@ -6,7 +6,10 @@
  * (on the NOR image: the sound and bank A, the panel calibration, banks B and C), the app's header, the key pressure
  * (sense.c), the panel calibration (panel.c), the device's plat.h implementation (plat_fm1.c), the project and the UI,
  * with 0.3's screen reader (announce.c) and MIDI packet times (usb.c's midi_in_t, MQ_NOW_US). The drone engine
- * (dsp/drone.c, with drone_fx.c) is its own unit (niagaradrift_drone.c).
+ * (dsp/drone.c, with drone_fx.c and 0.4's drone_plaits.c and drone_strings.c) is its own unit (niagaradrift_drone.c);
+ * 0.4's Plaits engines are C++ units (core_niagaradrift.cmake). 0.4's second core (main.c OM_CPU2, main_fm1.c c2_start:
+ * the strings and the engines handed to it each block) is not simulated: as in the firmware's host and browser builds,
+ * dr_render runs both itself (dr_pl_hand NULL, dr_st_avail 1).
  * Its version is a build-time define (OM_VERSION, "DEV" by default): the hub's version (core_niagaradrift.cmake). */
 #include <math.h>
 #include <stdint.h>
@@ -23,8 +26,9 @@
 #include "env.h"                          /* getenv -> NULL: no environment in a core (common/env.h) */
 
 #define OM_HOST 1                         /* the device's .pool section off (plat.h OM_POOL) */
+#define OM_PLAITS 1                       /* 0.4's drones' engines, as build.py builds them (ui.c, look.c: their pages) */
 #define OM_VERSION FM1CORE_VERSION
-#define FELUCCA_ID "FM-1_8000301"          /* the package identity: build.py --release 0.3.1 (FM-1_8 00 03 01) */
+#define FELUCCA_ID "FM-1_8000400"          /* the package identity: build.py --release 0.4 (FM-1_8 00 04 00) */
 #define FM1CORE_PL_SX 1                   /* the installer's M-UPGRADE identity (plat_sx.h) */
 #include "plat_hal.h"
 #include "plat_sx.h"
@@ -160,8 +164,9 @@ static void fm1core_nd_leds(void)
 #define FM1CORE_PL_NAME "Niagara Drift"
 /* the live knob labels and readouts (common/rd_cols.h): the values row as app/look.c lk_values draws it (knob_param,
  * the card's name, lk_text then lk_line2's second line after a space; Shift's move added to a pitch as heard; the
- * glyphs "\xC2\xB1" as "+-" and "\xC3\x97" as "x"); no knob there "". Nothing given on the splash, the SEL key map, a
- * global knob's big readout (SELECT, ALGORITHM, PRESETS: lk_readout) and the RESTORE FROM USB? question */
+ * glyphs "\xC2\xB1" as "+-" and "\xC3\x97" as "x"; 0.4: an engine picked and waiting shown at once, pl_shown); no
+ * knob there "". Nothing given on the splash, a global knob's big readout (SELECT, ALGORITHM, PRESETS: lk_readout),
+ * 0.4's list of choices (lk_list_pop, while ui.ls_until runs) and the RESTORE FROM USB? question */
 #include "rd_cols.h"
 static void fm1core_niagaradrift_ascii(char *d, const char *s, int n)
 {
@@ -181,7 +186,7 @@ static void fm1core_niagaradrift_rd(void)
     const int held = (int)(ui.btn >> B_SEL & 1u);
     int sh[G], i;
     rdc_begin();
-    if (!ui.splash_done || rq || keymap_on() || plat_ms() < ui.glab_until)
+    if (!ui.splash_done || rq || plat_ms() < ui.glab_until || (ui.ls_p && (int32_t)(ui.ls_until - plat_ms()) > 0))
         return;
     for (i = 0; i < G; i++) {                  /* (as lk_values: Shift's move of each drone, cents) */
         const float c = dr_gest_pitch(i) * 100.0f;
@@ -199,6 +204,10 @@ static void fm1core_niagaradrift_rd(void)
             continue;
         }
         v = proj.par[p];
+#if OM_PLAITS
+        if (p == P_PL_ENG_0 || p == P_PL_ENG_1)   /* (as lk_values: a pick waiting to start) */
+            v = pl_shown(p - P_PL_ENG_0);
+#endif
         if (is_pitch && (p == P_PLINK_OFF ? sh[1] != sh[0] : sh[g] != 0))
             v += p == P_PLINK_OFF ? sh[1] - sh[0] : sh[g];
         name = second ? (p == P_SUBW_0 || p == P_SUBW_1 ? "Sub wave" : sel_job_name(p))

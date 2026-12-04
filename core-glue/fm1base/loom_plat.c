@@ -60,6 +60,40 @@ int plat_last_crash(uint32_t v[5])
     return 0;
 }
 
+/* main_fm1.c's, which the core does not build (0.22's Setup CPU item and the samples page's SB_PROF part 5): the
+ * stock clock, as the host simulator says (the 396 MHz choice applies "after a restart", never here); the stacks'
+ * room not measured (-1, main_fm1.c's without crash_history: the core's stacks are the host's) */
+int plat_cpu_396(void) { return 0; }
+int32_t plat_stack_left(int k)
+{
+    (void)k;
+    return -1;
+}
+int32_t plat_stack_least_ever(int k)
+{
+    (void)k;
+    return -1;
+}
+
+/* the cache RAM (fm1.toml cache_ram_ways = 2: app.c's app_init traps unless its test passed; app.h LOOM_CR's buffers
+ * are plain statics here, the core's __attribute__ dropped): ready, two ways, as the host simulator's stand-in gives
+ * it (plat_host.c plat_cache_ram: a buffer of the same size; plat_fm1.c's, renamed away in core_loom.c, would say
+ * "not built") */
+const struct plat_cache_ram *plat_cache_ram(void)
+{
+    static struct plat_cache_ram r;
+    static uint8_t ways[2u * 4096u];
+    if (!r.status) {
+        r.ways = 2u;
+        r.status = PLAT_CR_OK;
+        r.dway = 0xFCu | 0xFCu << 8 | 0xFCu << 16;
+        r.iway = 0xFFFFu;
+        r.bytes = (uint32_t)sizeof ways;
+        r.base = ways;
+    }
+    return &r;
+}
+
 /* the copy before the current one (storage.c keeps it while it can): a stream torn across objects falls back to the
  * save before (project.c load_stream); storage.c on the NOR image, in the same unit */
 int plat_store_load_prev(uint32_t obj, void *dst, uint32_t max) { return flash_ok ? st_load_prev(obj, dst, max) : -1; }

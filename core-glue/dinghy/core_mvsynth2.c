@@ -10,14 +10,14 @@
  *   the engine     vs_dsp.c, its own unit as on the device (tools/build.py: -O2 apart), EXTRA_SOURCES; one core (the
  *                  host mode: vs_dsp.c leaves the second core out, every voice renders on the one)
  *   the input      into the shim's fm1_in, edges (host_edges / host_rel) and encoder steps (host_enc); the keys are
- *                  switches
+ *                  switches, with their velocity and pressure through fk_touch's own host model (dinghy_fk_touch.h)
  *   the flash      store.h's FM-1 layout over the NOR image (mvsynth2_host.c), under M-Vsynth2's STORE_MAGIC "MVS2":
  *                  the settings at 0xFC000, the program banks in the slots from 0x97000 (vs_prog.c). The main loop
- *                  saves when nothing has sounded for 0.5 s (the settings 2 s after a change); flash_sync does it at
+ *                  saves when nothing has been heard (the output too, 1.6) for 0.5 s (the settings 2 s after a change); flash_sync does it at
  *                  once (fm1core_dg_sync below)
  *   SysEx          in: a frame whose first byte is APP_SYSEX_ID (7D: the patch transfer of the library page,
  *                  vs_xfer.c) goes to app_sysex, the rest to ota.c's ota_service, as the device's platform_poll hands
- *                  them: the M-UPGRADE identity FM-1_9681005 (tools/build.py --release 1.5.2: "FM-1_968100" + the minor);
+ *                  them: the M-UPGRADE identity FM-1_9681006 (tools/build.py --release 1.6: "FM-1_968100" + the minor);
  *                  out: their replies (sysex_send, ota_wire_send)
  *   the LEDs       host_leds per id (0..13 buttons, 14 + k keys): lit; host_glow (fm1_led_key_glow): dim
  * MASTER is the glue's (the device's curve, after app_audio). Not here: USB audio (uac_out.c), the TRS jack, the
@@ -27,6 +27,8 @@
 #include "mvsynth2.c"
 
 #include "exit_end.h"
+
+#include "dinghy_fk_touch.h"             /* GLO > KEYS: the panel's key velocity and aftertouch */
 
 /* the ISR: the block zeroed first (platform.c's fm1_alnk0_irq hands app_audio a zeroed half), then MASTER and the
  * clip */
@@ -52,6 +54,7 @@ static void fm1core_dg_hal_in(uint32_t notes, uint32_t held, uint32_t down, uint
     host_rel |= up;
     for (i = 0; i < 7u; i++)
         host_enc[i] += enc[i];
+    fm1core_fk_touch_in(notes);           /* (tests/host.c platform_poll: fk_touch_host_tick before the pass) */
 }
 static uint8_t fm1core_dg_led_level(uint32_t id)
 {
@@ -93,7 +96,7 @@ static void fm1core_dg_info(char *buf, uint32_t n)
 
 /* the M-UPGRADE identity and the patch transfer: platform.c's platform_poll gives a frame starting with APP_SYSEX_ID
  * to the app, the rest to ota_service */
-#define FELUCCA_ID "FM-1_9681005"         /* tools/build.py --release 1.5.2 */
+#define FELUCCA_ID "FM-1_9681006"         /* tools/build.py --release 1.6 */
 #define FM1CORE_DG_OTA_C "../../cores/M-Vsynth2/firmware/src/ota.c"
 #define FM1CORE_DG_SYSEX_IN(p, n) \
     ((n) && (p)[0] == APP_SYSEX_ID ? APP_SYSEX((p), (n)) : fm1core_dg_ota_frame((p), (n)))

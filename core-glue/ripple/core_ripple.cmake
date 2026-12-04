@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Ripple 0.6.1 (https://github.com/charlesvestal/fm1-ripple, tag v0.6.1 = a710e43; MPL-2.0, with Lua 5.4.7, Plaits /
+# Ripple 0.6.2 (https://github.com/charlesvestal/fm1-ripple, tag v0.6.2 = c3b1b01; MPL-2.0, with Lua 5.4.7, Plaits /
 # stmlib, the currents SDK and the MIDI effects MIT): the first Fantasy CFW (docs/VIRTUAL-CARTS.md section 7), a
 # host-only .rfm1 whose droplets come from the shared RemoteFM1 folder. The fm1-base glue (core-glue/fm1base/README.md)
-# over the unmodified submodule and its own submodules (base = fm1-base @ 2d8ed74, base/bsp = felucca-bsp @ 773b0b9),
+# over the unmodified submodule and its own submodules (base = fm1-base @ 97bb325, base/bsp = felucca-bsp @ 7a9d4da),
 # on Ripple's emulator path (PLAT_HOST, PLAT_WEB: tools/build.py --web's). README.md here.
 #
 # The units, as fm1-base's build.py --web compiles them:
@@ -24,7 +24,7 @@
 # lines, whose built-in volume needs the device's toolchain (the .cur files); ripple_gen.py instead makes the empty
 # disk, the built-in volume (the droplets and a stand-in .cur per compiled-in current) and the Faust currents' C.
 set(_rp ${CMAKE_SOURCE_DIR}/cores/fm1-ripple)
-set(_rp_ver 0.6.1)
+set(_rp_ver 0.6.2)
 set(_rp_app ${_rp}/app)
 set(_rp_gen ${_rp_app}/build/gen)
 set(_rp_bin ${CMAKE_BINARY_DIR}/ripple)

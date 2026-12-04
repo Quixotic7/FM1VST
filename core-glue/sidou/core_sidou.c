@@ -177,7 +177,7 @@ void fm1core_sd_init(int demo)
         return;
     }
     fm1coro_resume(fm1core_sd_co);        /* (the boot, up to its first wait) */
-    fm1core_sd_usb_attached();            /* (usb_start ran in midi_init: a host is there, configured) */
+    fm1core_sd_usb_attached(fm1core_sd_now);   /* (usb_start ran in midi_init: a host is there, configured) */
     if (fm1core_halted())
         return;
     if (!p->master)
@@ -227,7 +227,7 @@ void fm1core_sd_tick(uint32_t ms)
     for (i = 0; i < FM1P_NENC; i++)
         fm1core_sd_in.enc_steps[i] = (int16_t)(fm1core_sd_in.enc_steps[i] + fm1p_take_enc(p, i));
     fm1core_sd_in.frames++;
-    fm1core_sd_usb_attached();
+    fm1core_sd_usb_attached(ms);
 }
 
 static void fm1core_sd_run(void)          /* frame and idle: this device ms of the main loop */

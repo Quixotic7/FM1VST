@@ -2,7 +2,7 @@
 
 | core | firmware | submodule | licence |
 |---|---|---|---|
-| `sidou` | SIDOU 1.9.0 (Denis Sablić and the SIDOU contributors) | `cores/sidou` @ v1.9.0 (63b0bea5), with `third_party/libresidfp` (host tests and the table generator only: not built here) | GPL-3.0-or-later; the image GPL-3.0-only (felucca-bsp's usb.c and ota.c MPL-2.0, Felucca's TRS driver); reSIDfp-derived tables and GoatTracker 2's player GPL-2.0-or-later, FM-1 SID's PSID design BSD-2-Clause, Rings' reverb MIT |
+| `sidou` | SIDOU 2.1.0 (Denis Sablić and the SIDOU contributors) | `cores/sidou` @ v2.1.0 (0697782e), with `third_party/libresidfp` (host tests and the table generator only: not built here) | GPL-3.0-or-later; the image GPL-3.0-only (felucca-bsp's usb.c and ota.c MPL-2.0, Felucca's TRS driver); reSIDfp-derived tables and GoatTracker 2's player GPL-2.0-or-later, FM-1 SID's PSID design BSD-2-Clause, Rings' reverb MIT |
 
 SIDOU is bare-metal firmware on felucca-bsp (`platform/fm1/bsp`, vendored; Felucca's HAL before 1.8), not a Felucca
 fork: no `web/sim`, no `firmware/src`, so neither felucca_web nor plat fits it. Its own CMake builds a portable instrument (`app/`, `core/`:
@@ -30,6 +30,11 @@ this folder's HAL:
   configured from the boot. The M-UPGRADE identity answers `FM-1_964` (SIDOU's release identity, its `ci.yml`); SIDOU's
   own SysEx (`7D 53 44`: INQ, DIR, GET, PUT, the Songs page) answers. An update request (`F0 22 24 35 7F F7`) is
   ignored. The TRS jack, USB audio out and Bluetooth MIDI (`SIDOU_BLE`, not built) are not there.
+- **USB host (2.1, SETTINGS > USB):** on the device KEYBOARD turns the port into a USB-MIDI host (felucca-bsp's
+  `usb_host.c`) for a keyboard behind an OTG adapter, and the computer loses the FM-1. Here `hal/fm1_usb.h`'s
+  `fm1_usb_host_attach` does nothing and `fm1_usb_line` says the line is idle, so the port waits for a keyboard that
+  never comes; meanwhile the core's MIDI in is dropped and nothing goes out (`sidou_midi.c`), as the computer's link is
+  down. COMPUTER brings MIDI back. `usb.c`'s ms (`fm1_ms`: the host's waits) is the tick's, as `midi_usb_isr` sets it.
 - **flash_sync:** the store has no work in hand and the settings' debounced save (5 s) has been written.
 - **A fresh flash** plays the full boot once (the C64 prompt, then the title card, which waits for a key); its
   capture takes the first button. A note ends it too, and plays: `rfm1_run`'s chord needs no `RUN_ARGS`.

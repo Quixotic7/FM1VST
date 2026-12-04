@@ -1,15 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# RUPTURE 2.0.14 (https://github.com/SikkenWorks/RUPTURE, tag V2.0.14 = 61fa183): Joppe Sikken's (SikkenWorks) mono bass
+# RUPTURE 2.1.0 (https://github.com/SikkenWorks/RUPTURE, tag V2.1.0 = 203bd2f): Joppe Sikken's (SikkenWorks) mono bass
 # synth, a native FM-1 application on Felucca's HAL (vendor/etch-v1.88-source/firmware/fm1-native, by way of
 # SikkenWorks' ETCH). The SikkenWorks family's glue (core-glue/sikken: sikken_hal.h, hal/fm1_flash.h,
 # ota_trusted_loader.h, sikken_glue.h, shared with ETCH; core_rupture.c) over the unmodified submodule
 # cores/RUPTURE. RUPTURE has no emulator: the
 # glue is Tonitor's kind (core-glue/tonitor), with the firmware's own reset entry and main loop on a coroutine.
 # THE VERSION: the tags are V<major>.<minor>[.<patch>] (capital V); RELEASE-MANIFEST.json's "version" is the same number
-# ("2.0.14"), read from there. The package identity (FELUCCA_ID, bringup.c) is FM-1_968 for every release
+# ("2.1.0"), read from there. The package identity (FELUCCA_ID, bringup.c) is FM-1_968 for every release
 # (RELEASE-MANIFEST.json firmware_identity: kept for the OTA chain), so it says nothing about the version.
 # THE BUILD: build.py's units and settings, as the release builds them (README: build.py --storage --updater
-# --usb-audio-48k --multi-project), but ETCH_NATIVE_UAC 0 (USB audio out: a core's audio is its output). Nothing is
+# --usb-audio-48k, which turns --multi-project on), but ETCH_NATIVE_UAC 0 (USB audio out: a core's audio is its
+# output). The stable release is the one-core build: audio_core.c, the ETCH_CPU1_* switches 0 (2.1.0's second core is
+# the experimental build's, audio_core_core2.c: the same effects, sample for sample, on the other core). Nothing is
 # generated (the tables are committed). -Dsection(x)=aligned(4): the .pool / .noinit / .uac_ram section attributes,
 # which Mach-O rejects (the linker script's regions: one RAM here).
 set(_ru ${CMAKE_SOURCE_DIR}/cores/RUPTURE)
@@ -64,6 +66,7 @@ fm1_add_core(rupture ${_ru_g} SOURCE ${_ru} UNIT core_rupture.c DESC core_ruptur
              DEFINES ETCH_FLASH_READ_ONLY=0 ETCH_NATIVE_STORAGE=1 ETCH_NATIVE_OTA=1 ETCH_TEST_RESTORE_ONLY=0
                      ETCH_NATIVE_UAC=0 ETCH_NATIVE_UAC_48K=0 ETCH_P04_EXPANDED=0 ETCH_P05_MULTI=1 RUPTURE_BUILD=1
                      ETCH_STORE_SPARE_ENABLED=0 ETCH_STORE_OWNED_ENABLED=1
+                     ETCH_CPU1_LAB=0 ETCH_CPU1_UAC_LIVE_LAB=0 ETCH_CPU1_FX_LIVE_LAB=0
              INCLUDES ${_ru_fw} ${_ru_g})
 sikken_units(rupture ${_ru_fw} ${_ru_vfs} ${_ru_units})
 if(TARGET core_rupture_obj)
@@ -73,8 +76,8 @@ endif()
 # the .rfm1 (cmake/FM1Rfm1.cmake: -DFM1_RFM1=ON; docs/RFM1.md). The licence texts: what is compiled in, all
 # GPL-3.0-only (RUPTURE's own code and art, Felucca's HAL and drivers, the 5x7 pixel font drawn for the firmware):
 # the GPL and Felucca's licensing notes. Not the JieLi loader's Apache-2.0 (left out: ota_trusted_loader.h above).
-# RUN_ARGS: the chord after the firmware's staged output startup (README: the first sound at about 5.7 s), not before.
+# RUN_ARGS: the chord after the firmware's staged output startup (README: the first sound at about 8.3 s), not before.
 fm1_add_rfm1(rupture AUTHORS "Joppe Sikken (SikkenWorks)" "Leo Kuroshita (Hügelton Instruments)"
              LICENSE_FILES "GPL-3.0-only ({name})=LICENSE"
                            "Felucca licensing (in {name})=licenses/FELUCCA-LICENSING.txt"
-             RUN_ARGS --settle 6000)
+             RUN_ARGS --settle 9000)
