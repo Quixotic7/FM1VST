@@ -55,7 +55,7 @@
 #if !defined PLAT_HOST || !defined PLAT_WEB
 #error "PLAT_HOST and PLAT_WEB: Ripple's emulator path (core_ripple.cmake)"
 #endif
-#define FM1CORE_FB_MIRROR_DIM 1           /* (fm1-base 9bca715 on, Ripple 0.6.1: mirror_leds with the glow's LEDs; mirror_mid) */
+#define FM1CORE_FB_MIRROR_DIM 1           /* (fm1-base 9bca715 on, Ripple 0.6.1 on: mirror_leds with the glow's LEDs; mirror_mid) */
 #include "../fm1base/fm1base_hal.h"
 
 void rp_lua_budget(void);                 /* ripple_lua_hook.c: a pass's Lua budget, full again */
@@ -258,7 +258,7 @@ static void rs_delete(const char *dir, const char *n83)
                 return;
             if (e[0] == 0xE5 || (e[11] & 0x3Fu) == 0x0Fu || (e[11] & 0x18u) || memcmp(e, n83, 11u))
                 continue;
-            c = rd16(e + 26);
+            c = dk_rd16(e + 26);
             while (cl_ok(c)) {
                 uint32_t nx = fat_next(c);
                 fat_set(c, 0);

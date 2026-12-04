@@ -368,3 +368,84 @@
 [submodule "M-vance"]
 	path = cores/M-vance
 	url = https://github.com/bk40-home/M-vance
+[submodule "burger-studio"]
+	path = cores/burger-studio
+	url = https://github.com/perawoga2-coder/Fm1sampa
+[submodule "FM-1-Again"]
+	path = cores/FM-1-Again
+	url = https://github.com/PolarPatch/FM-1-Again
+[submodule "CRT-4"]
+	path = cores/CRT-4
+	url = https://github.com/devrvega/CRT-4
+[submodule "noeulim"]
+	path = cores/noeulim
+	url = https://github.com/Uendeligh/noeulim-fm1-source
+[submodule "FIKH-S"]
+	path = cores/FIKH-S
+	url = https://github.com/swtdr34mz-afk/FIKH-S
+[submodule "BA-55"]
+	path = cores/BA-55
+	url = https://github.com/swtdr34mz-afk/BA-55
+[submodule "RAND"]
+	path = cores/RAND
+	url = https://github.com/swtdr34mz-afk/RAND
+[submodule "COLLAPSE"]
+	path = cores/COLLAPSE
+	url = https://github.com/swtdr34mz-afk/COLLAPSE
+[submodule "OFFWORLD"]
+	path = cores/OFFWORLD
+	url = https://github.com/swtdr34mz-afk/OFFWORLD
+[submodule "monsun"]
+	path = cores/monsun
+	url = https://github.com/swtdr34mz-afk/MONSUN
+[submodule "problem-6"]
+	path = cores/problem-6
+	url = https://github.com/swtdr34mz-afk/PROBLEM-6
+[submodule "stranger-synth"]
+	path = cores/stranger-synth
+	url = https://github.com/swtdr34mz-afk/STRANGER_SYNTH
+[submodule "six-machines"]
+	path = cores/six-machines
+	url = https://github.com/swtdr34mz-afk/SIX_MACHINES
+[submodule "grain-piano"]
+	path = cores/grain-piano
+	url = https://github.com/swtdr34mz-afk/GRAIN_PIANO
+[submodule "chord-run"]
+	path = cores/chord-run
+	url = https://github.com/swtdr34mz-afk/CHORD_RUN
+[submodule "cardbox"]
+	path = cores/cardbox
+	url = https://github.com/alex32125/cardbox
+[submodule "nyma"]
+	path = cores/nyma
+	url = https://github.com/Tentacletunes/nyma
+[submodule "abyss"]
+	path = cores/abyss
+	url = https://github.com/Tentacletunes/abyss
+[submodule "obscuraline"]
+	path = cores/obscuraline
+	url = https://github.com/MammothCheese/obscuraline
+[submodule "dog5"]
+	path = cores/dog5
+	url = https://github.com/vincentzsk-prod/dog5
+[submodule "baile-fm1"]
+	path = cores/baile-fm1
+	url = https://github.com/saulofilho/baile-fm1
+[submodule "volna"]
+	path = cores/volna
+	url = https://github.com/MaxMaximoff/volna
+[submodule "cores/bourdon"]
+	path = cores/bourdon
+	url = https://github.com/kevinsint/bourdon
+[submodule "freitakt"]
+	path = cores/freitakt
+	url = https://github.com/StripedBear/freitakt
+[submodule "elixir"]
+	path = cores/elixir
+	url = https://github.com/dmajka/elixir
+[submodule "spampy"]
+	path = cores/spampy
+	url = https://github.com/Quixotic7/spampy-fm1-source
+[submodule "InfeKt-FM1"]
+	path = cores/InfeKt-FM1
+	url = https://github.com/j0kerpack/InfeKt-FM1

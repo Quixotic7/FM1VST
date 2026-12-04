@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The PERF-1 core: PERF-1 0.16.0 by deamonSLINKY (https://github.com/deamonSLINKY/PERF-1, the pinned, unmodified
- * submodule cores/PERF-1 at v0.16.0 = 22c295d), a fork of HYP-1 (RedtailWorks), itself a fork of AMB-1 (Charles
+/* The PERF-1 core: PERF-1 1.1.0 by deamonSLINKY (https://github.com/deamonSLINKY/PERF-1, the pinned, unmodified
+ * submodule cores/PERF-1 at tag v1.1.0 = 81c2c4e), a fork of HYP-1 (RedtailWorks), itself a fork of AMB-1 (Charles
  * Vestal) on the plat layout, built as one unit with the plat glue (core-glue/plat/README.md), from HYP-1's glue.
  * The include list follows the device's unity build (firmware/src/main.c) with the hardware left out, as the
  * firmware's own host simulator (host/amb_host.c) does: gfx.c, plat.h, Felucca's storage.c (on the NOR image), the
  * app's header, the panel calibration (panel.c), the editor's and the backup's frames (dx_proto.h, backup_proto.h),
- * the device's plat.h implementation (plat_fm1.c), the project and the UI (with its runner and visualizers). The
+ * the device's plat.h implementation (plat_fm1.c), the project and the UI (with its visualizers). The
  * instrument (dsp/amb.c, with the FM6 engine) is its own unit (perf1_amb.c).
  *
  * What the device has beyond HYP-1, and how it is taken here:
@@ -13,13 +13,16 @@
  *     reads 0 % (simulated time), plat_core2() says "not in this build"
  *   - the USB MIDI host (PERF_USB_HOST, usb_host.c): off (plat_fm1.c's own stubs); the MIDI IN page offers it and
  *     nothing answers, as with no device on the port
+ *   - the link cable (link_wire.c, in the USB host's build only: two units on the port's bare wires): none, as in the
+ *     firmware's host simulator (plat_wire 0, its counters all 0); the link over MIDI is compiled in
+ *   - the sample kits (plat_raw_ptr: three slots of flash read in place through XIP): read in the NOR image
  *   - the sliced flash erase (the audio goes on through a write, plat_store_seamless): the NOR image's erase stall
  *     is set to 0 ms, so no store is faded and none is heard
  *   - the keys' second dim plane (fm1_led_dim2: the scale dim while a chord plays bright): plat_glue.h's optional
  *     FM1CORE_PL_DIM2_PLANE
  *   - its SysEx (usb.c USB_DX, main_fm1.c dx_service / px_service): the web editor (F0 7D 50 50 ..: parameters, a
  *     dump of all of them, a voice read back), the player's DX7 voices (a 32-voice bulk, a single voice, ours
- *     F0 7D 50 56 ..) and the installer's BACKUP AND RESTORE (F0 7D 50 42 ..) are answered by the firmware's own
+ *     F0 7D 50 56 ..) and the installer's BACKUP AND RESTORE, sample kits and "about" (F0 7D 50 42 ..) are answered by the firmware's own
  *     code: usb.c's frame sorting (px_end / dx_end) and main_fm1.c's two services, copied below unchanged (they sit
  *     in files that are mostly hardware), on plat_sx.h's transport. The M-UPGRADE identity is ota.c's.
  *     The telemetry and the bench (F0 7D 50 46 ..) are left out (a host's load is not the chip's).
@@ -40,7 +43,7 @@
 
 #define EN_HOST 1                         /* the device's .pool section off (plat.h EN_POOL) */
 #define EN_VERSION FM1CORE_VERSION
-#define FELUCCA_ID "FM-1_7001700"         /* the package identity: build.py --release 0.17.0 (FM-1_7 00 16 00) */
+#define FELUCCA_ID "FM-1_76010100"        /* the package identity: build.py --release 1.1.0 (from 1.0: FM-1_76 01 01 00) */
 #define EN_CORE2 0                        /* the second core: not in this build (plat_fm1.c plat_core2) */
 #define PERF_USB_HOST 0                   /* the USB MIDI host: plat_fm1.c's stubs */
 #define FM1CORE_PL_SX 1                   /* the editor, the voices, the backup, the M-UPGRADE identity (plat_sx.h) */
@@ -55,6 +58,10 @@ static uint8_t susp_bad;                  /* main.c: the part suspends an erase 
 static uint32_t fm1_core1_load(void) { return 0; }
 static int fm1_core1_online(void) { return 0; }
 static void usb_detach(void) {}
+#define FM1_XIP(off) ((uintptr_t)(fm1nor_image + (uint32_t)(off)))   /* fm1_xip.h: the flash mapped (the sample kits) */
+static struct {                           /* main.c's boot guard record: px_service clears it before a restore's restart */
+    uint32_t magic, failed, pending;      /* (the core halts there, and the host's next power-on starts a clean guard) */
+} bootguard;
 static void fm1_reboot(void) { exit(2); } /* (a restore's restart: the core halts as the unit resets) */
 
 /* ---------------------------------------------------------------- the firmware --- */
@@ -63,9 +70,9 @@ static void fm1_reboot(void) { exit(2); } /* (a restore's restart: the core halt
 static inline int32_t clamp(int32_t v, int32_t lo, int32_t hi) { return v < lo ? lo : v > hi ? hi : v; }
 #include "app/plat.h"
 
-/* usb.c (USB_DX 1, v0.16.0 lines 594..654), unchanged but for the .pool section: the editor's short messages caught
- * whole into px_q (px_end), and the DX7 voices and a restore's chunks into dx_buf (dx_end). usb.c's sysex_byte feeds them byte by byte; here the whole frame the
- * transport collected is given to them at once (perf1_sx_frame). */
+/* usb.c (USB_DX 1, v1.1.0 lines 604..666), unchanged but for the .pool section: the editor's short messages caught
+ * whole into px_q (px_end), and the DX7 voices and a restore's chunks into dx_buf (dx_end). usb.c's sysex_byte feeds
+ * them byte by byte; here the whole frame the transport collected is given to them at once (perf1_sx_frame). */
 #define PX_N 32u
 static uint32_t px_q[PX_N];
 static volatile uint32_t px_w, px_r;
@@ -87,9 +94,11 @@ static void px_end(void)
     else if (n == 5u && m[0] == 0x7Du && m[1] == 0x50u && m[2] == 0x42u && m[3] == 0x01u)         /* backup: read an object */
         e = 4u << 28 | (uint32_t)(m[4] & 0x7Fu);
     else if (n == 7u && m[0] == 0x7Du && m[1] == 0x50u && m[2] == 0x42u && m[3] == 0x04u)         /* restore: the object is complete, write it */
-        e = 5u << 28 | (uint32_t)(m[4] & 0x1Fu) << 14 | (uint32_t)((m[5] << 7 | m[6]) & 0x3FFF);
+        e = 5u << 28 | (uint32_t)(m[4] & 0x7Fu) << 14 | (uint32_t)((m[5] << 7 | m[6]) & 0x3FFF);   /* (0.17.38: seven bits of the object: the kits' sectors are 64 ..) */
     else if (n == 4u && m[0] == 0x7Du && m[1] == 0x50u && m[2] == 0x42u && m[3] == 0x05u)         /* restore: restart */
         e = 6u << 28;
+    else if (n == 4u && m[0] == 0x7Du && m[1] == 0x50u && m[2] == 0x42u && m[3] == 0x06u)         /* about: what this firmware is (the pieces page) */
+        e = 7u << 28;
     if (e && px_w - px_r < PX_N) {
         px_q[px_w % PX_N] = e;
         RING_PUBLISH();
@@ -155,21 +164,24 @@ static int usb_sysex_try(const uint8_t *p, uint32_t n) { return fm1sx_send(&fm1c
 #define FM1_ADC_MASTER 0
 static int32_t fm1_adc_read(int ch) { (void)ch; return 512; }
 #include "app/plat_fm1.c"
+/* the link cable: plat_fm1.c has these two only with PERF_USB_HOST; the firmware's host simulator's (no wires) */
+int plat_wire(int mode) { (void)mode; return 0; }
+void plat_wire_diag(char *b) { static const char S[] = "WIRE OUT 0 IN 0 BAD 0"; memcpy(b, S, sizeof S); }
 #include "app/project.c"
 #include "app/ui.c"
 
-/* main_fm1.c (v0.16.0, lines 412..554), unchanged but for the .pool sections: BACKUP AND RESTORE's state, THE PLAYER'S DX7 VOICES (dx_service)
- * and THE EDITOR (px_service) */
+/* main_fm1.c (v1.1.0, lines 523..674), unchanged but for the .pool sections: BACKUP AND RESTORE's state, THE PLAYER'S
+ * DX7 VOICES (dx_service) and THE EDITOR (px_service) */
 /* BACKUP AND RESTORE (backup_proto.h; the installer page's buttons): an object of flash read out in frames, or written from chunks. The chunks gather in bk_buf,
  * the object is checked as its loader would take it, and written when the page says it is complete; after any write nothing else is stored (plat_store_restore)
  * and the page asks for a restart, which loads everything afresh. */
-static uint8_t bk_buf[BK_MAX];
+static uint8_t bk_buf[BK_RAW_MAX];               /* (a kit's sector, 4096: 0.17.38) */
 static bk_sess_t bk_sess;
 static uint8_t bk_restored;                      /* an object was written: a restart may follow */
 static uint8_t bk_ack[8], bk_ack_n;              /* an answer waiting for room in the USB queue */
 static uint32_t bk_rd_obj = 0xFFFFFFFFu, bk_rd_i, bk_rd_len;   /* an object being sent: which, how far, how long */
 static uint32_t bk_wait_obj = 0xFFFFFFFFu;       /* an object being written (the music fading out): which */
-static int bk_obj_ok(uint32_t obj) { return obj < OBJ_NOBJ && obj != OBJ_PANEL; }
+static int bk_obj_ok(uint32_t obj) { return (obj < OBJ_NOBJ && obj != OBJ_PANEL) || bk_is_raw(obj); }
 static void bk_ack_put(uint32_t obj, uint32_t idx, uint32_t status) { bk_ack_n = (uint8_t)bk_build_ack(bk_ack, obj, idx, status); }
 
 /* THE PLAYER'S DX7 VOICES. usb.c collects a DX7 SysEx (a 32-voice bulk dump: the first EN_NUSER voices replace the loaded ones; a single voice, appended; or
@@ -236,6 +248,7 @@ static void dx_service(void)
 static void px_service(void)
 {
     static uint32_t dump_i = 0xFFFFFFFFu, vox_req = 0xFFFFFFFFu;
+    static uint8_t about_req;                        /* the pieces page asked what this firmware is */
     uint8_t f[PX_FRAME_MAX];                         /* the longest frame (a voice) fits: dx_proto.h, checked by tests/host/dxproto_test.c */
     while (px_r != px_w) {
         const uint32_t e = px_q[px_r % PX_N];
@@ -250,16 +263,18 @@ static void px_service(void)
         else if (e >> 28 == 4u) {                        /* backup: send an object (a restore under way is dropped) */
             const uint32_t obj = e & 0x7Fu;
             if (bk_obj_ok(obj) && bk_rd_obj == 0xFFFFFFFFu && ui_restore_state() != 1) {
-                const int n = plat_store_load(obj, bk_buf, BK_MAX);
+                const int n = bk_is_raw(obj) ? ui_kit_read(obj - BK_RAW0, bk_buf) : plat_store_load(obj, bk_buf, BK_MAX);
                 bk_sess.mask = 0;
                 bk_rd_len = n > 0 ? (uint32_t)n : 0u;
                 bk_rd_i = 0;
                 bk_rd_obj = obj;
             }
         } else if (e >> 28 == 5u) {                      /* restore: the object is complete: check it, write it */
-            const uint32_t obj = e >> 14 & 0x1Fu, len = e & 0x3FFFu;
+            const uint32_t obj = e >> 14 & 0x7Fu, len = e & 0x3FFFu;
             if (!bk_obj_ok(obj) || !bk_complete(&bk_sess, obj, len) || ui_restore_state() == 1)
                 bk_ack_put(obj, 0x7Fu, 1u);
+            else if (bk_is_raw(obj))                    /* (0.17.38) a sample kit's sector: written now (stopped only), the kits read again */
+                bk_ack_put(obj, 0x7Fu, (uint32_t)ui_kit_write(obj - BK_RAW0, bk_buf, len));
             else if (!ui_restore_valid(obj, bk_buf, len))
                 bk_ack_put(obj, 0x7Fu, 2u);
             else {
@@ -270,9 +285,15 @@ static void px_service(void)
         } else if (e >> 28 == 6u && bk_restored && ui_restore_state() == 2) {   /* restore: restart, once something was written */
             usb_detach();
             fm1_delay_ms(30);
+            bootguard.pending = 0;                  /* (0.17.93, the maker's restore: an intentional reset, as enter_uboot's. A restore done in the first 30 s
+                                                     * after a start counted as a failed start: the next ran on one core, starved, and the one after was safe mode) */
             fm1_reboot();
+        } else if (e >> 28 == 7u) {                      /* about: answered below, as the queue has room */
+            about_req = 1;
         }
     }
+    if (about_req && usb_sysex_try(f, bk_build_about(f, (uint32_t)P_NPARAMS, (uint32_t)EN_NGENRE, (uint32_t)en_user_count())) == 0)
+        about_req = 0;
     if (bk_wait_obj != 0xFFFFFFFFu && ui_restore_state() >= 2) {   /* the written object's answer */
         bk_restored |= ui_restore_state() == 2;
         bk_ack_put(bk_wait_obj, 0x7Fu, ui_restore_state() == 2 ? 0u : 3u);
@@ -358,7 +379,7 @@ static void perf1_ui_frame(void)
 #define FM1CORE_PL_NAME "PERF-1"
 /* the live knob labels and readouts (common/rd_cols.h): the knob row as app/ui.c draw_knobs draws it (view_label in
  * capitals, knob_text in capitals but a chord's name as written); no knob there "". Nothing given on the boot cards,
- * remote, the secret game, the screensaver, and SEL held on SEQ (the knobs are the tricks); SEL held on TEMPO and on
+ * remote, the screensaver, and SEL held on SEQ (the knobs are the tricks); SEL held on TEMPO and on
  * AC LINE: K4 (DRIFT's unit, MUTATES) not given */
 #include "rd_cols.h"
 static void fm1core_perf1_rd(void)
@@ -366,7 +387,7 @@ static void fm1core_perf1_rd(void)
     int i;
     const int sel = (int)(ui.btn >> B_SEL & 1u);
     rdc_begin();
-    if (ui.splash || rm.on || kr.on || ui.saver_on || (sel && ui.view == V_SEQ))
+    if (ui.splash || rm.on || ui.saver_on || (sel && ui.view == V_SEQ))
         return;
     for (i = 0; i < 4; i++) {
         const int k = view_knob(i);

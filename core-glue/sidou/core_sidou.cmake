@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# SIDOU (https://github.com/dsablic/sidou, tag v2.0.0 = 3c5836c; GPL-3.0-or-later, the image GPL-3.0-only), a C64 SID
+# SIDOU (https://github.com/dsablic/sidou, tag v2.1.0 = 0697782; GPL-3.0-or-later, the image GPL-3.0-only), a C64 SID
 # machine: bare-metal firmware on felucca-bsp (1.8 on; Felucca's HAL before), its own glue family
 # (core-glue/sidou/README.md) over the unmodified submodule. Built as the firmware's CMake builds it: the portable
 # instrument (app/, core/: their add_library lists, read here) as their own units, the device layer (platform/fm1:
@@ -128,7 +128,7 @@ fm1_add_core(sidou ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_sd} UNIT core_sidou.c DES
              EXTRA_SOURCES sidou_midi.c sidou_audio.c sidou_store.c sidou_input.c sidou_lcd.c ${_sd_platform}
                            ${_sd_app} ${_sd_core}
              FAMILY sidou LICENSE GPL-3.0-only
-             CREDITS "SIDOU by SIDOU contributors (Denis Sablić, github.com/dsablic/sidou), GPL-3.0-or-later, the firmware image GPL-3.0-only with felucca-bsp's USB stack and update protocol (MPL-2.0, by Leo Kuroshita, Hügelton Instruments, Kerem Kilic and its contributors) and Felucca's TRS MIDI driver (Leo Kuroshita, Hügelton Instruments).\nThe SID's combined waveforms, filter curves, voice DACs, oscillator and envelope follow reSIDfp (Antti S. Lankila, Leandro Nini, Dag Lem, the VICE Project), GPL-2.0-or-later. The song player carries GoatTracker 2 forward (Lasse Öörni and its contributors), GPL-2.0-or-later. The PSID player follows FM-1 SID's (Joakim Eriksson), BSD-2-Clause. The light reverb is a C port of Mutable Instruments Rings (Emilie Gillet), MIT.\nThe tune SIDOU LOOP, the drum kit and the digi drums are SIDOU's own (GPL-3.0-or-later)."
+             CREDITS "SIDOU by SIDOU contributors (Denis Sablić, github.com/dsablic/sidou), GPL-3.0-or-later, the firmware image GPL-3.0-only with felucca-bsp's USB stack and update protocol (MPL-2.0, by Leo Kuroshita, Hügelton Instruments, Kerem Kilic and its contributors, its USB MIDI host by Kerem Kilic and Adrien Tibi) and Felucca's TRS MIDI driver (Leo Kuroshita, Hügelton Instruments).\nThe SID's combined waveforms, filter curves, voice DACs, oscillator and envelope follow reSIDfp (Antti S. Lankila, Leandro Nini, Dag Lem, the VICE Project), GPL-2.0-or-later. The song player carries GoatTracker 2 forward (Lasse Öörni and its contributors), GPL-2.0-or-later. The PSID player follows FM-1 SID's (Joakim Eriksson), BSD-2-Clause. The light reverb is a C port of Mutable Instruments Rings (Emilie Gillet), MIT.\nThe tune SIDOU LOOP, the drum kit and the digi drums are SIDOU's own (GPL-3.0-or-later)."
              VERSION ${_sd_ver}
              SUBMODULES_RECURSIVE
              NO_GEN
