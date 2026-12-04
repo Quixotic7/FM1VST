@@ -16,7 +16,8 @@
 # (AMEN: bars 3+4): The Winstons "Amen, Brother", James Brown "Funky Drummer" and "Cold Sweat", Jimmy McGriff "The
 # Worm", Lyn Collins "Think (About It)", Bobby Byrd "Hot Pants", Incredible Bongo Band "Apache", Lightnin' Rod "Sport"
 # (breaks/README.md: "commercial recordings: their rights belong to the labels and artists"). Cyberworm's royalty-free
-# Amens (cw/, huge/) are in the repository but none is marked at this tag. Not gated here: the owner decides.
+# Amens (cw/, huge/) are in the repository but none is marked at this tag. GATED, and the .rfm1 HOSTED_DESPITE_GATE (the owner's call,
+# 2026-12-04: hosted only, as LOAF BREAKER).
 set(_ch ${CMAKE_SOURCE_DIR}/cores/fm1-break-choppah)
 set(_ch_ver 1.6)
 # build.py --release 1.6 (the release workflow's version, the tag without its v): APP_VERSION "1.6"; the package
@@ -44,6 +45,7 @@ endforeach()
 fm1_add_core(choppah ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_ch} UNIT core_choppah.c DESC core_choppah_desc.c
              EXTRA_SOURCES ${_ch_o2_rel}
              FAMILY fm1base LICENSE MPL-2.0
+             GATED "compiles in eight breaks sampled from commercial records (breaks/breaks.txt, its README: rights with the labels and artists), no build switch to leave them out"
              CREDITS "CHOPPAH by Laurens Profittlich, MPL-2.0, on fm1-base by Charles Vestal and felucca-bsp from Felucca by Leo Kuroshita (Hügelton Instruments), MPL-2.0. Breaks: eight sampled from records whose rights stay with their labels and artists (breaks/README.md). Font: Barlow Semi Condensed (The Barlow Project Authors), SIL OFL 1.1."
              GEN felucca_font.h ann_words.h bank_data.h GEN_ROOT app GEN_PYTHON "${_ch_gen}" PYTHON_NEEDS raqm
              EXTRA_GEN "../tools/prep_breaks.py --list ../breaks/breaks.txt --break-slices 16 --transients --header build/gen/bank_data.h -o build/gen/bank.bin"
@@ -73,4 +75,5 @@ fm1_add_rfm1(choppah AUTHORS "Laurens Profittlich"
                            "felucca-bsp licensing (base/bsp/LICENSING.md)=base/bsp/LICENSING.md"
                            "felucca-bsp notice (base/bsp/NOTICE)=base/bsp/NOTICE"
                            "SIL OFL 1.1 (Barlow)=base/assets/fonts/Barlow-OFL.txt"
+             HOSTED_DESPITE_GATE "commercial record samples compiled in: built as the author ships it, hosted on RemoteFM1FW only, the owner's call of 2026-12-04"
              RUN_ARGS --press PLAY@3000)
