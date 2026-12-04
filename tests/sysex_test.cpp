@@ -1553,7 +1553,7 @@ void grimm_run(const std::string &module, Device &dev, Link &k, Session &s, cons
     uint32_t used = 0;
     check(mupg_identity_exact(k, id) && id == p.mupg, "M-UPGRADE identity: \"" + id + "\" (the package's " + p.mupg +
                                                           ", 34 bytes as the installer reads it)");
-    check(gr_info(k, ver, used) && ver == "2.0.2" && used == 4,
+    check(gr_info(k, ver, used) && ver == "3.0" && used == 4,
           "INFO (20): protocol 2, format 1, version \"" + ver + "\", " + std::to_string(used) +
               " sample slots in use (the four factory samples)");
     Bytes fac, empty, back;
@@ -1918,12 +1918,12 @@ const Profile kProfiles[] = {
     {"coralflower", "CoralFlower ", true, "FM-1_930", true,
      panel_change(30, [](Device &d) { d.enc(EMU_E_PRESETS, 2); })},
     {"purplemonkey", "PurpleMonkey ", false, "FM-1_927", false, nullptr},
-    {"felucca", "FELUCCA v1.8.2", true, "FM-1_918", false, up_store_change()},
+    {"felucca", "FELUCCA v1.8.4", true, "FM-1_918", false, up_store_change()},
     {"jiant", "JIANT v10.26", true, "FM-1_909", false, up_store_change()},
     {"ghoulbox", "FELUCCA v1.4.1 GB2.4", true, "FM-1_900", false, up_store_change()},
     {"rainbow", "FELUCCA v1.1.5", true, "FM-1_900", false, up_store_change()},
     // DUELL 1.0: the stored preset is a patch record (Session::rec_pages; the profile's id is how main() knows)
-    {"duell", "DUELL 1.3.6", true, "FM-1_901", false, up_store_change()},
+    {"duell", "DUELL 1.5.1", true, "FM-1_901", false, up_store_change()},
     {"pigeon", "PIGEON v0.4.1", true, "FM-1_900", false, nullptr, false, nullptr, pigeon_run},
     {"melodee", "MELODEE v1.5.1", true, "FM-1_900", false, up_store_change(80)},
     // Mini-Tone, FMini-1, Skiff: Felucca's editor.c (their web editors' INFO, BACKUP_LIST / GET / PUT, UP_STORE);
@@ -1938,11 +1938,11 @@ const Profile kProfiles[] = {
     {"nomansky", "FELUCCA NMS FM 0.5", true, "FM-1_900", false, sl_upreset_change, true},
     // plat, fm1base, dinghy
     {"x0x", "X0X ", false, "FM-1_9010100", false, nullptr, false, nullptr, x0x_run},
-    {"amb", nullptr, false, "FM-1_7010302", false, nullptr, false, nullptr, installer_run("AMB-1 ", true)},
+    {"amb", nullptr, false, "FM-1_7010303", false, nullptr, false, nullptr, installer_run("AMB-1 ", true)},
     {"loom", "LOOM-8 0.14", false, "FM-1_10001400", false, nullptr, false, nullptr, loom_run},
     // ECHOFIELD 0.2.8: build.py --release 0.2.8 (fm1.toml id_prefix FM-1_3246 + 00 02 08); its companion app
     {"echofield", nullptr, false, "FM-1_3246000208", false, nullptr, false, nullptr, echofield_run},
-    {"fomni", nullptr, false, "FM-1_8000500", false, nullptr, false, nullptr, installer_run("FoMni-1 ", false)},
+    {"fomni", nullptr, false, "FM-1_8000501", false, nullptr, false, nullptr, installer_run("FoMni-1 ", false)},
     {"fimba", nullptr, false, "FM-1_8000700", false, nullptr, false, nullptr, installer_run(nullptr, false)},
     {"fartmachine", nullptr, false, "FM-1_701", false, nullptr, false, nullptr, installer_run(nullptr, false)},
     {"fm106", nullptr, false, "FM-1_907", false, nullptr, false, nullptr, fm106_run},
