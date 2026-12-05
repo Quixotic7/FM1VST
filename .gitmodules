@@ -472,3 +472,15 @@
 [submodule "DUBPLATE"]
 	path = cores/DUBPLATE
 	url = https://github.com/KyleWerle/DUBPLATE
+[submodule "LRRY"]
+	path = cores/LRRY
+	url = https://github.com/oscillr/LRRY
+[submodule "Felucca-TTS"]
+	path = cores/Felucca-TTS
+	url = https://github.com/substatica/Felucca-TTS
+[submodule "fiendbox"]
+	path = cores/fiendbox
+	url = https://github.com/emilystgeist/fiendbox
+[submodule "guru-600"]
+	path = cores/guru-600
+	url = https://github.com/MarcGoudy/guru-600
