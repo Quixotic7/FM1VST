@@ -460,3 +460,6 @@
 [submodule "clatter-pocket"]
 	path = cores/clatter-pocket
 	url = https://github.com/clickysteve/clatter-pocket
+[submodule "fm1stardistroyer"]
+	path = cores/fm1stardistroyer
+	url = https://github.com/joakimskurk/fm1stardistroyer
