@@ -457,3 +457,6 @@
 [submodule "LRRY"]
 	path = cores/LRRY
 	url = https://github.com/oscillr/LRRY
+[submodule "Felucca-TTS"]
+	path = cores/Felucca-TTS
+	url = https://github.com/substatica/Felucca-TTS
