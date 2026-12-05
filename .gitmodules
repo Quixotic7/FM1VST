@@ -460,3 +460,6 @@
 [submodule "Felucca-TTS"]
 	path = cores/Felucca-TTS
 	url = https://github.com/substatica/Felucca-TTS
+[submodule "fiendbox"]
+	path = cores/fiendbox
+	url = https://github.com/emilystgeist/fiendbox
