@@ -454,3 +454,6 @@
 [submodule "FLAT-20"]
 	path = cores/FLAT-20
 	url = https://github.com/thenewwazoo/FLAT-20
+[submodule "fm1vavehero"]
+	path = cores/fm1vavehero
+	url = https://github.com/joakimskurk/fm1vavehero
