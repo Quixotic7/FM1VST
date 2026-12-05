@@ -454,3 +454,6 @@
 [submodule "FLAT-20"]
 	path = cores/FLAT-20
 	url = https://github.com/thenewwazoo/FLAT-20
+[submodule "LRRY"]
+	path = cores/LRRY
+	url = https://github.com/oscillr/LRRY
