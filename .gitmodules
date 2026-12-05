@@ -457,3 +457,6 @@
 [submodule "fm1vavehero"]
 	path = cores/fm1vavehero
 	url = https://github.com/joakimskurk/fm1vavehero
+[submodule "clatter-pocket"]
+	path = cores/clatter-pocket
+	url = https://github.com/clickysteve/clatter-pocket
