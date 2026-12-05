@@ -460,3 +460,15 @@
 [submodule "M-WORM"]
 	path = cores/M-WORM
 	url = https://github.com/RAWJUNGLE/M-WORM
+[submodule "fm1vavehero"]
+	path = cores/fm1vavehero
+	url = https://github.com/joakimskurk/fm1vavehero
+[submodule "clatter-pocket"]
+	path = cores/clatter-pocket
+	url = https://github.com/clickysteve/clatter-pocket
+[submodule "fm1stardistroyer"]
+	path = cores/fm1stardistroyer
+	url = https://github.com/joakimskurk/fm1stardistroyer
+[submodule "DUBPLATE"]
+	path = cores/DUBPLATE
+	url = https://github.com/KyleWerle/DUBPLATE
