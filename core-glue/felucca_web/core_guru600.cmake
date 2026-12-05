@@ -16,7 +16,7 @@ set(_guru600 ${CMAKE_SOURCE_DIR}/cores/guru-600)
 set(_guru600_ver 1.5.0)
 fm1_add_core(guru600 ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_guru600}/firmware UNIT core_guru600.c
              DESC core_guru600_desc.c FAMILY felucca_web LICENSE GPL-3.0-only
-             GATED "compiles in the Prophet-600's 100 factory programs (Sequential Circuits, 1982; p600_bank.h; LICENSING.md: no licence of their own is stated)"
+             GATED "compiles in the Prophet-600's 100 factory programs (Sequential Circuits, 1982, p600_bank.h, LICENSING.md: no licence of their own is stated)"
              CREDITS "Guru-600 by Marc Massé, a Prophet-600 emulator on Felucca by Leo Kuroshita (Hügelton Instruments), GPL-3.0-only. Prophet-600 is a trademark of its owner: Guru-600 is not affiliated with Sequential. Its own licensing notes and credits:"
              CREDITS_FILES LICENSING.md CREDITS.md
              GEN ui_fonts.h ui_icons.h ui_keycaps.h ui_palettes.h felucca_tables.h felucca_fm6.h felucca_samples.h
