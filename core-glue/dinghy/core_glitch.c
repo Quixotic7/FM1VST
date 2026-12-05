@@ -209,7 +209,7 @@ static void fm1core_grm_render(int32_t *o, uint32_t frames, int32_t master_q12)
 #define FM1CORE_DG_RENDER(o, n, q12) fm1core_grm_render((o), (n), (q12))
 
 /* the M-UPGRADE identity and the app's mailbox: platform.c's platform_poll split (above) */
-#define FELUCCA_ID "FM-1_966"             /* platform.c: GR!MM 1.x and 2.x */
+#define FELUCCA_ID "FM-1_986"             /* platform.c: GL!TCH 2.0.2 (GR!MM's is 966) */
 #define FM1CORE_DG_OTA_C "../../cores/glitch/firmware/src/ota.c"
 #define FM1CORE_DG_SYSEX_IN(p, n) fm1core_grm_sx_in((p), (n))
 #define FM1CORE_DG_SYSEX_READY() fm1core_grm_sx_ready()
