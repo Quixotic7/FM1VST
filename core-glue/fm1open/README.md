@@ -3,6 +3,8 @@
 | core | firmware | submodule | licence |
 |---|---|---|---|
 | `dx747` | DX747 0.1 (Esben von Buchwald) | `cores/fm1-dx747` @ v0.1 | GPL-3.0-only with the FM1 SDK linking exception (MSFA / Dexed: Apache-2.0; Open303, DaisySP, stmlib, emu2149, SEA: MIT; the factory DX7 bank: M-VAVE's V15, Apache-2.0) |
+| `fm1_open` | FM1 Open 14 (M-VAVE) | `cores/fm1_open` @ V14 | GPL-3.0-only with the FM1 SDK linking exception, **GATED** (the factory DX7 bank: M-VAVE's V15, Apache-2.0; hosted only) |
+| `clatter` | CLATTER Pocket 1.0.0 (clickysteve) | `cores/clatter-pocket` @ v1.0.0 | GPL-3.0-only (the LXR-02 engine: Erica Synths, GPL-3.0 with section 7 terms) |
 
 M-VAVE's open APP (m-vave/fm1_open) is an application (`app/`) over a binary SDK (`sdk/`: `libfm1_engine.a`, the
 JieLi runtime, the headers in `sdk/include`). Its browser workbench builds the same APP for the host instead, with

@@ -34,6 +34,7 @@ endif()
 fm1_add_core(mworm ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_mw} UNIT core_mworm.c DESC core_mworm_desc.c
              EXTRA_SOURCES ${_mw_o2_rel}
              FAMILY fm1base LICENSE GPL-3.0-only
+             GATED "compiles in wavetables from undocumented source WAVs named after commercial instruments (PPG, PROPHET, VIRUS, ROLAND, SQ8; vendor/wavetables, worm_wt_data.c / worm_wt_main.c), no licence or source named (THIRD_PARTY.md: check the rights)"
              CREDITS "M-WORM by RAWJUNGLE (GPL-3.0-only). Built on fm1-base by Charles Vestal and felucca-bsp by Leo Kuroshita (Hügelton Instruments), MPL-2.0. Fonts: Press Start 2P (CodeMan38) and JetBrains Mono (JetBrains), SIL OFL 1.1."
              GEN felucca_font.h ann_words.h GEN_ROOT src/fm1-base/mworm GEN_PYTHON "${_mw_gen}" PYTHON_NEEDS raqm
              VERSION ${_mw_ver}
@@ -54,6 +55,7 @@ endif()
 # THIRD_PARTY.md, fm1-base's and felucca-bsp's MPL-2.0 with their notes, the OFL (the repository ships Barlow's copy;
 # Press Start 2P and JetBrains Mono are OFL 1.1 by THIRD_PARTY.md, their own texts not in the repository)
 fm1_add_rfm1(mworm AUTHORS "RAWJUNGLE"
+             HOSTED_DESPITE_GATE "wavetables of unknown origin compiled in: built as the author ships it, hosted on RemoteFM1FW only, the owner's call of 2026-12-05"
              LICENSE_FILES "GPL-3.0-only (M-WORM, LICENSE)=LICENSE"
                            "M-WORM third-party notes (THIRD_PARTY.md)=THIRD_PARTY.md"
                            "MPL-2.0 (fm1-base, src/fm1-base/LICENSE)=src/fm1-base/LICENSE"

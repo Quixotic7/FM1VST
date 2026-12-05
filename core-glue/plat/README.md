@@ -15,6 +15,7 @@
 | `carnacos` | Carnac OS 0.9.6 (OrbVorgis) | `cores/carnac-os` @ v0.9.6 (X0X in its own `x0x-firmware/`) | GPL-3.0-only (Barlow, Terminus fonts: OFL-1.1) |
 | `dub` | DUB-1 1.5.0 (Santiago Beguería) | `cores/fm1-dub` @ v1.5.0 | GPL-3.0-only (announce.c MIT; Barlow, Terminus fonts: OFL-1.1) |
 | `nachtfahrt` | NACHTFAHRT 1.0.0 (Cranky Man) | `cores/fm1-nachtfahrt` @ v1.0.0 | GPL-3.0-only (Pluck, SEA: MIT; the piano samples: CC0; Barlow, Terminus fonts: OFL-1.1) |
+| `dubplate` | DUBPLATE 0.9.1 (Kyle Werle) | `cores/DUBPLATE` @ v0.9.1 | GPL-3.0-only (a DARK-1 fork of PERF-1; fonts: its own) |
 
 Ravel keeps its own portable platform (`firmware/app/plat.h`) over X0X's Felucca layer, adapted (`firmware/fm1`): the
 unit is its device platform unit (`ravel_fm1.c`: `storage.c`, `ota.c`, `panel.c`, `plat_fm1.c` with `projstore.c`'s
