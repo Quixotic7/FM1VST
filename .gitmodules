@@ -463,3 +463,6 @@
 [submodule "fiendbox"]
 	path = cores/fiendbox
 	url = https://github.com/emilystgeist/fiendbox
+[submodule "guru-600"]
+	path = cores/guru-600
+	url = https://github.com/MarcGoudy/guru-600
