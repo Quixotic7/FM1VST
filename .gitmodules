@@ -484,3 +484,6 @@
 [submodule "guru-600"]
 	path = cores/guru-600
 	url = https://github.com/MarcGoudy/guru-600
+[submodule "shineon"]
+	path = cores/shineon
+	url = https://github.com/zvenson/shineon.git
