@@ -52,6 +52,7 @@ set(_dock_mod_sc_app ${_dock_rel}/modules/scintilla/sc_module.c)
 set(_dock_mod_sc_eng ${_dock_rel}/modules/scintilla/engine/sc_synth.c ${_dock_rel}/modules/scintilla/engine/sc_voice.c)
 fm1_add_core(fm1dock ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_dock}
              UNIT core_fm1dock.c DESC core_fm1dock_desc.c FAMILY dinghy LICENSE GPL-3.0-only
+             GATED "compiles in CS-1 presets converted from Arturia's commercial CS-80 V (cs1.c, tools/arturia_convert.py) and Scintilla's 80 Elka Synthex factory ROM programs"
              EXTRA_SOURCES ${_dock_mod_sine} ${_dock_mod_cs1} ${_dock_mod_obv} ${_dock_mod_sc_app} ${_dock_mod_sc_eng}
              CREDITS "fm1-dock by Joakim Eriksson: the module host, its picker, options, master EQ, banks and deploy protocol, on Dinghy by zvenson, over Felucca's platform by Leo Kuroshita (Hügelton Instruments) with SLOOP's changes by isod89, GPL-3.0-only. The key sensing after Velo by Charles Vestal, by way of CS-1. The modules in the Standard package: CS-1 by twochannels (its CS-80 voice), Scintilla by Joakim Eriksson (the Elka Synthex engine), OberVave by zvenson, wrapped by Joakim Eriksson, and Dinghy's sine. The screen font: Terminus (SIL OFL 1.1). The full notices: LICENSING.md and the modules' own."
              NO_GEN VERSION ${_dock_ver}
@@ -85,6 +86,7 @@ dinghy_core(fm1dock core_fm1dock.c)
 # RUN_ARGS: none. A fresh dock powers on with the built-in sine (nothing picked yet: dock.c's key 0 finds the sine),
 # as the device does; the picker (HOME) lists CS-1, SCINTILLA and OBERVAVE.
 fm1_add_rfm1(fm1dock AUTHORS "Joakim Eriksson"
+             HOSTED_DESPITE_GATE "CS-1 presets from Arturia's CS-80 V and the Elka Synthex factory programs compiled in: built as the author ships it, hosted on RemoteFM1FW only, the owner's call of 2026-12-06"
              LICENSE_FILES "GPL-3.0-only ({name})=LICENSE" "LICENSING.md ({name})=LICENSING.md"
                            "OFL-1.1 (the Terminus font in {name})=assets/fonts/Terminus-LICENSE.txt"
                            "LICENSING.md (CS-1 by twochannels in {name})=modules/cs1/cs1/LICENSING.md"
