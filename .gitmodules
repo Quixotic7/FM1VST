@@ -484,3 +484,6 @@
 [submodule "guru-600"]
 	path = cores/guru-600
 	url = https://github.com/MarcGoudy/guru-600
+[submodule "cores/Sillage"]
+	path = cores/Sillage
+	url = https://github.com/lelacnoir-lab/Sillage
