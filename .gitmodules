@@ -487,3 +487,6 @@
 [submodule "cores/Sillage"]
 	path = cores/Sillage
 	url = https://github.com/lelacnoir-lab/Sillage
+[submodule "cores/mashina-fm1-fw"]
+	path = cores/mashina-fm1-fw
+	url = https://github.com/MishaMashinaMM/mashina-fm1-fw
