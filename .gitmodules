@@ -580,3 +580,6 @@
 [submodule "fm1-quest"]
 	path = cores/fm1-quest
 	url = https://github.com/hericdk/fm1-quest
+[submodule "zp12"]
+	path = cores/zp12
+	url = https://github.com/zvenson/zp12
