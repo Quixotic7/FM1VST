@@ -496,3 +496,6 @@
 [submodule "cold-case-fm1"]
 	path = cores/cold-case-fm1
 	url = https://github.com/saulofilho/cold-case-fm1
+[submodule "fm1-composer"]
+	path = cores/fm1-composer
+	url = https://github.com/cindulasai/fm1-composer
