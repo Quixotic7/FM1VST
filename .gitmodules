@@ -496,3 +496,6 @@
 [submodule "crescent"]
 	path = cores/crescent
 	url = https://github.com/dr-saff/crescent.git
+[submodule "perilcrosser-fm1"]
+	path = cores/perilcrosser-fm1
+	url = https://github.com/PerilCrosser/perilcrosser-fm1
