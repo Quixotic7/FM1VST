@@ -577,3 +577,6 @@
 [submodule "starfish-fm1-base"]
 	path = cores/starfish-fm1-base
 	url = https://github.com/charlesvestal/fm1-base
+[submodule "fm1-quest"]
+	path = cores/fm1-quest
+	url = https://github.com/hericdk/fm1-quest
