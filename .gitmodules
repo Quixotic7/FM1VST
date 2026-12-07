@@ -493,3 +493,6 @@
 [submodule "cores/mashina-fm1-fw"]
 	path = cores/mashina-fm1-fw
 	url = https://github.com/MishaMashinaMM/mashina-fm1-fw
+[submodule "fm1-classical"]
+	path = cores/fm1-classical
+	url = https://github.com/pfkellogg/fm1-classical.git
