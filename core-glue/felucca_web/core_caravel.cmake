@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Caravel 1.2.2 (https://github.com/bonszaimusic/caravel, tag v1.2.2 = 6b7b977): bonszaimusic's fork of Felucca 1.6.1, the
+# Caravel 2.0.0 (https://github.com/bonszaimusic/caravel, tag v2.0.0 = 2add08e): bonszaimusic's fork of Felucca 1.6.1, the
 # felucca_web family's core (fw_core.h over the firmware's own web/emu/felucca_web.c, unmodified; cmake/FM1Cores.cmake
 # fm1_add_core), with its Felucca-Engines submodule (firmware/engines: SUBMODULES_RECURSIVE). The golden check:
 # fw_common.cmake. Built as web/emu/build.sh builds its browser emulator: build/gen and firmware/src on the include
 # path (the unit includes firmware/hal and experiments/ by relative paths), its 1.x profile (FORMAT 2, the six-engine
 # CARAVEL_SLIM, UX layers / EVOLVE / CAPTURE, ELASTIC P1 + PLAYABLE, RANDOM MORPH, the minimal reverb with the STASIS
 # expansion, the action banks, HOME_PERF, PAIR_MORPH, PERF_HW) and FELUCCA_CPU2 = 0; the generated headers are
-# tools/build.py generate's (1.x: no FM6 patches, no samples). The version: as build.py --release 1.2.2 stamps it
-# ("v1.2.2"; felucca.c's own default still reads v1.0.0).
-set(_cv_ver 1.2.2)
+# tools/build.py generate's (1.x: no FM6 patches, no samples). The version: as build.py --release 2.0.0 stamps it
+# ("v2.0.0"; felucca.c's own default still reads v1.0.0).
+set(_cv_ver 2.0.0)
 set(_cv_defs FELUCCA_VERSION="v${_cv_ver}" CARAVEL_UX_CAPTURE=1 CARAVEL_FORMAT2=1 CARAVEL_SLIM=1 CARAVEL_UX_LAYERS=1
              CARAVEL_UX_EVOLVE=1 CARAVEL_ELASTIC_P1=1 CARAVEL_ELASTIC_PLAYABLE=1 FELUCCA_RANDOM_MORPH=1
              CARAVEL_REVERB_MINIMAL=1 CARAVEL_STASIS_EXPAND=1 FELUCCA_HOME_PERF=1 FELUCCA_PAIR_MORPH=1 FELUCCA_PERF_HW=1
