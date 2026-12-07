@@ -583,3 +583,6 @@
 [submodule "Kawa-Tracker-Fm1"]
 	path = cores/Kawa-Tracker-Fm1
 	url = https://github.com/Guizmoh/Kawa-Tracker-Fm1.git
+[submodule "CS-1"]
+	path = cores/CS-1
+	url = https://github.com/twochannels/CS-1.git
