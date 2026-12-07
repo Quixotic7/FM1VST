@@ -5,10 +5,10 @@
  * collection, Guru-600's own), MORPH / MUTATE, its own screens and splash. Guru-600 ships no browser unit: the glue's
  * felucca_web_guru.c is Felucca 1.6.1's, with Guru-600's boot and loop (that file says what), driven by the family's
  * glue (fw_core.h).
- * Version and identity as the release (docs/firmware/guru-600-1.5.0.fwsc, the package the repository ships: its
+ * Version and identity as the release (docs/firmware/guru-600-1.6.0.fwsc, the package the repository ships: its
  * marker reads FM-1_600600): tools/build.py without --release, so FELUCCA_ID is PRODUCT "FM-1_600600" and
- * FELUCCA_VERSION felucca.c's "v1.6.1"; Guru-600's own version is guru_version.h's 1.5.0 (the editor's INFO says
- * "GURU-600 1.5.0 (v1.6.1)"). The build flags are felucca.c's defaults (build.sh passes none). */
+ * FELUCCA_VERSION felucca.c's "v1.6.1"; Guru-600's own version is guru_version.h's 1.6.0 (the editor's INFO says
+ * "GURU-600 1.6.0 (v1.6.1)"). The build flags are felucca.c's defaults (build.sh passes none). */
 #define FM1CORE_FW_P g6
 #define FM1CORE_FW_WEB_C "felucca_web_guru.c"   /* Felucca 1.6.1's web/emu/felucca_web.c with Guru-600's main.c changes */
 #define FM1CORE_FW_ANIM_IDLE 1

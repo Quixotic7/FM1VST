@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Guru-600 1.5.0 (https://github.com/MarcGoudy/guru-600, tag v1.5.0 = 1dd8f55): Marc Massé's Prophet-600 emulator
+# Guru-600 1.6.0 (https://github.com/MarcGoudy/guru-600, tag v1.6.0 = 6d199a9): Marc Massé's Prophet-600 emulator
 # firmware on Felucca 1.6.1 (the repository's firmware/ folder; Felucca-Engines vendored there, no submodule). The
 # felucca_web family's core over the glue's felucca_web_guru.c (Felucca 1.6.1's browser unit with Guru-600's boot and
 # loop: Guru-600 ships none). Built as the release: felucca.c's default switches, identity FM-1_600600, FELUCCA_VERSION
@@ -13,7 +13,7 @@
 # OFL 1.1; VSCO-2 CE / VCSL CC0 1.0. Not the JieLi SDK's Apache-2.0 (device packages only) nor DotGothic16.
 include(${CMAKE_CURRENT_LIST_DIR}/fw_common.cmake)
 set(_guru600 ${CMAKE_SOURCE_DIR}/cores/guru-600)
-set(_guru600_ver 1.5.0)
+set(_guru600_ver 1.6.0)
 fm1_add_core(guru600 ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_guru600}/firmware UNIT core_guru600.c
              DESC core_guru600_desc.c FAMILY felucca_web LICENSE GPL-3.0-only
              GATED "compiles in the Prophet-600's 100 factory programs (Sequential Circuits, 1982, p600_bank.h, LICENSING.md: no licence of their own is stated)"
