@@ -496,3 +496,6 @@
 [submodule "tomba-fm1"]
 	path = cores/tomba-fm1
 	url = https://github.com/pour-over/tomba-fm1
+[submodule "gm-1"]
+	path = cores/gm-1
+	url = https://github.com/Bat51/gm-1
