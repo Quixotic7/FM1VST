@@ -16,8 +16,8 @@
  *   audio      ALNK0: a half buffer always pending; fm1_audio_free_half the half the glue's audio() is about to play
  *   ADC        MASTER (ch 4) the panel's pot 0..1023, the battery (ch 3) full
  *   flash      fl_*_ram on common/nor.c's 1 MiB image, with the real driver's range rule (FL_RANGE_OK) and returns;
- *              the read window (FM1_XIP) is the font area alone (font_bc.h, font_area.c): the firmware's font image,
- *              built in, as the installer would have written it
+ *              the read window (FM1_XIP) over the font area (font_bc.h, font_area.c) is the firmware's font image,
+ *              built in, as the installer would have written it; elsewhere (stored samples) the NOR image
  *   LCD        an ST7789 by its commands: CASET / RASET / RAMWR into a 240 x 240 panel RAM, big-endian as sent
  *   USB        the SIE answers (fm1_usb_sie_done), nothing more: the build is M1_EMU_MIDI=1 (usb.c's mailbox instead
  *              of EP1, as the firmware's emulator build), which the glue fills and drains
@@ -99,12 +99,30 @@ typedef struct {
 static fm1_c1_mb_t fm1_c1_mb;
 static volatile uint32_t fm1_c1_trace;
 static uint8_t fm1_c1_on;
+/* 1.37's bar (#1702): why core 0 gave core 1 up (an FM1_C1_*), the job on hand and when (fm1_ms, eng_halves: modular.c
+ * declares both ahead of fm1_cpu1.h, after fm1_time.h, which is where this header is read: tentative here, the same
+ * declarations), read by DIAG page 115 and INFO's byte 28 (main.c m1_one_core). Set only by main.c's own paths (a crash
+ * beside the second core, the self-test: it never runs here) */
+static volatile uint32_t fm1_ms;
+static volatile uint32_t eng_halves;
+enum { FM1_C1_REFUSED = 1, FM1_C1_LATE, FM1_C1_BARRED, FM1_C1_WRONG, FM1_C1_CRASH };
 static uint8_t fm1_c1_gave_up;
 #define FM1_C1_BAR_MAGIC 0x43314241u
-static struct { uint32_t magic, barred; } fm1_c1_bar;
+static struct { uint32_t magic, barred, why, fn, arg, ms, halves; } fm1_c1_bar;
 static volatile uint32_t fm1_c1_race_ticks;
 #define FM1_CRASH_EMU_C1 0x000000C1u
-static void fm1_cpu1_bar(void) { fm1_c1_bar.magic = FM1_C1_BAR_MAGIC; fm1_c1_bar.barred = 1; }
+static void fm1_cpu1_bar(uint32_t why)
+{
+    fm1_c1_bar.why = why;
+    fm1_c1_bar.fn = (uint32_t)(uintptr_t)fm1_c1_mb.fn;
+    fm1_c1_bar.arg = fm1_c1_mb.arg;
+    fm1_c1_bar.ms = fm1_ms;
+    fm1_c1_bar.halves = eng_halves;
+    fm1_c1_bar.magic = FM1_C1_BAR_MAGIC;
+    fm1_c1_bar.barred = 1;
+    fm1_c1_gave_up = (uint8_t)why;
+}
+static int fm1_cpu1_barred(void) { return fm1_c1_bar.magic == FM1_C1_BAR_MAGIC && fm1_c1_bar.barred == 1u; }
 static inline void fm1_cpu1_halt(void) {}
 static void fm1_cpu1_hold(void) { fm1_c1_on = 0; }
 static int fm1_cpu1_start(void) { return -1; }
@@ -205,7 +223,14 @@ static const uint8_t fm1core_mt_font[10u * 0x1000u] __attribute__((aligned(4))) 
 #define FM1_XIP(off) (fm1core_mt_font + ((uint32_t)(off) >= 0xFC000u ? (uint32_t)(off) - 0xFC000u + 0x7000u : \
                                          (uint32_t)(off) >= 0xD0000u ? (uint32_t)(off) - 0xD0000u + 0x4000u : \
                                          (uint32_t)(off) - 0x93000u))
-static inline const uint8_t *fm1_xip_ptr(uint32_t off) { return FM1_XIP(off); }
+/* fm1_xip_ptr: the font area as FM1_XIP; anything else (1.36's stored samples, samplestore.c SMP_XIP: played in
+ * place from the bank's slots) is the NOR image itself, as the window shows the flash */
+static inline const uint8_t *fm1_xip_ptr(uint32_t off)
+{
+    if ((off >= 0x93000u && off < 0x97000u) || (off >= 0xD0000u && off < 0xD3000u) || (off >= 0xFC000u && off < 0xFF000u))
+        return FM1_XIP(off);
+    return fm1nor_image + (off < FM1NOR_SIZE ? off : 0u);
+}
 /* fm1_flash_id.h (1.11.0): the two 1 MiB parts the FM-1 ships with */
 #define FL_JEDEC_PUYA 0x856014u
 #define FL_JEDEC_UCUN 0xB36014u

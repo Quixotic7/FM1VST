@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Noeulim 1.0 (https://github.com/Uendeligh/noeulim-fm1-source, tag v1.0 = ce6c4f5; GPL-3.0-only): six ink-wash
+# Noeulim 1.1 (https://github.com/Uendeligh/noeulim-fm1-source, tag v1.1 = 24bc871; GPL-3.0-only): six ink-wash
 # landscapes whose events become ambient music, on ZEN-1 (aceyprime), FuMi-1 (cartesive) and FoMni. The plat glue
 # (core-glue/plat/README.md) over the unmodified submodule, from ZEN-1's glue; the instrument (dsp/fumi.c) its own
 # unit, as the firmware builds it. Generate: tools/build.py generate() writes felucca_font.h (gen_font.py: Open Sans,
-# Apache-2.0); the recordings (CC0, Freesound), the patches and the tables are committed headers. Not gated.
+# Apache-2.0); the recordings (CC0, Freesound), the patches, the tables and (1.1) the scenes' painted art
+# (scene_art.h, scene_spr.h: the author's, made with an image model) are committed headers. Not gated.
 set(_noeulim ${CMAKE_SOURCE_DIR}/cores/noeulim)
-set(_noeulim_ver 1.0)
+set(_noeulim_ver 1.1)
 fm1_add_core(noeulim ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_noeulim} UNIT core_noeulim.c DESC core_noeulim_desc.c
              EXTRA_SOURCES noeulim_fumi.c
              FAMILY plat LICENSE GPL-3.0-only

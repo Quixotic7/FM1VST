@@ -26,12 +26,14 @@
  *                  (slotstore.c), the preset store (presetstore.c), as the firmware writes them. flash_sync writes the
  *                  global tempo's settings record now (main.c tempo_poll's, due 5 s after the last change). The font
  *                  area (1.26, font_area.c) is read from the font built in (matryoshka_hal.h), not from the image: its
- *                  sectors may hold a patch of an older save until the boot moves it (slotstore.c pt_claim)
+ *                  sectors may hold a patch of an older save until the boot moves it (slotstore.c pt_claim). The
+ *                  factory region (1.37: all but five factory patches, the presets, HELP, the boot logo) is put into a
+ *                  new image as the installer writes it (fm1core_mt_factory_seed)
  *   USB MIDI       the firmware's emulator build (M1_EMU_MIDI=1, usb.c m1_emu_mb): midi_in puts the packets into the
  *                  mailbox, usb_poll moves them into the firmware's rings as EP1 would (its own flow control: SysEx held
  *                  while a frame waits), SysEx frames to the main loop's host_poll: the editor's protocol (proto.c,
  *                  F0 7D 4D 31 ..: HELLO -> INFO, the patch upload, STORE, the bank) and the M-UPGRADE handshake (ota.c:
- *                  the identity FM-1_7013400); midi_out_take reads the mailbox's out ring (SysEx first, never split)
+ *                  the identity FM-1_7013700); midi_out_take reads the mailbox's out ring (SysEx first, never split)
  *   updates        the update key (F0 22 24 35 7F F7, usb.ota_req) and the UBOOT key (F0 22 24 35 7D F7, usb.uboot_req)
  *                  are cleared after each interrupt: no update and no chip boot inside a core. An installer gets the
  *                  identity, then no session
@@ -230,6 +232,28 @@ static void fm1core_mt_out(void)
     }
 }
 
+/* ------------------------------------------------------------ the factory region --- */
+/* The installer's default (web/src/flasher.ts: "Install factory instruments and presets (recommended)", ticked) writes
+ * the release's factory region (web/public/firmware/matryoshka-factory.bin) into the 18 sectors at FC_BASE
+ * (factory.c). From 1.37 the firmware tier holds five patches (factory_tier.h); the other factory patches, the presets,
+ * the patterns, the HELP text and the boot logo are in the region (without it the boot says FACTORY SOUNDS MISSING).
+ * At power-on an image whose region is wholly erased (a new image) gets that one, programmed as the installer
+ * leaves it; a region with anything in it (the editor's own, a stock unit's USR file) is left to the firmware. */
+static const uint8_t fm1core_mt_factory[] __attribute__((aligned(4))) = {
+#embed "../../cores/matryoshka/web/public/firmware/matryoshka-factory.bin"
+};
+static void fm1core_mt_factory_seed(void)
+{
+    const uint8_t *r = fm1nor_flash() + FC_BASE;
+    uint32_t i;
+    if (sizeof fm1core_mt_factory > FC_SIZE)
+        return;
+    for (i = 0; i < FC_SIZE; i++)
+        if (r[i] != 0xFFu)
+            return;
+    fm1nor_prog_span(FC_BASE, fm1core_mt_factory, (uint32_t)sizeof fm1core_mt_factory);
+}
+
 /* ------------------------------------------------------------ the entry points --- */
 int fm1core_mt_halted(void) { return fm1core_halted(); }
 void fm1core_mt_shutdown(void) { fm1core_run_exit(); }
@@ -248,6 +272,7 @@ void fm1core_mt_init(int demo)
     fm1core_exit_cleanup = fm1nor_close;
     fm1core_exit_park = fm1coro_park;
     fm1nor_open();
+    fm1core_mt_factory_seed();
     fm1p_panel_default(p);
     if (p->master <= 0)
         p->master = 512;                  /* (none given: main.c's master_knob, 512) */
