@@ -544,3 +544,12 @@
 [submodule "fm_lab"]
 	path = cores/fm_lab
 	url = https://github.com/jsmith13/fm_lab.git
+[submodule "cold-case-fm1"]
+	path = cores/cold-case-fm1
+	url = https://github.com/saulofilho/cold-case-fm1
+[submodule "fm1-composer"]
+	path = cores/fm1-composer
+	url = https://github.com/cindulasai/fm1-composer
+[submodule "optimist"]
+	path = cores/optimist
+	url = https://github.com/w0ts/optimist
