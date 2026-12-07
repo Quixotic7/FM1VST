@@ -589,3 +589,9 @@
 [submodule "fmy262-fm1-base"]
 	path = cores/fmy262-fm1-base
 	url = https://github.com/charlesvestal/fm1-base
+[submodule "stack"]
+	path = cores/stack
+	url = https://github.com/perawoga2-coder/stack
+[submodule "stack-fm1-base"]
+	path = cores/stack-fm1-base
+	url = https://github.com/charlesvestal/fm1-base
