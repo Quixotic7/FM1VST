@@ -589,3 +589,6 @@
 [submodule "fm1-chord"]
 	path = cores/fm1-chord
 	url = https://github.com/math0ne/fm1-chord
+[submodule "ptfm"]
+	path = cores/ptfm
+	url = https://github.com/hitosu/ptfm
