@@ -562,3 +562,18 @@
 [submodule "Double-Rainbow"]
 	path = cores/Double-Rainbow
 	url = https://github.com/joshbartlettband-web/Double-Rainbow
+[submodule "rick-wright"]
+	path = cores/rick-wright
+	url = https://github.com/rodrigoalbanovfx/rick-wright.git
+[submodule "rooster-bb1-fm1"]
+	path = cores/rooster-bb1-fm1
+	url = https://github.com/basarunder/rooster-bb1-fm1.git
+[submodule "HV-303"]
+	path = cores/HV-303
+	url = https://github.com/HanzVolt/HV-303.git
+[submodule "starfish"]
+	path = cores/starfish
+	url = https://github.com/Grandsummoner/starfish.git
+[submodule "starfish-fm1-base"]
+	path = cores/starfish-fm1-base
+	url = https://github.com/charlesvestal/fm1-base
