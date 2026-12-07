@@ -586,3 +586,6 @@
 [submodule "BBL-JAM-BOX"]
 	path = cores/BBL-JAM-BOX
 	url = https://github.com/UnkleBlairy/BBL-JAM-BOX
+[submodule "bgirl-fm1"]
+	path = cores/bgirl-fm1
+	url = https://github.com/track-forge/bgirl-fm1
