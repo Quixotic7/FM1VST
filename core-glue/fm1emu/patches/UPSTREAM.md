@@ -1,5 +1,10 @@
 # fm1-emu patches
 
+**2026-12-07, pin 5fbb066 -> badaa01:** only 0004 is left in this folder, now RemoteFM1's rebase of it (RemoteFM1
+8f2b685, which applies to badaa01 unchanged). 0001 and 0003 are upstream's own since v0.4.0, 0005 is replaced by
+upstream's x86-64 JIT, 0002 (wasm only) no longer applies and is RemoteFM1's to carry. The sections below are kept as
+the record of what each fixed and its pull request text (core-glue/fm1emu/README.md "The patches").
+
 `web/engines/emu/build.sh` builds fm1-emu from a clean copy of the commit the submodule pins
 (`web/vendor/fm1-emu`, upstream joakimeriksson/fm1-emu) with these patches applied in order. The
 submodule stays at upstream's commit. When upstream merges a fix, bump the pin and delete its patch.
