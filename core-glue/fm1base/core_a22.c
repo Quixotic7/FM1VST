@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The a22 core: A22 (https://github.com/abektes/a22, the pinned, unmodified submodule cores/a22, tag v0.9.0 = 4fa3e1a,
+/* The a22 core: A22 (https://github.com/abektes/a22, the pinned, unmodified submodule cores/a22, tag v1.0.0 = a4510c1,
  * MIT, derived from h1 by Jake Handy, with its submodules base = fm1-base and base/bsp = felucca-bsp, MPL-2.0) built as
  * one unit with the fm1-base glue (core-glue/fm1base/README.md). A22's fm1-base is 3039770, newer than h1's: this unit is h1's
  * (core_h1.c, itself after core_sy1.c) with A22's names; the core keeps h1's h1_* entry points. No app SysEx, no
@@ -32,8 +32,8 @@
  * plat_core() 1 while it runs; it is never given up or barred. The render's sums are the same as on a two-core FM-1.
  * fm1-base's device half (cpu2.c) is not built; plat_fm1.c's plat_core is renamed away.
  *
- * A22's version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 0.9.0's: "0.9.0" and
- * FM-1_4122000900 (fm1.toml id_prefix FM-1_4122 + 00 09 00); core_a22.cmake derives both from its VERSION.
+ * A22's version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 1.0.0's: "1.0.0" and
+ * FM-1_4122010000 (fm1.toml id_prefix FM-1_4122 + 00 09 00); core_a22.cmake derives both from its VERSION.
  *
  * THE MANAGERS (core-glue/plat/plat_sx.h): fm1-base's main loop (base/device/main_fm1.c fm1_main) gives each SysEx
  * frame to the screen reader (announce.c, 7D 53 52), the log readout (7D 4C 47: "no crash recorded", then "end") and

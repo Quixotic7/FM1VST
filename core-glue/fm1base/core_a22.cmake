@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# A22 0.9.0 (https://github.com/abektes/a22, tag v0.9.0 = 4fa3e1a; an FM workstation derived from h1 by Jake Handy:
+# A22 1.0.0 (https://github.com/abektes/a22, tag v1.0.0 = a4510c1; an FM workstation derived from h1 by Jake Handy:
 # fifteen synth and drum engines, eight FX, a four-track virtual tape, a mixer, the Riff/Shake sequencers, the chord pads
 # and four projects: MIT, on
 # fm1-base and felucca-bsp, MPL-2.0, its own submodules base = fm1-base @ 3039770, base/bsp = felucca-bsp @ fdd709f):
@@ -16,9 +16,9 @@
 # WIND (core/inst_wind.c) is ported from the Synthesis ToolKit's Saxofony, Clarinet and Flute (Perry R. Cook and Gary P.
 # Scavone), under STK's MIT-style licence, whose notice heads that file (README "Licence"). Not gated.
 set(_a22 ${CMAKE_SOURCE_DIR}/cores/a22)
-set(_a22_ver 0.9.0)
-# build.py --release 0.9.0 (the release workflow's version): APP_VERSION the release in capitals; the package identity
-# fm1.toml's id_prefix (FM-1_4122) + the major, minor and patch as two digits each: FM-1_4122000900
+set(_a22_ver 1.0.0)
+# build.py --release 1.0.0 (the release workflow's version): APP_VERSION the release in capitals; the package identity
+# fm1.toml's id_prefix (FM-1_4122) + the major, minor and patch as two digits each: FM-1_4122010000
 string(TOUPPER "${_a22_ver}" _a22_app_ver)
 string(REGEX MATCH "^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?" _m "${_a22_ver}")
 set(_a22_id "FM-1_4122")
