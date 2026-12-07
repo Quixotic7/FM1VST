@@ -161,8 +161,15 @@ static void fm1_led_key(uint32_t id, int on)      /* (hal/fm1_input.h's) */
             }
 }
 
-/* ---- the screen: 240 x 240 RGB565 (native), as the panel shows it; gfx.c draws through these */
+/* ---- the screen: 240 x 240 RGB565 (native), as the panel shows it; gfx.c draws through these. lcd.c's two hooks
+ * (1.1): lcd_yield (input.c's: the input stage's tick while a transfer goes out; none goes out here, a draw takes
+ * no time, so lcd_sync never calls it) and lcd_mi (BIG SCREEN, hb_mirror.h: an add-on, so never set here, since a
+ * deploy is refused; each rectangle drawn goes to it as lcd.c sends it) */
 static uint16_t fb[240 * 240];
+static void (*lcd_yield)(void);
+#ifdef LCD_MIRROR
+static const hb_mirror_t *lcd_mi;
+#endif
 static void lcd_sync(void) {}
 static void lcd_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)
 {
@@ -170,6 +177,10 @@ static void lcd_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)
     for (j = y; j < y + h && j < 240u; j++)
         for (i = x; i < x + w && i < 240u; i++)
             fb[j * 240u + i] = c;
+#ifdef LCD_MIRROR
+    if (lcd_mi)
+        lcd_mi->fill(x, y, w, h, c);
+#endif
 }
 static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *px)
 {
@@ -180,6 +191,10 @@ static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint1
                 const uint16_t c = px[j * w + i];
                 fb[(y + j) * 240u + x + i] = (uint16_t)(c >> 8 | c << 8);
             }
+#ifdef LCD_MIRROR
+    if (lcd_mi)
+        lcd_mi->px(x, y, w, h, px);
+#endif
 }
 #ifndef CV_MAX
 #define CV_MAX (240u * 64u)
