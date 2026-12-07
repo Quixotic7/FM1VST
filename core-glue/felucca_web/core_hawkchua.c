@@ -26,8 +26,8 @@
  *   flash                the NOR image (common/nor.c) behind storage.c's st_read / st_erase / st_prog; SAVE and the
  *                        remote's RESET PRESETS write at once (flash_sync has nothing waiting)
  *
- * The identity: FM-1_007 (tools/build.py PRODUCT, every build and release), the version v1.7 (build.py --release
- * 1.7, the tag's; FELUCCA_VERSION from core_hawkchua.cmake). Not here: the update itself (F0 22 24 35 7F F7: no
+ * The identity: FM-1_007 (tools/build.py PRODUCT, every build and release), the version v2.1.9 (build.py --release
+ * 2.1.9, the tag's; FELUCCA_VERSION from core_hawkchua.cmake). Not here: the update itself (F0 22 24 35 7F F7: no
  * update inside a core), UBOOT over USB (F0 22 24 35 7D F7: ignored), the boot guard, the second core (FELUCCA_CPU2
  * 0: one core renders all, as the host tests), USB audio (FELUCCA_UAC 0), TRS MIDI (FELUCCA_UART 0), the CPU meter
  * (no clock inside the ISR here: 0 %), key velocity (the device's keys have none: KEY_VEL).
@@ -188,6 +188,8 @@ static void midi_in_event(uint32_t pkt)   /* one USB-MIDI event packet (usb.c) *
 static const int8_t FM1_KEYMAP[6][FM1_NCOL] = FM1P_KEYMAP_INIT;   /* (hal/fm1_input.h's: the same table) */
 static struct { volatile uint32_t notes, buttons; } fm1_in;
 static uint8_t fm1_led[FM1_NCOL], fm1_led_dim[FM1_NCOL];
+static uint8_t fm1_led_mid[FM1_NCOL];    /* (2.1.9: the steady mid level, ui.c ui_leds: the keys held dimmed; lit 1
+                                          * scan frame in FM1_LED_MID_N on the device, FM1P_LED_MID here) */
 static uint32_t hc_pressed;
 static int32_t hc_enc_steps[7];
 static int32_t fm1_enc_take(uint32_t e) { int32_t s = hc_enc_steps[e % 7u]; hc_enc_steps[e % 7u] = 0; return s; }
@@ -281,6 +283,26 @@ static void ota_frame_done(void) { fm1sx_done(&hc_sxi); }
 #include "../../cores/hawk-chua/firmware/src/ui.c"
 #include "../../cores/hawk-chua/firmware/src/remote.c"
 
+/* main.c (2.1.9): an ordinary build's Bluetooth MIDI API, no stack and no radio (FELUCCA_BLE_* 0, felucca.c's
+ * defaults: a release with Bluetooth MIDI is the firmware.yml input ble, a radio this host has none of). The same
+ * stubs as there: the BLE page shows OFF, turning it on is refused */
+void ble_app_init(void) {}
+int ble_app_set_mode(uint8_t mode) { (void)mode; return -1; }
+uint8_t ble_app_mode(void) { return BLE_APP_OFF; }
+int ble_app_clock(void) { return 9; }
+int ble_app_sync_ms(int step) { (void)step; return -1; }
+int ble_app_sync_adj(int set, int v) { (void)set; (void)v; return 0; }
+int ble_app_sync_hawk_on(void) { return 0; }
+int ble_app_name(char name[24]) { name[0] = 0; return -1; }
+uint8_t ble_app_status(void) { return BLE_APP_ST_OFF; }
+int ble_app_scan_start(void) { return -1; }
+uint8_t ble_app_scan_count(void) { return 0u; }
+int ble_app_scan_device(uint8_t index, char name[24], int *rssi)
+{ (void)index; if (name) name[0] = 0; if (rssi) *rssi = 0; return -1; }
+int ble_app_connect(uint8_t index) { (void)index; return -1; }
+void ble_app_disconnect(void) {}
+void ble_app_task(void) {}
+
 #undef __attribute__
 #include "exit_end.h"
 
@@ -360,7 +382,7 @@ static void hc_in(void)
 }
 
 /* ------------------------------------------------------------- output --- */
-/* the LEDs: lit (fm1_led) full, the glow (fm1_led_dim) DIM; the power-on sweep while it runs (its level per LED,
+/* the LEDs: lit (fm1_led) full, the mid level (fm1_led_mid) MID, the glow (fm1_led_dim) DIM; the power-on sweep while it runs (its level per LED,
  * 0..64 / 64 of lit, the glow under it); PLAY's green from its place (column 8, row bit 1) */
 static void hc_out(void)
 {
@@ -380,7 +402,8 @@ static void hc_out(void)
                 if (lv > 255u)
                     lv = 255u;
             } else {
-                lv = fm1_led[c] & bit ? FM1P_LED_LIT : fm1_led_dim[c] & bit ? FM1P_LED_DIM : FM1P_LED_OFF;
+                lv = fm1_led[c] & bit ? FM1P_LED_LIT : fm1_led_mid[c] & bit ? FM1P_LED_MID :
+                     fm1_led_dim[c] & bit ? FM1P_LED_DIM : FM1P_LED_OFF;
             }
             p->led[c][l] = (uint8_t)lv;
         }
@@ -405,6 +428,7 @@ static void hc_services(void)            /* main.c: rm_service, ota_service (the
 static void hc_frame(void)                /* one pass of main.c's loop */
 {
     master_poll();
+    ble_app_task();                       /* (main.c 2.1.9: the BLE policy; none here) */
     if (!hc_looping) {                    /* the splash: MASTER polled, MIDI IN plays */
         if ((int32_t)(fm1_ms - hc_loop_ms) < 0)
             return;
@@ -453,6 +477,7 @@ void fm1core_hc_init(int demo)
     memset(&felucca_dbg, 0, sizeof felucca_dbg);
     felucca_dbg.magic = DBG_MAGIC;
     keys_init();
+    ble_app_init();                       /* (main.c 2.1.9; none here) */
     tape_init();
     master_boot();
     kb_boot_hold = 1;                     /* no notes from the keys under the splash */
