@@ -583,3 +583,6 @@
 [submodule "plissken"]
 	path = cores/plissken
 	url = https://github.com/dustekin/plissken
+[submodule "BBL-JAM-BOX"]
+	path = cores/BBL-JAM-BOX
+	url = https://github.com/UnkleBlairy/BBL-JAM-BOX
