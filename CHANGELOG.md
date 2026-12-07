@@ -3,6 +3,14 @@
 FM1VST's releases. The version is `project(FM1VST VERSION ..)` in CMakeLists.txt (the plugin shows it in its
 settings sheet); a release is the tag `v<version>` on it (.github/workflows/release.yml builds and publishes it).
 
+## Unreleased
+
+- **Emulated firmwares on x86-64 are back to 1.6x real time** (issue #12). The bump to fm1-emu badaa01 replaced
+  FM1VST's own x86-64 JIT with upstream's, which ran Felucca 1.8.4 at 1.4x on an Intel Xeon W-2275. A new patch 0005
+  gives upstream's x86-64 code native versions of five hot instructions it sent to the interpreter (unary ops, divide,
+  register-pair loads and stores, `cli` / `sti`, byte reversal): Felucca 1.6x, SLOOP 1.3x, X0X 1.1x, WaveGraph 1.1x.
+  The emulated machine's state is the same as on upstream's JIT, checked at every 100 ms over 10 s on all four.
+
 ## 0.8.0 (2026-12-02): Windows, and Fantasy CFWs in the plugin
 
 ### FM1VST on Windows

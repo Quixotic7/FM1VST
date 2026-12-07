@@ -18,19 +18,21 @@ plugin offers it as the engine of the Hub's firmwares (plugin/Hub.h), never as a
 `core.cmake` builds a copy of the pinned commit (`git archive` into `<build>/fm1emu-src`) with `patches/*.patch`
 applied in name order, from a manifest it generates in `<build>/fm1emu-crate` (this folder's Cargo.toml pointed at the
 copy). A new patch is a file dropped into `patches/`; the descriptor's version names them (`fm1-emu badaa01 +
-0004`). `-DFM1EMU_PATCHES=OFF` builds the plain commit. `patches/UPSTREAM.md` says what each fixes and gives its pull
+0004+0005`). `-DFM1EMU_PATCHES=OFF` builds the plain commit. `patches/UPSTREAM.md` says what each fixes and gives its pull
 request text.
 
 | patch | what | in this native build |
 |---|---|---|
 | 0004 | fm1-web: run for a span of emulated time (`fm1_run_frames`), RemoteFM1's as rebased for its 2026-11-15 bump (RemoteFM1 8f2b685) | wasm front end only (`crates/fm1-web`, not built here). The native equivalent is the host's: tick() is one device ms, and the plugin paces by time (engine/device.h PACING) |
+| 0005 | fm1-core: native x86-64 code for `Un`, `Div`, the pair loads and stores, `cli` / `sti` and rev8 in upstream's x86-64 JIT (`jit/x64.rs`), which sent them through the executor; and fm1-soc's example `jit_check` (2026-12-07, issue #12) | x86-64 hosts (Windows): Felucca 1.8.4 at 1.6x real time, up from 1.4x. See "Speed on x86-64" |
 
 Gone with the bump from 5fbb066 to badaa01 (2026-12-07): 0001 (the P33 bridge) and 0003 (TIMER4 without u128) are
 upstream's own since v0.4.0; 0005 (FM1VST's x86-64 JIT) is replaced by upstream's (`jit_x64.rs`, fm1-core's build.rs
 `native_jit`: AArch64 macOS / Linux / Android, x86-64 Linux / Android / Windows / macOS), and `JIT_BUILT` in
 `src/lib.rs` now follows that list instead of the patch; 0002 (the wasm JIT's FPU multiply-accumulates) is wasm-only,
-no longer applies, and is RemoteFM1's to rebase. The x86-64 numbers below ("Speed on x86-64") are 0005's, not yet
-re-measured on upstream's JIT. The bump's reason: WaveGraph 0.1.6 (fm1-rust, a dual-core Rust firmware) never started
+no longer applies, and is RemoteFM1's to rebase. Upstream's x86-64 JIT turned out slower than the old 0005 on Windows
+(Felucca 1.8.4 at 1.4x against 1.6x), so the new 0005 carries the old one's native code for the ops upstream's
+sends to the executor ("Speed on x86-64"). The bump's reason: WaveGraph 0.1.6 (fm1-rust, a dual-core Rust firmware) never started
 its audio on 5fbb066 and plays on badaa01 (docs/RUST-RFM1-PLAN.md section 7).
 
 | file | what |
@@ -332,8 +334,31 @@ takes 0.2..1.4 %. Two instances ran at full speed side by side (fm1emu_test).
 
 ### Speed on x86-64 (Windows, patch 0005)
 
-`core_bench 10` (the held D4 F#4 A4 chord, 512-frame blocks at 48 kHz, paced) with `FM1EMU_FWSC` set to the
-Hub's Felucca 1.8.4, at 360 MHz, on an Intel Xeon W-2275 under Windows 11, one process at a time (2026-12-02):
+**badaa01 (2026-12-07, issue #12).** `core_bench 10` as below, 360 MHz, the Hub's packages, an Intel Xeon W-2275
+under Windows 11, one process at a time; "x real" is 9.99 s of audio over the wall time:
+
+| package | badaa01 + 0004 (upstream's x86-64 JIT) | badaa01 + 0004 + 0005 |
+|---|---|---|
+| Felucca 1.8.4 | 1.43, 1.44, 1.47 (late 30, 24, 23 of 937) | **1.64, 1.62, 1.65** (late 11, 24, 13) |
+| SLOOP 2.8.5 | 1.10 (late 69) | 1.31 (late 21) |
+| WaveGraph 0.1.6 | 1.06 (late 280) | 1.11 (late 203) |
+| X0X 1.3.1 | 1.04 (late 206) | 1.14 (late 13) |
+| Felucca 1.8.4, `FM1EMU_JIT=0` | 0.20 | 0.20 |
+
+Every row sounds, with 0 underflows and `JIT on`. The old core (5fbb066 + 0001..0005), run in turns with upstream's
+the same day: Felucca 1.58, 1.58, 1.59. Upstream's `jit/x64.rs` sends `Un`, `Div`, `LdPair` / `StPair`, `cli` /
+`sti` and rev8 through the interpreter's executor (jit.rs, AArch64, has code for them): in Felucca that was about
+49 million helper calls in 10 s of device time (`jit_check --profile`: SetIe 26.5 M, Un 7.7 M, StPair 7.6 M, LdPair
+5.8 M, Div 0.9 M). The new 0005 is the old one's code for them, moved onto `jit/x64.rs`. It writes N and Z as the
+executor does (jit.rs drops them where nothing reads them, but an interrupt pushes psr): with them, all four packages
+reach the same state as on upstream's JIT at every 100 ms over 10 s (`jit_check --jit-only --hashes`, the two builds
+diffed: the clock, both cores, RAM, LCD, audio). Without them, guest memory differed only in pushed flags below sp,
+and the speed was the same. What WaveGraph and X0X still send to the executor: `PushRegs` / `PopRegs` and `icfg`
+(WaveGraph, about 2 M each in 3 s) and route 27 (X0X, 5.6 M in 3 s).
+
+**5fbb066 + old 0005 (2026-12-02).** `core_bench 10` (the held D4 F#4 A4 chord, 512-frame blocks at 48 kHz, paced)
+with `FM1EMU_FWSC` set to the Hub's Felucca 1.8.4, at 360 MHz, on an Intel Xeon W-2275 under Windows 11, one process
+at a time:
 
 | package | host | fm1emu, JIT on (x real) | fm1emu, JIT off (x real) | before 0005 (x real) |
 |---|---|---|---|---|
@@ -386,8 +411,8 @@ of the two cpus (`icache` / `icache_x`, 256K lines each, plus `bmap`). Most of t
   - the module itself: dyld keeps a Rust dylib mapped after `dlclose`, because of its thread-local variables. All 4
     copies were still mapped after unloading.
   - the JIT's code pages. fm1-core's `CodeCache` maps 64 MiB of MAP_JIT address space per cpu, touches about 1 MB,
-    and has no `Drop`, so it is never unmapped. (Patch 0005's x86-64 cache is released with its cpu. On Windows it
-    reserves 64 MiB per cpu and commits 1 MiB at a time; the figures above are the Mac's.)
+    and has no `Drop`, so it is never unmapped. (The old patch 0005's x86-64 cache was released with its cpu; the
+    figures above are the Mac's.)
 
 That comes to about 4..6 MB kept per load/unload cycle. Freeing the JIT pages would need a `Drop` in fm1-core (the
 submodule stays unmodified) or an `mmap` interposer in the glue. The interposer was judged not worth it for about
@@ -397,10 +422,10 @@ submodule stays unmodified) or an `mmap` interposer in the glue. The interposer 
 
 - **It works in a dlopen'd copy, and twice in one process.** Each copy has its own `Cpu`s and its own code caches.
   The two-instance test ran Felucca and the stock V15 side by side with the JIT on, each at its single-instance speed.
-- **Which hosts have one.** Upstream fm1-core compiles its JIT (`jit.rs`) for AArch64 macOS only. Patch 0005 adds
-  `jit_x64.rs`, the same design with an x86-64 back end, for x86-64 Windows, Linux and macOS. The glue reads the
-  build's patch list (`FM1EMU_PATCHES`, from core.cmake) to know whether the module it is in has a JIT for its host
-  (`JIT_BUILT`). Without one, ui_info says `no JIT for this host in this build: interpreter`.
+- **Which hosts have one.** fm1-core's build.rs (`native_jit`) compiles its JIT for AArch64 macOS / Linux / Android
+  and x86-64 Linux / Android / Windows / macOS (`jit.rs`, with `jit/x64.rs` the x86-64 code; patch 0005 adds native
+  code there). The glue's `JIT_BUILT` follows that list. Without one, ui_info says `no JIT for this host in this
+  build: interpreter`.
 - **When the JIT's memory is refused** (on macOS a hardened-runtime host without
   `com.apple.security.cs.allow-jit`; on Windows a process under Arbitrary Code Guard, which refuses read-write-execute
   pages): fm1-core's `CodeCache::new` returns None and the cpu keeps `jit = None`. But `run_fast` calls `Jit::new`
@@ -409,10 +434,13 @@ submodule stays unmodified) or an `mmap` interposer in the glue. The interposer 
   freed at once. If the probe fails it boots with the JIT off, and ui_info says `JIT unavailable (MAP_JIT refused):
   interpreter` (Windows: `executable memory refused`). `FM1EMU_JIT=0` forces the interpreter (`JIT off
   (FM1EMU_JIT=0)`).
-- **The x86-64 JIT is checked against the interpreter.** fm1-core's tests run random blocks through both, and
-  `cargo run --release -p fm1-soc --example jit_check -- PACKAGE.fwsc [ms] [mhz] [every]` (in a patched copy such
-  as `<build>/fm1emu-src`) boots a package twice and compares the clock, both cores, RAM, the LCD and the audio every
-  `every` ms. Felucca 1.8.4 is identical at every 10 ms over 3 s and every 100 ms over 10 s.
+- **The x86-64 JIT is checked against the interpreter.** fm1-core's tests run random blocks through both (on
+  Windows too: 97 of 97 with 0005), and `cargo run --release -p fm1-soc --example jit_check -- PACKAGE.fwsc [ms]
+  [mhz] [every]` (patch 0005's, in a patched copy such as `<build>/fm1emu-src`) boots a package twice and compares the
+  clock, both cores, RAM, the LCD and the audio every `every` ms; `--jit-only --hashes` prints the JIT run's state
+  instead, to diff two builds. On badaa01 the JIT and the interpreter differ in one byte below Felucca 1.8.4's sp at
+  140 ms (0x01c7bffc, with or without 0005): upstream's JITs leave some ops' flags as they were where nothing reads
+  them, and an interrupt pushes psr.
 - **The interpreter's speed** is the JIT-off column of the speed table: 1.1x..1.4x real time for the community
   firmwares, 2.8x for the stock V15. One instance then takes 70..90 % of a core, and FM-106 has 10 % headroom left.
   It works, but a host without allow-jit is not a practical home for this core. On x86-64 the interpreter runs at
@@ -465,5 +493,5 @@ Environment variables:
 | variable | effect |
 |---|---|
 | `FM1EMU_FWSC` | case 3's package |
-| `FM1EMU_JIT=0` | the interpreter (also on x86-64 with patch 0005) |
+| `FM1EMU_JIT=0` | the interpreter (also on x86-64) |
 | `FM1EMU_LED_TRACE=1` | prints the LEDs' on-fractions |
