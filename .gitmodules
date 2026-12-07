@@ -580,3 +580,6 @@
 [submodule "dinghy"]
 	path = cores/dinghy
 	url = https://github.com/zvenson/dinghy.git
+[submodule "Kawa-Tracker-Fm1"]
+	path = cores/Kawa-Tracker-Fm1
+	url = https://github.com/Guizmoh/Kawa-Tracker-Fm1.git
