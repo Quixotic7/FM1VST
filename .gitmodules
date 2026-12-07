@@ -529,3 +529,9 @@
 [submodule "klp-music-bank"]
 	path = cores/klp-music-bank
 	url = https://github.com/Kaikani/klp-music-bank.git
+[submodule "crescent"]
+	path = cores/crescent
+	url = https://github.com/dr-saff/crescent.git
+[submodule "perilcrosser-fm1"]
+	path = cores/perilcrosser-fm1
+	url = https://github.com/PerilCrosser/perilcrosser-fm1
