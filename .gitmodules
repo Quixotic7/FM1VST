@@ -583,3 +583,6 @@
 [submodule "fm1-monk"]
 	path = cores/fm1-monk
 	url = https://github.com/charlesvestal/fm1-monk
+[submodule "fm1-tribe"]
+	path = cores/fm1-tribe
+	url = https://github.com/apiel/fm1-tribe
