@@ -5,6 +5,11 @@
 upstream's x86-64 JIT, 0002 (wasm only) no longer applies and is RemoteFM1's to carry. The sections below are kept as
 the record of what each fixed and its pull request text (core-glue/fm1emu/README.md "The patches").
 
+**2026-12-07, a new 0005:** upstream's x86-64 JIT ran Felucca 1.8.4 at 1.4x real time on Windows where the old 0005
+gave 1.6x (issue #12). The new 0005 puts the old one's native code for `Un`, `Div`, the pair loads and stores,
+`cli` / `sti` and rev8 into upstream's `jit/x64.rs`, and brings back the `jit_check` example. Its section is below the
+old one's.
+
 `web/engines/emu/build.sh` builds fm1-emu from a clean copy of the commit the submodule pins
 (`web/vendor/fm1-emu`, upstream joakimeriksson/fm1-emu) with these patches applied in order. The
 submodule stays at upstream's commit. When upstream merges a fix, bump the pin and delete its patch.
@@ -15,7 +20,8 @@ submodule stays at upstream's commit. When upstream merges a fix, bump the pin a
 | `0002-fm1-core-the-wasm-JIT-compiles-the-FPU-float-if-bloc.patch` | Melodee 1.4.4 can't keep up at 360 MHz in the browser | PR not opened yet (text below) |
 | `0003-fm1-soc-the-TIMER4-count-without-a-u128-division.patch` | 1.5 % of a busy firmware's time in one division | PR not opened yet (text below) |
 | `0004-fm1-web-run-for-a-span-of-emulated-time-fm1_run_fram.patch` | X0X 1.1.0 sounds garbled in Chrome (bursty rendering) | PR not opened yet (text below) |
-| `0005-fm1-core-an-x86-64-JIT-Windows-Linux-macOS.patch` | FM1VST's own: no JIT on x86-64, the interpreter at 0.3x real time | PR not opened yet (text below) |
+| `0005-fm1-core-an-x86-64-JIT-Windows-Linux-macOS.patch` (5fbb066, gone) | FM1VST's own: no JIT on x86-64, the interpreter at 0.3x real time | replaced by upstream's x86-64 JIT |
+| `0005-fm1-core-native-x86-64-code-for-Un-Div-the-pair-load.patch` (badaa01) | upstream's x86-64 JIT sends five hot ops through the executor: Felucca 1.8.4 at 1.4x on Windows | PR not opened yet (text below) |
 
 0002-0004 are one performance pass (2026-10-18), measured in headless Chromium with a real
 AudioWorklet (`web/engines/emu/bench-browser.mjs`) and in Node, profiled with V8's profiler and
@@ -186,7 +192,7 @@ Body:
 > glitches left at 240-360 MHz, and Melodee's LEDs stop flickering (their on-fractions are taken
 > over even stretches of emulated time).
 
-## 0005: an x86-64 JIT (FM1VST's own)
+## 0005 (old, for 5fbb066): an x86-64 JIT (FM1VST's own)
 
 FM1VST builds fm1-emu natively for Windows. On x86-64, fm1-emu ran on its interpreter (upstream's JIT is AArch64
 macOS only): Felucca 1.8.4 at 360 MHz ran at 0.3x real time on an Intel Xeon W-2275. With this patch it runs at 1.6x
@@ -228,3 +234,39 @@ Body:
 > time with the JIT and 0.25x without (Xeon W-2275, Windows 11). The one result that may differ
 > is an f32 add or multiply of two different NaNs: the payload passed through depends on operand
 > order.
+
+## 0005 (badaa01): native x86-64 code for Un, Div, the pair loads and stores, cli / sti and rev8
+
+`jit/x64.rs` (upstream's x86-64 back end) calls the interpreter's executor for `Un`, `Div`, `LdPair` / `StPair`,
+`cli` / `sti` and rev8, which `jit.rs` (AArch64) compiles. On an Intel Xeon W-2275 under Windows 11, Felucca 1.8.4 at
+360 MHz then ran at 1.4x real time in FM1VST's `core_bench`, where FM1VST's old 0005 (its own x86-64 JIT, for 5fbb066)
+gave 1.6x. This patch moves the old 0005's code for those ops onto `jit/x64.rs`: 1.6x again. Its commit message has
+the details; core-glue/fm1emu/README.md "Speed on x86-64" has the numbers.
+
+### Pull request text (ready to paste)
+
+Title: `fm1-core: native x86-64 code for Un, Div, the pair loads and stores, cli / sti and rev8`
+
+Body:
+
+> `jit/x64.rs` sends `Un`, `Div`, `LdPair` / `StPair`, `cli` / `sti` and rev8 (route 22) through the executor, one
+> helper call each, where `jit.rs` has AArch64 code for them. In Felucca 1.8.4 at 360 MHz that is about 49 million
+> helper calls in 10 s of device time (`cli` / `sti` 26.5 M, `Un` 7.7 M, `StPair` 7.6 M, `LdPair` 5.8 M, `Div` 0.9 M).
+>
+> This compiles them on x86-64 as on AArch64: `Un` with `not` / `neg` / `bswap` / `bsr` / `cmov` (abs saturating,
+> sat16 signed and unsigned); `Div` with `idiv` / `div`, 0 for a zero divisor and a divisor of -1 negating instead of
+> trapping; `cli` inline and `sti` through `h_sti` (now built for x86-64 too); the pairs through the inline RAM / XIP
+> paths with the address kept in the frame; rev8 / rev16 / revs as `bswap` (+ `rol 16`, + `movsx`). The encoder gains
+> `neg`, `bswap`, `bsr`, `cdq`, `div`, `idiv` and `rol`, each in `encodings_match_llvm_mc`.
+>
+> Unlike `jit.rs`, these write N and Z as the executor does. `jit_drops_flags` would allow dropping them, but an
+> interrupt pushes psr, and with them written the guest's memory stays byte-identical to what the executor-based code
+> left: Felucca 1.8.4, SLOOP 2.8.5, WaveGraph 0.1.6 and X0X 1.3.1 reach the same clock, cores, RAM, LCD and audio at
+> every 100 ms over 10 s. The cost was not measurable.
+>
+> Speed (Xeon W-2275, Windows 11, 360 MHz, x real time): Felucca 1.4 -> 1.6, SLOOP 1.1 -> 1.3, WaveGraph 1.06 -> 1.11,
+> X0X 1.04 -> 1.14. The fm1-core tests pass (97 of 97 on x86-64 Windows), and they fail when a case is broken on
+> purpose (sat16 (u) clamped at 65534: five tests).
+>
+> It also adds fm1-soc's example `jit_check`: a package booted twice, the JIT against the interpreter at every N ms;
+> `--profile` counts the helper calls by op, `--hashes` prints the JIT run's state to compare two builds.

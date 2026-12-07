@@ -1,0 +1,522 @@
+From 65cf546d046aa8709e46e7fbdfd4a2d25f4ff190 Mon Sep 17 00:00:00 2001
+From: Michael P Jones <QuixoticSeven@gmail.com>
+Date: Mon, 7 Dec 2026 13:56:06 -0800
+Subject: [PATCH] fm1-core: native x86-64 code for Un, Div, the pair loads and
+ stores, cli / sti and rev8
+
+jit/x64.rs sent these through the interpreter's executor (a helper call each),
+where jit.rs (AArch64) has native code for them. In Felucca 1.8.4 at 360 MHz
+that was about 49 million helper calls in 10 s of device time: cli / sti 26.5 M,
+Un 7.7 M, StPair 7.6 M, LdPair 5.8 M, Div 0.9 M. The code is FM1VST's x86-64
+JIT's (its fm1-emu patch 0005, for 5fbb066), moved onto jit/x64.rs:
+
+- Un: not, neg, abs (saturating, as the interpreter), bswap, clz (bsr), and
+  sat16 signed / unsigned with cmov.
+- Div: idiv / div, 0 for a zero divisor, and a divisor of -1 negates (or gives
+  0 for the remainder) instead of trapping on i32::MIN / -1.
+- cli stores ie inline; sti calls h_sti (now built for x86-64 as well), as the
+  AArch64 code does.
+- LdPair / StPair: the address kept in the frame across both accesses, each
+  through the inline RAM / XIP paths.
+- Raw route 22 (rev8, rev16, revs): bswap, rol 16, movsx; popcnt stays with
+  the executor.
+
+They write N and Z as the executor does (Gen::set_nz), although jit.rs drops
+them: an interrupt pushes psr, and with them written guest memory stays
+byte-identical to what the executor-based code left. On an Intel Xeon W-2275
+(Windows 11), Felucca 1.8.4, SLOOP 2.8.5, WaveGraph 0.1.6 and X0X 1.3.1 reach
+the same state as before at every 100 ms over 10 s (the clock, both cores, RAM,
+LCD, audio), and Felucca runs at 1.66-1.71x real time, up from 1.51-1.55x.
+
+The encoder gains neg, bswap, bsr, cdq, div, idiv and rol, each checked in
+encodings_match_llvm_mc (llvm-mc 23.1.6).
+
+fm1-soc gains the example jit_check (as FM1VST's patch 0005 had it): a
+package booted twice, the JIT against the interpreter, every N ms of device
+time; --profile counts the helper calls by op, --hashes prints the JIT run's
+state at each check, to compare two builds' JITs.
+---
+ crates/fm1-core/src/jit.rs           |   4 +-
+ crates/fm1-core/src/jit/x64.rs       | 167 ++++++++++++++++++++++++-
+ crates/fm1-core/src/jit_x64.rs       |  29 ++++-
+ crates/fm1-core/src/lib.rs           |   2 +-
+ crates/fm1-soc/examples/jit_check.rs | 179 +++++++++++++++++++++++++++
+ 5 files changed, 373 insertions(+), 8 deletions(-)
+ create mode 100644 crates/fm1-soc/examples/jit_check.rs
+
+diff --git a/crates/fm1-core/src/jit.rs b/crates/fm1-core/src/jit.rs
+index 445601e..af8e865 100644
+--- a/crates/fm1-core/src/jit.rs
++++ b/crates/fm1-core/src/jit.rs
+@@ -662,8 +662,7 @@ fn h_op_quiet<const PROF: bool>(ctx: *mut Ctx, op: *const Fast, _idx: u32, _next
+ code_abi! {
+ /// `sti` (`Fast::SetIe { on: true }`): `h_op`'s work for it without the executor's dispatch. It
+ /// opens the bus's interrupt window, so the ticks are synced first and brk checked after.
+-/// (PROF: as `h_op`'s. The AArch64 code's: jit/x64.rs has `sti` through `h_op`.)
+-#[cfg(target_arch = "aarch64")]
++/// (PROF: as `h_op`'s.)
+ fn h_sti<B: Bus, const PROF: bool>(ctx: *mut Ctx, idx: u32) {
+     // SAFETY: as h_op.
+     let ctx = unsafe { &mut *ctx };
+@@ -837,7 +836,6 @@ fn stop_io(ctx: &mut Ctx) {
+         cpu.stop_io = 1;
+     }
+ }
+-#[cfg(target_arch = "aarch64")]
+ fn off_ie() -> u32 {
+     std::mem::offset_of!(Cpu, ie) as u32
+ }
+diff --git a/crates/fm1-core/src/jit/x64.rs b/crates/fm1-core/src/jit/x64.rs
+index 6e6ebed..f04f3ef 100644
+--- a/crates/fm1-core/src/jit/x64.rs
++++ b/crates/fm1-core/src/jit/x64.rs
+@@ -2,8 +2,9 @@
+ //! RAM guards and a runner's stops, with the System V calling convention (Linux, and Windows too:
+ //! jit.rs declares the entry and the helpers `extern "sysv64"`). Not op for op: a guest register
+ //! is read and written in the Cpu at each use (jit.rs keeps them in host registers within a
+-//! block, its `RegCache`), and `Un`, `Div`, the pair loads and stores, `sti` / `cli` and the
+-//! byte reversals, which jit.rs has code for, go through the interpreter's executor here.
++//! block, its `RegCache`). `Un`, `Div`, the pair loads and stores, `sti` / `cli` and the byte
++//! reversals have native code here too (after FM1VST's x86-64 JIT, its fm1-emu patch 0005), and
++//! write N and Z as the executor does (`Gen::set_nz`).
+ //!
+ //! Register plan (callee-saved, so helpers may be called freely):
+ //!   rbx = &Cpu, rbp = &Ctx, r12 = RAM host base, r13 = XIP host base, r14d = instructions done
+@@ -17,7 +18,7 @@
+ //! host (the interpreter); conversions to integers saturate as Rust's `as` does (cvttss2si alone
+ //! gives 0x8000_0000 for NaN and out of range); min / max through the interpreter's executor.
+ 
+-use super::{h_pair, h_ram_ok, h_read, h_write, insns, off_hold, off_pc, off_probe, off_reg, off_rets, off_sp, off_stop_io, off_stop_pc, off_stop_rest, op_helper, JitMem, Kept, RamGuard, ITAB_BITS, OFF_BRK, OFF_PRED, OFF_SLOT, OFF_VER};
++use super::{h_pair, h_ram_ok, h_read, h_sti, h_write, insns, off_hold, off_ie, off_pc, off_probe, off_reg, off_rets, off_sp, off_stop_io, off_stop_pc, off_stop_rest, op_helper, JitMem, Kept, RamGuard, ITAB_BITS, OFF_BRK, OFF_PRED, OFF_SLOT, OFF_VER};
+ use crate::jit_x64::{m, mx, Alu, Asm, Cc, Fop, Label, Mem, Reg, Sh, RAX, RBP, RBX, RCX, RDI, RDX, RSI, RSP, R10, R11, R12, R13, R14, R15, R8, R9};
+ use crate::{Base, Bus, Cond, Fast, Op, RmwOp};
+ 
+@@ -278,6 +279,24 @@ impl Gen<'_> {
+         self.a.bind(done);
+     }
+ 
++    /// N and Z from eax, C and V kept: the flags the executor gives `Un`, `Div` and route 22
++    /// (`set_nz`). jit.rs drops them (`jit_drops_flags`: no instruction reads them), but an
++    /// interrupt pushes psr, and with them written the guest's memory stays what the executor
++    /// would leave, byte for byte (ecx, edx, r10 clobbered).
++    fn set_nz(&mut self) {
++        let off = std::mem::offset_of!(crate::Cpu, flags) as i32;
++        self.a.ld(RCX, m(CPU, off));
++        self.a.alu_ri(Alu::And, RCX, crate::F_C | crate::F_V);
++        self.a.mov_ri(RDX, 0);
++        self.a.mov_ri(R10, crate::F_Z);
++        self.a.test_rr(RAX, RAX);
++        self.a.cmov(Cc::E, RDX, R10);
++        self.a.mov_ri(R10, crate::F_N);
++        self.a.cmov(Cc::S, RDX, R10);
++        self.a.alu_rr(Alu::Or, RCX, RDX);
++        self.a.st(m(CPU, off), RCX);
++    }
++
+     /// Jump to `taken` when cond(eax, ecx) holds: integer, or the two as floats.
+     fn branch(&mut self, cond: Cond, taken: Label) {
+         if !cond.is_float() {
+@@ -981,6 +1000,148 @@ fn emit_op<B: Bus>(g: &mut Gen, fast: Fast, idx: u32, next_pc: u32, profile: boo
+             g.st_sp(RDX);
+             g.ind_brk(count, true);
+         }
++        Fast::Un { d, s, k } => {
++            g.ld_reg(RAX, s);
++            let a = &mut g.a;
++            match k {
++                0 => a.not(RAX),
++                1 => a.neg(RAX),
++                // (saturating: i32::MIN gives i32::MAX; the only negative left, its sign flips it)
++                2 => {
++                    a.mov_rr(RCX, RAX);
++                    a.neg(RCX);
++                    a.test_rr(RAX, RAX);
++                    a.cmov(Cc::S, RAX, RCX);
++                    a.mov_rr(RCX, RAX);
++                    a.sh_i(Sh::Sar, RCX, 31);
++                    a.alu_rr(Alu::Xor, RAX, RCX);
++                }
++                3 => a.bswap(RAX),
++                // clz: 31 - bsr, and 32 for 0 (bsr leaves the destination then: 63 ^ 31)
++                4 => {
++                    a.mov_ri(RCX, 63);
++                    a.bsr(RAX, RAX);
++                    a.cmov(Cc::E, RAX, RCX);
++                    a.alu_ri(Alu::Xor, RAX, 31);
++                }
++                5 => {
++                    a.mov_ri(RCX, (-32768i32) as u32);
++                    a.alu_rr(Alu::Cmp, RAX, RCX);
++                    a.cmov(Cc::L, RAX, RCX);
++                    a.mov_ri(RCX, 32767);
++                    a.alu_rr(Alu::Cmp, RAX, RCX);
++                    a.cmov(Cc::G, RAX, RCX);
++                }
++                // (sat16 (u): an unsigned value into 0..65535)
++                _ => {
++                    a.mov_ri(RCX, 65535);
++                    a.alu_rr(Alu::Cmp, RAX, RCX);
++                    a.cmov(Cc::A, RAX, RCX);
++                }
++            }
++            // (N and Z, but not for - and abs, as the executor)
++            if !matches!(k, 1 | 2) {
++                g.set_nz();
++            }
++            g.st_reg(RAX, d);
++        }
++        Fast::Div { d, a, b, k } => {
++            // 0 for a divisor of 0; a signed i32::MIN / -1 wraps (its remainder 0), where x86
++            // would trap: a divisor of -1 negates (or gives 0 for the remainder)
++            let (zero, done) = (g.a.label(), g.a.label());
++            g.ld_reg(RAX, a);
++            g.ld_reg(RCX, b);
++            g.a.test_rr(RCX, RCX);
++            g.a.jcc(Cc::E, zero);
++            if k & 1 == 0 {
++                let go = g.a.label();
++                g.a.alu_ri(Alu::Cmp, RCX, u32::MAX);
++                g.a.jcc(Cc::Ne, go);
++                if k == 0 {
++                    g.a.neg(RAX);
++                } else {
++                    g.a.mov_ri(RAX, 0);
++                }
++                g.a.jmp(done);
++                g.a.bind(go);
++                g.a.cdq();
++                g.a.idiv(RCX);
++            } else {
++                g.a.mov_ri(RDX, 0);
++                g.a.div(RCX);
++            }
++            if k >= 2 {
++                g.a.mov_rr(RAX, RDX);
++            }
++            g.a.jmp(done);
++            g.a.bind(zero);
++            g.a.mov_ri(RAX, 0);
++            g.a.bind(done);
++            // (a quotient: N and Z, as the executor)
++            if k < 2 {
++                g.set_nz();
++            }
++            g.st_reg(RAX, d);
++        }
++        Fast::SetIe { on: false } => {
++            g.a.mov_ri(RCX, 0);
++            g.a.st8(m(CPU, off_ie() as i32), RCX);
++        }
++        // (`sti` opens the bus's interrupt window: `h_sti`, which syncs the ticks first and
++        // checks brk after)
++        Fast::SetIe { on: true } => {
++            g.a.mov_rr64(RDI, CTX);
++            g.idx(RSI, idx);
++            g.call(if profile { h_sti::<B, true> as *const () as u64 } else { h_sti::<B, false> as *const () as u64 });
++            bus_used = true;
++        }
++        // rev8 / rev16 / revs (exec_raw's route 22: d bits 28-31, the source 24-27, the form
++        // 22-23; popcnt, form 3, stays with the executor)
++        Fast::Raw { route: 22, raw } if (raw >> 22) & 3 != 3 => {
++            g.ld_reg(RAX, ((raw >> 24) & 0xf) as u8);
++            g.a.bswap(RAX);
++            if (raw >> 22) & 3 != 0 {
++                // each half's bytes swapped: the whole word's, then the halves back in place
++                g.a.sh_i(Sh::Rol, RAX, 16);
++                if (raw >> 22) & 3 == 2 {
++                    g.a.movsx16(RAX, RAX);
++                }
++            }
++            g.set_nz();
++            g.st_reg(RAX, ((raw >> 28) & 0xf) as u8);
++        }
++        // (the address taken before either access, kept across both: a pair that holds the
++        // base overwrites it)
++        Fast::LdPair { p, b, off } => {
++            match b {
++                Base::Reg(r) => g.ld_reg(RAX, r),
++                Base::Sp => g.ld_sp(RAX),
++            }
++            g.add_imm(RAX, off);
++            g.a.st(m(RSP, KEEP), RAX);
++            g.load(4, false, idx);
++            g.st_reg(RAX, 2 * (p & 7));
++            g.a.ld(RAX, m(RSP, KEEP));
++            g.add_imm(RAX, 4);
++            g.load(4, false, idx);
++            g.st_reg(RAX, 2 * (p & 7) + 1);
++            bus_used = true;
++        }
++        Fast::StPair { p, b, off } => {
++            match b {
++                Base::Reg(r) => g.ld_reg(RAX, r),
++                Base::Sp => g.ld_sp(RAX),
++            }
++            g.add_imm(RAX, off);
++            g.a.st(m(RSP, KEEP), RAX);
++            g.ld_reg(RCX, 2 * (p & 7));
++            g.store(4, idx);
++            g.a.ld(RAX, m(RSP, KEEP));
++            g.add_imm(RAX, 4);
++            g.ld_reg(RCX, 2 * (p & 7) + 1);
++            g.store(4, idx);
++            bus_used = true;
++        }
+         // ---- everything else: the interpreter's executor for this one op
+         other => {
+             let p = g.kept.op(other);
+diff --git a/crates/fm1-core/src/jit_x64.rs b/crates/fm1-core/src/jit_x64.rs
+index fe6194a..e8d09e9 100644
+--- a/crates/fm1-core/src/jit_x64.rs
++++ b/crates/fm1-core/src/jit_x64.rs
+@@ -36,7 +36,7 @@ pub fn mx(base: Reg, index: Reg) -> Mem { Mem { base, index: Some((index, 1)), d
+ pub enum Alu { Add = 0, Or = 1, And = 4, Sub = 5, Xor = 6, Cmp = 7 }
+ /// Shifts: `D3 /n` by cl, `C1 /n ib` by an immediate.
+ #[derive(Clone, Copy)]
+-pub enum Sh { Shl = 4, Shr = 5, Sar = 7 }
++pub enum Sh { Rol = 0, Shl = 4, Shr = 5, Sar = 7 }
+ /// Scalar single SSE ops (`F3 0F op`).
+ #[derive(Clone, Copy)]
+ pub enum Fop { Add = 0x58, Mul = 0x59, Sub = 0x5c, Div = 0x5e }
+@@ -169,6 +169,17 @@ impl Asm {
+     pub fn test_ri(&mut self, r: Reg, imm: u32) { self.rr(None, false, &[0xf7], 0, r, false); self.d(imm); }
+     pub fn imul(&mut self, d: Reg, s: Reg) { self.rr(None, false, &[0x0f, 0xaf], d, s, false); }
+     pub fn not(&mut self, r: Reg) { self.rr(None, false, &[0xf7], 2, r, false); }
++    pub fn neg(&mut self, r: Reg) { self.rr(None, false, &[0xf7], 3, r, false); }
++    /// bswap r32
++    pub fn bswap(&mut self, r: Reg) { self.rex(false, 0, 0, r, false); self.b(0x0f); self.b(0xc8 + (r & 7)); }
++    /// bsr r32, r32 (ZF: the source was 0, the destination then left as it was)
++    pub fn bsr(&mut self, d: Reg, s: Reg) { self.rr(None, false, &[0x0f, 0xbd], d, s, false); }
++    /// cdq (edx = eax's sign)
++    pub fn cdq(&mut self) { self.b(0x99); }
++    /// div r32: edx:eax / s, unsigned (eax the quotient, edx the remainder)
++    pub fn div(&mut self, s: Reg) { self.rr(None, false, &[0xf7], 6, s, false); }
++    /// idiv r32: edx:eax / s, signed (traps on a 0 divisor and on i32::MIN / -1)
++    pub fn idiv(&mut self, s: Reg) { self.rr(None, false, &[0xf7], 7, s, false); }
+     pub fn sh_cl(&mut self, op: Sh, r: Reg) { self.rr(None, false, &[0xd3], op as u8, r, false); }
+     pub fn sh_i(&mut self, op: Sh, r: Reg, n: u8) { self.rr(None, false, &[0xc1], op as u8, r, false); self.b(n); }
+     pub fn sh_i64(&mut self, op: Sh, r: Reg, n: u8) { self.rr(None, true, &[0xc1], op as u8, r, false); self.b(n); }
+@@ -268,6 +279,22 @@ mod tests {
+             ("test ecx, 1", Box::new(|a| a.test_ri(RCX, 1)), &[0xf7, 0xc1, 1, 0, 0, 0]),
+             ("imul eax, ecx", Box::new(|a| a.imul(RAX, RCX)), &[0x0f, 0xaf, 0xc1]),
+             ("not ecx", Box::new(|a| a.not(RCX)), &[0xf7, 0xd1]),
++            ("neg eax", Box::new(|a| a.neg(RAX)), &[0xf7, 0xd8]),
++            ("neg ecx", Box::new(|a| a.neg(RCX)), &[0xf7, 0xd9]),
++            ("bswap eax", Box::new(|a| a.bswap(RAX)), &[0x0f, 0xc8]),
++            ("bswap ecx", Box::new(|a| a.bswap(RCX)), &[0x0f, 0xc9]),
++            ("bswap r9d", Box::new(|a| a.bswap(R9)), &[0x41, 0x0f, 0xc9]),
++            ("bsr eax, eax", Box::new(|a| a.bsr(RAX, RAX)), &[0x0f, 0xbd, 0xc0]),
++            ("cdq", Box::new(|a| a.cdq()), &[0x99]),
++            ("div ecx", Box::new(|a| a.div(RCX)), &[0xf7, 0xf1]),
++            ("idiv ecx", Box::new(|a| a.idiv(RCX)), &[0xf7, 0xf9]),
++            ("rol eax, 16", Box::new(|a| a.sh_i(Sh::Rol, RAX, 16)), &[0xc1, 0xc0, 0x10]),
++            ("cmovs eax, ecx", Box::new(|a| a.cmov(Cc::S, RAX, RCX)), &[0x0f, 0x48, 0xc1]),
++            ("cmove eax, ecx", Box::new(|a| a.cmov(Cc::E, RAX, RCX)), &[0x0f, 0x44, 0xc1]),
++            ("cmovl eax, ecx", Box::new(|a| a.cmov(Cc::L, RAX, RCX)), &[0x0f, 0x4c, 0xc1]),
++            ("cmovg eax, ecx", Box::new(|a| a.cmov(Cc::G, RAX, RCX)), &[0x0f, 0x4f, 0xc1]),
++            ("cmova eax, ecx", Box::new(|a| a.cmov(Cc::A, RAX, RCX)), &[0x0f, 0x47, 0xc1]),
++            ("mov byte ptr [rbx + 0x50], cl", Box::new(|a| a.st8(m(RBX, 0x50), RCX)), &[0x88, 0x4b, 0x50]),
+             ("shl eax, cl", Box::new(|a| a.sh_cl(Sh::Shl, RAX)), &[0xd3, 0xe0]),
+             ("shr eax, cl", Box::new(|a| a.sh_cl(Sh::Shr, RAX)), &[0xd3, 0xe8]),
+             ("sar eax, cl", Box::new(|a| a.sh_cl(Sh::Sar, RAX)), &[0xd3, 0xf8]),
+diff --git a/crates/fm1-core/src/lib.rs b/crates/fm1-core/src/lib.rs
+index d1002bc..de55a79 100644
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -7438,7 +7438,7 @@ fn writes_psr_flags(s: &str) -> bool {
+ }
+ 
+ /// Does a JIT compile this flag-writing micro-op inline, without the flags? The others (the psr
+-/// pushes and pops, `AddC`, `Swap`, fmin / fmax, `Raw` but route 22 on AArch64) run in the executor
++/// pushes and pops, `AddC`, `Swap`, fmin / fmax, `Raw` but route 22) run in the executor
+ /// in all three, which writes them.
+ fn jit_drops_flags(f: Fast) -> bool {
+     matches!(f, Fast::AddRI { .. } | Fast::ShlI { .. } | Fast::SarI { .. } | Fast::Alu3 { .. } | Fast::Alu3I { .. }
+diff --git a/crates/fm1-soc/examples/jit_check.rs b/crates/fm1-soc/examples/jit_check.rs
+new file mode 100644
+index 0000000..74c7c66
+--- /dev/null
++++ b/crates/fm1-soc/examples/jit_check.rs
+@@ -0,0 +1,179 @@
++//! The JIT against the interpreter on a whole machine: boot an update package twice, run it with
++//! the JIT on and with it off (a chord held from 1 s on, as FM1VST's core_bench does), and compare
++//! both cores' registers, the RAM, the LCD, the audio and the clock every 100 ms of device time.
++//! Also prints each run's speed and, with `--profile`, the JIT's counts (blocks entered,
++//! instructions run compiled, helper calls by op). `--hashes` prints the JIT run's state at each
++//! check, to compare two builds' JITs (`diff` the output; with `--jit-only`, no interpreter run).
++//!
++//! (Upstream's JITs leave the flags of the ops in `jit_drops_flags` as they were where nothing
++//! reads them, so the interpreter may leave a different psr in stack an interrupt pushed: Felucca
++//! 1.8.4 on badaa01 differs in one byte below its sp at 140 ms, 0x01c7bffc. `--hashes` between two
++//! JITs has no such gap.)
++//!
++//! cargo run --release -p fm1-soc --example jit_check -- PACKAGE.fwsc [ms=3000] [mhz=360] [every=100] [--profile] [--jit-only] [--hashes]
++
++use fm1_core::{Bus, Cpu};
++use fm1_soc::{machine, Action, Soc};
++use std::time::Instant;
++
++const RAM_BASE: u32 = 0x01c0_0000;
++const RAM_SIZE: usize = 1 << 20;
++
++struct Machine {
++    cpu: Cpu,
++    cpu1: Option<Cpu>,
++    soc: Soc,
++    pending_tick: bool,
++    audio: u64,
++    audio_frames: u64,
++}
++
++fn fnv(h: u64, bytes: &[u8]) -> u64 {
++    bytes.iter().fold(h, |h, &b| (h ^ b as u64).wrapping_mul(0x100_0000_01b3))
++}
++
++impl Machine {
++    /// as FM1VST's fm1emu core and fm1-emu's plugin boot a package
++    fn boot(pkg: &[u8], jit: bool, profile: bool, hz: u64) -> Machine {
++        let st = fm1_soc::stock_from_package(pkg, None).expect("a package");
++        let mut soc = Soc::new(RAM_SIZE, st.xip);
++        soc.periph.hz = hz;
++        soc.periph.skip_idle = true;
++        let mut cpu = Cpu::new(st.entry);
++        cpu.jit_on = jit;
++        cpu.profile = profile;
++        cpu.user = true;
++        let params = RAM_BASE + 0x7fc00;
++        soc.write32(params, params + 0x40);
++        cpu.regs[0] = fm1_soc::stock_boot(&mut soc, &st.flash, params, st.board);
++        Machine { cpu, cpu1: None, soc, pending_tick: false, audio: 0xcbf2_9ce4_8422_2325, audio_frames: 0 }
++    }
++
++    fn run_ms(&mut self, ms: u64) {
++        let hz = self.soc.periph.hz;
++        let target = (ms + 1) * hz / 1000;
++        while self.soc.periph.cycles < target {
++            let n = (target - self.soc.periph.cycles).clamp(1, hz / 1000) as u32;
++            let jit = self.cpu.jit_on;
++            let Machine { cpu, cpu1, soc, pending_tick, .. } = self;
++            machine::run_dual(cpu1, soc, n, RAM_SIZE, jit, |soc, k| machine::run_blocks(cpu, soc, k, pending_tick))
++                .unwrap_or_else(|e| panic!("halted: {e}"));
++            if let Some(c1) = self.cpu1.as_mut() {
++                c1.profile = self.cpu.profile;
++            }
++        }
++        let a = std::mem::take(&mut self.soc.periph.audio);
++        self.audio_frames += a.len() as u64;
++        self.audio = fnv(self.audio, &a.iter().flat_map(|s| s.to_le_bytes()).collect::<Vec<u8>>());
++    }
++
++    /// what the two runs must agree on
++    fn state(&self) -> Vec<(&'static str, u64)> {
++        let cpu = |c: &Cpu| {
++            let mut h = fnv(0xcbf2_9ce4_8422_2325, &c.regs.iter().flat_map(|r| r.to_le_bytes()).collect::<Vec<u8>>());
++            h = fnv(h, &[c.pc, c.sp, c.rets].iter().flat_map(|r| r.to_le_bytes()).collect::<Vec<u8>>());
++            fnv(h, &c.insn_count.to_le_bytes())
++        };
++        let ram: Vec<u8> = (0..self.soc.ram.len() as u32).map(|a| self.soc.ram.read8(a)).collect();
++        let fb: Vec<u8> = self.soc.lcd.fb.iter().flat_map(|p| p.to_le_bytes()).collect();
++        vec![
++            ("cycles", self.soc.periph.cycles),
++            ("cpu0", cpu(&self.cpu)),
++            ("cpu1", self.cpu1.as_ref().map_or(0, cpu)),
++            ("ram", fnv(0xcbf2_9ce4_8422_2325, &ram)),
++            ("lcd", fnv(0xcbf2_9ce4_8422_2325, &fb)),
++            ("audio", self.audio),
++            ("audio frames", self.audio_frames),
++        ]
++    }
++}
++
++fn press(m: &mut Machine, now: u64) {
++    // D4 F#4 A4 from 1 s on (key ids 14 + n: the note keys)
++    if now == 1000 {
++        for id in [14 + 2, 14 + 6, 14 + 9] {
++            m.soc.periph.apply(&Action::Key { id, down: true });
++        }
++    }
++}
++
++fn main() {
++    let args: Vec<String> = std::env::args().skip(1).collect();
++    let flag = |f: &str| args.iter().any(|a| a == f);
++    let pos: Vec<&String> = args.iter().filter(|a| !a.starts_with("--")).collect();
++    let Some(path) = pos.first() else {
++        eprintln!("usage: jit_check PACKAGE.fwsc [ms=3000] [mhz=360] [every=100] [--profile] [--jit-only] [--hashes]");
++        std::process::exit(2);
++    };
++    let ms: u64 = pos.get(1).map_or(3000, |s| s.parse().expect("ms"));
++    let mhz: u64 = pos.get(2).map_or(360, |s| s.parse().expect("mhz"));
++    let every: u64 = pos.get(3).map_or(100, |s| s.parse().expect("every"));
++    let pkg = std::fs::read(path).expect("read the package");
++    let profile = flag("--profile");
++    let jit_only = flag("--jit-only");
++
++    // the two machines side by side, a device ms at a time, each timed
++    let mut on = Machine::boot(&pkg, true, profile, mhz * 1_000_000);
++    let mut off = (!jit_only).then(|| Machine::boot(&pkg, false, profile, mhz * 1_000_000));
++    let (mut t_on, mut t_off) = (0.0, 0.0);
++    let mut checks = 0;
++    for now in 0..ms {
++        press(&mut on, now);
++        let t = Instant::now();
++        on.run_ms(now);
++        t_on += t.elapsed().as_secs_f64();
++        if flag("--hashes") && (now + 1) % every == 0 {
++            println!("{} {:x?}", now + 1, on.state());
++        }
++        let Some(off) = off.as_mut() else { continue };
++        press(off, now);
++        let t = Instant::now();
++        off.run_ms(now);
++        t_off += t.elapsed().as_secs_f64();
++        if (now + 1) % every == 0 {
++            checks += 1;
++            let (a, b) = (on.state(), off.state());
++            if a != b {
++                let diff: Vec<String> = a.iter().zip(&b).filter(|(x, y)| x != y).map(|(x, _)| x.0.to_string()).collect();
++                println!("DIFFER at {} ms: {}", now + 1, diff.join(", "));
++                let mut shown = 0;
++                for at in 0..on.soc.ram.len() as u32 {
++                    let (x, y) = (on.soc.ram.read8(at), off.soc.ram.read8(at));
++                    if x != y && shown < 24 {
++                        println!("  ram {:#010x}: JIT {x:#04x}, interpreter {y:#04x}", RAM_BASE + at);
++                        shown += 1;
++                    }
++                }
++                for (n, a, b) in [("cpu0", Some(&on.cpu), Some(&off.cpu)), ("cpu1", on.cpu1.as_ref(), off.cpu1.as_ref())] {
++                    if let (Some(a), Some(b)) = (a, b) {
++                        println!("  {n} JIT pc {:#010x} sp {:#010x} n {} regs {:08x?}", a.pc, a.sp, a.insn_count, a.regs);
++                        println!("  {n} int pc {:#010x} sp {:#010x} n {} regs {:08x?}", b.pc, b.sp, b.insn_count, b.regs);
++                    }
++                }
++                std::process::exit(1);
++            }
++        }
++    }
++    println!("JIT on : {ms} ms in {t_on:.2} s = {:.2}x real time", ms as f64 / 1000.0 / t_on);
++    if let Some(_) = off {
++        println!("JIT off: {ms} ms in {t_off:.2} s = {:.2}x real time", ms as f64 / 1000.0 / t_off);
++        println!("the same machine state at every {every} ms ({checks} checks: the clock, both cores, RAM, LCD, audio)");
++    }
++    if profile {
++        for (name, c) in [("cpu0", Some(&on.cpu)), ("cpu1", on.cpu1.as_ref())] {
++            let Some(c) = c else { continue };
++            println!(
++                "  {name}: {} instructions, {} compiled ({:.1} %), {} entries ({:.1} instructions each)",
++                c.insn_count,
++                c.jit_insns,
++                100.0 * c.jit_insns as f64 / c.insn_count.max(1) as f64,
++                c.jit_entries,
++                c.jit_insns as f64 / c.jit_entries.max(1) as f64
++            );
++            let mut h: Vec<_> = c.jit_helpers.iter().collect();
++            h.sort_by(|a, b| b.1.cmp(a.1));
++            let top: Vec<String> = h.iter().take(12).map(|(k, v)| format!("{k} {v}")).collect();
++            println!("  {name} helpers: {}", top.join(", "));
++        }
++    }
++}
+-- 
+2.52.0.windows.1
+
