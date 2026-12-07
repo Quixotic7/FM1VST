@@ -577,3 +577,6 @@
 [submodule "starfish-fm1-base"]
 	path = cores/starfish-fm1-base
 	url = https://github.com/charlesvestal/fm1-base
+[submodule "demake-synth"]
+	path = cores/demake-synth
+	url = https://github.com/InigoHernandez/demake-synth
