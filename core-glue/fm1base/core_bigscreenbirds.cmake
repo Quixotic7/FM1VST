@@ -43,6 +43,7 @@ fm1_add_core(bigscreenbirds ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_bsb} UNIT core_b
              DESC core_bigscreenbirds_desc.c
              EXTRA_SOURCES ${_bsb_o2_rel}
              FAMILY fm1base LICENSE MIT
+             GATED "compiles in bird songs and pictures made from Wikimedia Commons recordings and photos under CC BY-SA 4.0 (share-alike) in an MIT firmware, with no CC BY-SA licence text in the repo"
              CREDITS "BIG SCREEN BIRDS OF THE WORLD by Patrick Kellogg (aikellogg.com), MIT. Songs traced from, and pictures made from, recordings and photographs on Wikimedia Commons (xeno-canto recordists and photographers, credited one by one in the README), CC BY, CC BY-SA, CC0 and public domain: the pictures (app/photos.c) and the traced songs (app/songs.c) are CC BY-SA 4.0. Built on fm1-base by Charles Vestal and felucca-bsp from Felucca by Leo Kuroshita (Hügelton Instruments), MPL-2.0. Font: Barlow Semi Condensed (The Barlow Project Authors), SIL OFL 1.1."
              CREDITS_FILES README.md
              GEN ann_words.h felucca_font.h GEN_ROOT app GEN_PYTHON "${_bsb_gen}" PYTHON_NEEDS raqm
@@ -63,6 +64,7 @@ endif()
 # fm1-base's and felucca-bsp's MPL-2.0 with their notes, the Barlow OFL; the credits file is the README (every
 # recording and photograph, its author and licence). The power-on chord sings birds 1, 5 and 8 (keys C, E, G).
 fm1_add_rfm1(bigscreenbirds AUTHORS "Patrick Kellogg"
+             HOSTED_DESPITE_GATE "the CC BY-SA 4.0 bird songs and pictures compiled in: built as the author ships it, hosted on RemoteFM1FW only, the owner's call of 2026-12-07"
              LICENSE_FILES "MIT ({name}, LICENSE)=LICENSE"
                            "MPL-2.0 (fm1-base, base/LICENSE)=base/LICENSE"
                            "fm1-base licensing (base/LICENSING.md)=base/LICENSING.md"

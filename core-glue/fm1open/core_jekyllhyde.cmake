@@ -32,6 +32,7 @@ endif()
 fm1_add_core(jekyllhyde ${_jh_glue} SOURCE ${_jh} UNIT core_jekyllhyde.c DESC core_jekyllhyde_desc.c
              EXTRA_SOURCES ${_jh_units}
              FAMILY fm1open LICENSE GPL-3.0-only
+             GATED "app/fm_factory.c compiles in one voice (PIANO 1) from M-VAVE's V15 DX7 bank, as fm1_open and DX747 do"
              NO_GEN
              VERSION ${_jh_ver}
              CREDITS "JEKYLL/HYDE by Skylark Sound Design, on M-VAVE's open FM1 APP (fm1_open V14, Copyright (c) 2026 M-VAVE, GPL-3.0-only with the FM1 SDK linking exception), with its open web engine (incorporating contributions by Vikram Rojo).\nThe FM model is a C adaptation of MSFA / Dexed (Google, Pascal Gauthier: Apache-2.0). The 303 after Open303 (Robin Schmidt), 808 and Pluck after DaisySP (Electrosmith, Emilie Gillet), the SVF after stmlib (Emilie Gillet), the PSG after emu2149 (Mitsutaka Okazaki), the SEA codec after Daninet/sea-codec (Dani Biro): MIT.\nThe one factory DX7 voice (app/fm_factory.c) is the first of M-VAVE's V15 bank (Apache-2.0, THIRD_PARTY.md). The full notices: LICENSE.md and THIRD_PARTY.md."
@@ -53,5 +54,6 @@ endif()
 # Power-on plays a 3.6 s intro (any button or key skips it); the keys play the perform channel (SPLIT C4 at power-on:
 # Jekyll below, Hyde above): rfm1_run's chord sounds
 fm1_add_rfm1(jekyllhyde AUTHORS "Skylark Sound Design"
+             HOSTED_DESPITE_GATE "one V15 DX7 voice compiled in: built as the author ships it, hosted on RemoteFM1FW only, the owner's call of 2026-12-07"
              LICENSE_FILES "GPL-3.0-only ({name})=LICENSE.md"
                            "THIRD_PARTY.md ({name})=THIRD_PARTY.md")

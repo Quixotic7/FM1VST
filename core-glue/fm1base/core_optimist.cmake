@@ -24,6 +24,7 @@ list(TRANSFORM _opt_o2 PREPEND ../../cores/optimist/fm1base/optimist/)
 fm1_add_core(optimist ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_opt} UNIT core_optimist.c DESC core_optimist_desc.c
              EXTRA_SOURCES ${_opt_o2}
              FAMILY fm1base LICENSE GPL-3.0-only
+             GATED "the mots-config flavour compiles in the X0X 909 kit with ER-99's 909 hi-hat samples, whose origin Optimist's LICENSING.md leaves open (possibly TR-909 recordings), as X0X"
              CREDITS "Optimist by Henri David (w0ts) and the Optimist contributors (github.com/w0ts/optimist), GPL-3.0-only: built on SLOOP by isod89 and Felucca by Leo Kuroshita (Hügelton Instruments), the release an app on fm1-base by Charles Vestal (MPL-2.0) over felucca-bsp (Hügelton Instruments). Parts from Melodee (Kerem Kilic, Ellic Studio), Clipper (3dSam), Mini-Tone (Stephane Schmitz, after reSID by Dag Lem), CS-1 (twochannels), X0X (Charles Vestal: ACID with Open303 by Robin Schmidt and TB-3PO, the X0X 909 and 808 kits after 9W9, 8W8 and ER-99), Flowstate (Zakaria Chowdhury), Jangada (zednaked), Caravel (bonszaimusic), fm-106 (PatttF, after Ultramaster KR-106), DaisySP, Rings and Plaits (Emilie Gillet), MAME's uPD933 (Devin Acker), Airwindows, MSFA and Dexed, sc808. Samples: Versilian Studios VSCO-2 CE and VCSL, Sonic Pi, CC0. Fonts: Terminus and Barlow, SIL OFL 1.1. The full notices: LICENSING.md."
              GEN felucca_font.h ann_words.h GEN_ROOT fm1base/optimist
              GEN_PYTHON "__import__('runpy').run_path('${CMAKE_CURRENT_LIST_DIR}/optimist_gen.py')"
@@ -49,6 +50,7 @@ set_source_files_properties(${_opt_o2} PROPERTIES
 # licence texts: Optimist's GPL, its LICENSING.md and LICENSES/ (Apache-2.0, BSD, GPL-2.0 reSID, MIT, MPL-2.0), the
 # samples' CC0 attribution, fm1-base's and felucca-bsp's MPL-2.0 and the fonts' OFL.
 fm1_add_rfm1(optimist AUTHORS "Henri David" MEMORY_MIB 8
+             HOSTED_DESPITE_GATE "ER-99's 909 hi-hat samples compiled in: built as the author ships it, hosted on RemoteFM1FW only, the owner's call of 2026-12-07"
              LICENSE_FILES "GPL-3.0-only ({name})=LICENSE" "LICENSING.md ({name})=LICENSING.md"
                            "Apache-2.0 (in {name})=LICENSES/Apache-2.0.txt"
                            "BSD-1-Clause (FatFs in {name})=LICENSES/BSD-1-Clause-FatFs.txt"
