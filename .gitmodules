@@ -502,3 +502,9 @@
 [submodule "HV-303"]
 	path = cores/HV-303
 	url = https://github.com/HanzVolt/HV-303.git
+[submodule "starfish"]
+	path = cores/starfish
+	url = https://github.com/Grandsummoner/starfish.git
+[submodule "starfish-fm1-base"]
+	path = cores/starfish-fm1-base
+	url = https://github.com/charlesvestal/fm1-base
