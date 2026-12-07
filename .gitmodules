@@ -586,3 +586,6 @@
 [submodule "CS-1"]
 	path = cores/CS-1
 	url = https://github.com/twochannels/CS-1.git
+[submodule "bigorna"]
+	path = cores/bigorna
+	url = https://github.com/nzimas/bigorna.git
