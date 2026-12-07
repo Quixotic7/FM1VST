@@ -496,3 +496,6 @@
 [submodule "fm1-classical"]
 	path = cores/fm1-classical
 	url = https://github.com/pfkellogg/fm1-classical.git
+[submodule "fm1-birds"]
+	path = cores/fm1-birds
+	url = https://github.com/pfkellogg/fm1-birds.git
