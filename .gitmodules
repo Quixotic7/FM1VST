@@ -499,3 +499,6 @@
 [submodule "fm1-composer"]
 	path = cores/fm1-composer
 	url = https://github.com/cindulasai/fm1-composer
+[submodule "optimist"]
+	path = cores/optimist
+	url = https://github.com/w0ts/optimist
