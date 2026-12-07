@@ -1,7 +1,7 @@
 # core-glue/fm1emu: the emulated FM-1 as a core
 
 `fm1emu.fm1core` is Joakim Eriksson's [fm1-emu](https://github.com/joakimeriksson/fm1-emu) (`cores/fm1-emu`, MIT,
-pinned at 5fbb066, with the patches in `patches/`; the submodule itself is never modified) behind FM1VST's core ABI (`core-api/fm1core.h`, ABI 6). Every other core is a firmware
+pinned at badaa01 (2026-12-05, v0.5.1 + 257), with the patches in `patches/`; the submodule itself is never modified) behind FM1VST's core ABI (`core-api/fm1core.h`, ABI 6). Every other core is a firmware
 compiled for the host. This one emulates the FM-1's SoC instruction by instruction, so it runs an FM-1 update package
 (`.fwsc`) as the unit would: M-VAVE's stock firmware and the community firmwares, unchanged.
 
@@ -17,18 +17,21 @@ plugin offers it as the engine of the Hub's firmwares (plugin/Hub.h), never as a
 
 `core.cmake` builds a copy of the pinned commit (`git archive` into `<build>/fm1emu-src`) with `patches/*.patch`
 applied in name order, from a manifest it generates in `<build>/fm1emu-crate` (this folder's Cargo.toml pointed at the
-copy). A new patch is a file dropped into `patches/`; the descriptor's version names them (`fm1-emu 5fbb066 +
-0001+0002+0003+0004+0005`). `-DFM1EMU_PATCHES=OFF` builds the plain commit. 0001..0004 are RemoteFM1's
-(web/engines/emu/patches), copied unchanged; 0005 is FM1VST's own. `patches/UPSTREAM.md` says what each fixes and
-gives its pull request text.
+copy). A new patch is a file dropped into `patches/`; the descriptor's version names them (`fm1-emu badaa01 +
+0004`). `-DFM1EMU_PATCHES=OFF` builds the plain commit. `patches/UPSTREAM.md` says what each fixes and gives its pull
+request text.
 
 | patch | what | in this native build |
 |---|---|---|
-| 0001 | fm1-soc: the P33 power-domain bridge (Melodee 1.4.4 never drew without it) | applies: Melodee boots, draws and plays (fm1emu_test 8) |
-| 0002 | fm1-core: the **wasm** JIT compiles the FPU, float if-blocks, `call R` / `goto R` | mostly wasm-only (`jit_wasm.rs` is `cfg(target_arch = "wasm32")`); its `CallR` / `GotoR` micro-ops are shared code, which the AArch64 JIT runs through its helper |
-| 0003 | fm1-soc: the TIMER4 count without a u128 division | applies (the firmwares' microsecond clock) |
-| 0004 | fm1-web: run for a span of emulated time (`fm1_run_frames`) | wasm front end only (`crates/fm1-web`, not built here). The native equivalent is the host's: tick() is one device ms, and the plugin paces by time (engine/device.h PACING) |
-| 0005 | fm1-core: an **x86-64 JIT** (Windows, Linux, macOS), and TIMER4's count in one division | x86-64 hosts: Felucca 1.8.4 runs at 1.6x real time on Windows, where the interpreter ran at 0.3x (see "Speed on x86-64"). The glue probes for the JIT's memory when the build's patch list has 0005 (`JIT_BUILT`) |
+| 0004 | fm1-web: run for a span of emulated time (`fm1_run_frames`), RemoteFM1's as rebased for its 2026-11-15 bump (RemoteFM1 8f2b685) | wasm front end only (`crates/fm1-web`, not built here). The native equivalent is the host's: tick() is one device ms, and the plugin paces by time (engine/device.h PACING) |
+
+Gone with the bump from 5fbb066 to badaa01 (2026-12-07): 0001 (the P33 bridge) and 0003 (TIMER4 without u128) are
+upstream's own since v0.4.0; 0005 (FM1VST's x86-64 JIT) is replaced by upstream's (`jit_x64.rs`, fm1-core's build.rs
+`native_jit`: AArch64 macOS / Linux / Android, x86-64 Linux / Android / Windows / macOS), and `JIT_BUILT` in
+`src/lib.rs` now follows that list instead of the patch; 0002 (the wasm JIT's FPU multiply-accumulates) is wasm-only,
+no longer applies, and is RemoteFM1's to rebase. The x86-64 numbers below ("Speed on x86-64") are 0005's, not yet
+re-measured on upstream's JIT. The bump's reason: WaveGraph 0.1.6 (fm1-rust, a dual-core Rust firmware) never started
+its audio on 5fbb066 and plays on badaa01 (docs/RUST-RFM1-PLAN.md section 7).
 
 | file | what |
 |---|---|
@@ -42,7 +45,7 @@ gives its pull request text.
 
 ## The descriptor
 
-The descriptor has id `fm1emu`, name `FM-1 (emulated)`, version `fm1-emu 5fbb066` (the submodule's commit, passed in
+The descriptor has id `fm1emu`, name `FM-1 (emulated)`, version `fm1-emu badaa01` (the submodule's commit, passed in
 by CMake), family `fm1emu`, licence `MIT`, gated NULL, and the source URL is the repo at that commit. The credits are
 fm1-emu's README "Credits" plus its MIT notice. The keymap is the FM-1's factory wiring (`FM1P_KEYMAP_INIT`, the same
 table as fm1-soc's private `periph.rs` KEYMAP). The panel table is Felucca's `PANEL_DEFAULT`, which is the hardware's
@@ -239,6 +242,48 @@ fm1-emu outputs 6 dB lower than the native Felucca core. fm1-soc takes the DAC's
   0 on Felucca. Both kept running with the JIT on.
 - Latency is as above. `fm1core_latency_frames` via dlsym returns 256.
 - With the JIT off, Felucca runs on the interpreter.
+
+### Old pin vs new: 5fbb066 + 0001..0005 vs badaa01 + 0004 (2026-12-07)
+
+`core_bench` 8 s, 360 MHz, 512-frame blocks at 48 kHz, the held chord after `conformance_fm1emu_mvave.txt`'s prelude, on
+this Mac (M-series, JIT on); the 26 Hub packages of RemoteFM1's 2026-11-15 bump plus WaveGraph 0.1.6. Old: the win-verify
+build (origin/main's module, 2026-12-02); new: this bump. "x real" above 100 is a firmware that stalled (nothing to run).
+"silent" is under the held chord only: ChoralRoot, LOOM and Ravel need other input on both builds.
+
+| package | old: x real | old | new: x real | new |
+|---|---|---|---|---|
+| amb-1.3.2 | 2.4 | silent, late 0, worst 5.74 ms | 4.4 | sounds, late 0, worst 3.47 ms |
+| arctic-2.1 | 1.8 | silent, late 0, worst 9.93 ms | 4.8 | silent, late 0, worst 6.64 ms |
+| b3organ-0.4 | 1.6 | sounds, late 0, worst 9.16 ms | 4.0 | sounds, late 0, worst 3.91 ms |
+| bubba-0.10.0-beta | 0.1 | silent, late 750, worst 124.12 ms | 15.3 | silent, late 0, worst 4.99 ms |
+| caravel-0.13.0 | 2.6 | sounds, late 0, worst 9.08 ms | 4.0 | sounds, late 0, worst 7.62 ms |
+| choppah-1.4.1 | 11.3 | silent, late 0, worst 2.70 ms | 15.2 | sounds, late 0, worst 3.29 ms |
+| choralroot-0.41 | 3.9 | silent, late 1, worst 19.94 ms | 4.2 | silent, late 2, worst 23.63 ms |
+| ctl-1.0.3 | 12.1 | silent, late 0, worst 1.93 ms | 21.3 | sounds, late 0, worst 5.23 ms |
+| duell-1.2 | 161.8 | silent, late 1, worst 39.95 ms | 2.5 | sounds, late 1, worst 19.13 ms |
+| dx747-0.1 | 6.9 | silent, late 0, worst 2.34 ms | 5.7 | sounds, late 1, worst 12.92 ms |
+| felucca-1.8.2 | 3.1 | sounds, late 0, worst 6.50 ms | 5.9 | sounds, late 0, worst 5.10 ms |
+| felucca8-1.8.4 | 3.1 | sounds, late 0, worst 5.84 ms | 5.8 | sounds, late 0, worst 5.41 ms |
+| frasil-3.3.1 | 3128.3 | silent, late 0, worst 0.02 ms | 4.1 | sounds, late 0, worst 10.60 ms |
+| golana-1.3 | 2.4 | silent, late 0, worst 6.79 ms | 4.8 | sounds, late 0, worst 7.69 ms |
+| loom-0.16.2 | 12.0 | silent, late 0, worst 4.65 ms | 14.3 | silent, late 0, worst 5.19 ms |
+| melodee-1.6.1 | 1.8 | sounds, late 1, worst 14.41 ms | 2.6 | sounds, late 1, worst 14.58 ms |
+| orbit-1.0.1B | 2.6 | sounds, late 0, worst 8.46 ms | 5.5 | sounds, late 0, worst 5.98 ms |
+| patchwerk-1.0.3 | 1.3 | silent, late 0, worst 10.04 ms | 9.2 | sounds, late 0, worst 4.07 ms |
+| polly-0.6.4 | 12.6 | silent, late 0, worst 2.47 ms | 20.3 | sounds, late 0, worst 6.22 ms |
+| purplemonkey-0.12 | 2.5 | sounds, late 0, worst 8.43 ms | 5.8 | sounds, late 0, worst 7.31 ms |
+| ravel-1.41.2 | 2.4 | silent, late 1, worst 13.96 ms | 3.7 | silent, late 1, worst 15.28 ms |
+| sloop-2.8.5 | 1.8 | sounds, late 15, worst 13.14 ms | 4.9 | sounds, late 0, worst 7.09 ms |
+| sloopdx-4.0.1 | 3.3 | sounds, late 0, worst 7.99 ms | 5.0 | sounds, late 0, worst 7.73 ms |
+| vesper-2.0.2 | 2928.4 | silent, late 0, worst 0.03 ms | 6.5 | sounds, late 1, worst 11.27 ms |
+| vibe-link-0.4 | 1.7 | silent, late 0, worst 7.50 ms | 6.1 | silent, late 0, worst 2.63 ms |
+| x0x-1.2.2 | 1.8 | sounds, late 0, worst 7.93 ms | 3.9 | sounds, late 0, worst 5.50 ms |
+| wavegraph-fm1-0.1.6 | 0.2 | silent, late 750, worst 71.24 ms | 3.9 | sounds, late 0, worst 7.86 ms |
+
+Every package that sounded on the old pin sounds on the new one. Eleven that were silent now sound: AMB-1, CHOPPAH,
+CTL-1, DUELL, DX747, FRASIL, Golana, PATCHWERK, Polly, VESPER and WaveGraph (whose audio never started on 5fbb066).
+Still silent on both: Arctic, Bubba (no longer stalled: 15x), VIBE FM Link. Faster on all but DX747 (6.9x -> 5.7x).
+SLOOP 2.8.5's 15 late blocks are gone.
 
 ### Speed at 360 MHz, every Hub firmware (2026-10-19)
 

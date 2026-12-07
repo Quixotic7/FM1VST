@@ -278,29 +278,13 @@ fn guard<R>(dflt: R, f: impl FnOnce() -> R) -> R {
 }
 
 // ------------------------------------------------------------------------------------------------ JIT memory
-/// The patches the build applied (core.cmake passes their numbers, "0001 0002 ..."; none in a plain cargo build).
-const PATCHES: &str = match option_env!("FM1EMU_PATCHES") {
-    Some(p) => p,
-    None => "",
-};
-
-const fn has_patch(id: &[u8; 4]) -> bool {
-    let b = PATCHES.as_bytes();
-    let mut i = 0;
-    while i + 4 <= b.len() {
-        if b[i] == id[0] && b[i + 1] == id[1] && b[i + 2] == id[2] && b[i + 3] == id[3] {
-            return true;
-        }
-        i += 1;
-    }
-    false
-}
-
-/// Does the fm1-core this module is built from compile a JIT for this host? Upstream's is AArch64 macOS only;
-/// patch 0005 adds the x86-64 one (Windows, Linux, macOS).
-const JIT_BUILT: bool = cfg!(all(target_arch = "aarch64", target_os = "macos"))
-    || (cfg!(all(target_arch = "x86_64", any(target_os = "windows", target_os = "linux", target_os = "macos")))
-        && has_patch(b"0005"));
+/// Does the fm1-core this module is built from compile a JIT for this host? fm1-core's build.rs (`native_jit`, since
+/// upstream's own x86-64 JIT, which replaced FM1VST's patch 0005): AArch64 macOS / Linux / Android, x86-64 Linux /
+/// Android / Windows / macOS.
+const JIT_BUILT: bool = cfg!(any(
+    all(target_arch = "aarch64", any(target_os = "macos", target_os = "linux", target_os = "android")),
+    all(target_arch = "x86_64", any(target_os = "linux", target_os = "android", target_os = "windows", target_os = "macos"))
+));
 
 #[cfg(unix)]
 extern "C" {

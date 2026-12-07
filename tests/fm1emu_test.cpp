@@ -16,8 +16,8 @@
 //   7. the clock        the boot option "mhz" (fm1core_boot_option, dlsym): 360 by default, 240 and 480 given; the
 //                       cycles per device ms over ms 2000..3000 follow it (ui_info's cycles), the firmware draws and
 //                       sounds at each, and a bad value or key is refused
-//   8. Melodee          (--melodee) the Hub's Melodee 1.4.4 boots, draws and plays a key at 360 MHz: it needs patch
-//                       0001 (fm1-soc's P33 power block; core-glue/fm1emu/patches): without it the screen stays blank
+//   8. Melodee          (--melodee) the Hub's Melodee 1.4.4 boots, draws and plays a key at 360 MHz: it needs
+//                       fm1-soc's P33 power block (upstream since v0.4.0, once patch 0001): without it no screen
 // Not a pass/fail on machine-dependent numbers (speed, memory): those are printed for the README.
 #include <dlfcn.h>
 #include <mach/mach.h>
@@ -398,7 +398,7 @@ int main(int argc, char **argv)
                   " cycles per device ms, draws, D4 peak " + std::to_string(pk));
     }
 
-    // ---- 8. Melodee 1.4.4 (patch 0001)
+    // ---- 8. Melodee 1.4.4 (it needs the P33 block: upstream since v0.4.0, before that patch 0001)
     if (!melodee.empty()) {
         std::vector<uint8_t> mel;
         check(read_bytes(melodee, mel), "Melodee's package: " + melodee);
@@ -423,8 +423,7 @@ int main(int argc, char **argv)
         check(!lcd_blank(d) && !d.halted() && pk > 64,
               "Melodee 1.4.4 boots, draws and sounds (D4 peak " + std::to_string(pk) + "; 4 s in " + std::to_string(wall).substr(0, 4) +
                   " s wall; fm1emu_melodee.ppm; " + inf + ")");
-        check(std::string(lc->core()->version).find("0001") != std::string::npos, std::string("  ... on a core with patch 0001: ") +
-                                                                                     lc->core()->version);
+        std::printf("  (on %s: P33 is upstream's since v0.4.0, no patch 0001)\n", lc->core()->version);
     } else {
         std::printf("  (no --melodee: Melodee not run)\n");
     }

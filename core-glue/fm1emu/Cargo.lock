@@ -4,18 +4,18 @@ version = 4
 
 [[package]]
 name = "fm1-core"
-version = "0.0.0"
+version = "0.5.1"
 dependencies = [
  "fm1-isa",
 ]
 
 [[package]]
 name = "fm1-isa"
-version = "0.0.0"
+version = "0.5.1"
 
 [[package]]
 name = "fm1-soc"
-version = "0.0.0"
+version = "0.5.1"
 dependencies = [
  "fm1-core",
 ]
