@@ -493,3 +493,6 @@
 [submodule "cores/mashina-fm1-fw"]
 	path = cores/mashina-fm1-fw
 	url = https://github.com/MishaMashinaMM/mashina-fm1-fw
+[submodule "cores/modular-1"]
+	path = cores/modular-1
+	url = https://github.com/wiggismodular/modular-1
