@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# FREITAKT 1.0.1 (https://github.com/StripedBear/freitakt, tag v1.0.1 = 7dd71b3): StripedBear's six-track groovebox, a
+# FREITAKT 1.0.3 (https://github.com/StripedBear/freitakt, tag v1.0.3 = 34f2c79): StripedBear's six-track groovebox, a
 # fork of DEADACTIVE's Hortator (its 1.0.1), on Felucca.
 # Not Felucca's web/emu/felucca_web.c (FREITAKT has none, so not fw_core.h either): the simulator its tests use,
 # tests/sim_core.c over tests/sim_host.h, unmodified, driven by core_freitakt.c, which adds main.c's and felucca.c's
@@ -18,7 +18,7 @@
 # Elektron samples or code. The owner's call (2026-11-29): built as the author ships it, hosted only.
 include(${CMAKE_CURRENT_LIST_DIR}/fw_common.cmake)
 set(_frt ${CMAKE_SOURCE_DIR}/cores/freitakt)
-set(_frt_ver 1.0.1)
+set(_frt_ver 1.0.3)
 fm1_add_core(freitakt ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_frt} UNIT core_freitakt.c
              DESC core_freitakt_desc.c FAMILY felucca_web LICENSE GPL-3.0-only
              GATED "compiles in 55 presets read from the factory kits of Elektron's Machinedrum (preset_bank.h, the MACHINEDRUM bank, taken over from Hortator) of unverified rights, no build switch to leave them out"
