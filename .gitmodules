@@ -499,3 +499,6 @@
 [submodule "gm-1"]
 	path = cores/gm-1
 	url = https://github.com/Bat51/gm-1
+[submodule "fm1choirs"]
+	path = cores/fm1choirs
+	url = https://github.com/crystalin/fm1choirs
