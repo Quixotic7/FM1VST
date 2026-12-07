@@ -496,3 +496,6 @@
 [submodule "tono"]
 	path = cores/tono
 	url = https://github.com/pietrobolcato/tono
+[submodule "come-and-play-fm1"]
+	path = cores/come-and-play-fm1
+	url = https://github.com/FranPeeeee/come-and-play-fm1
