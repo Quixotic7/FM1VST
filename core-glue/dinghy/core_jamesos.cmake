@@ -10,7 +10,7 @@
 #
 # The units as tools/build.py builds the device app: dinghy.c (the unit, with the platform, the app and the glue),
 # firmware/src/audio_fixed8_plan_unit.c, Braids' four upstream units, and the Plaits package (the submodule
-# firmware/plaits inside cores/JamesOS, https://github.com/aarongrando/jamesos-plaits: plaits_c_api.cc and every
+# firmware/plaits inside cores/JamesOS, SUBMODULES_RECURSIVE, https://github.com/aarongrando/jamesos-plaits: plaits_c_api.cc and every
 # upstream Plaits and stmlib unit) with JamesOS's kit, firmware/plaits_kit/plaits_kit_c_api.cc (C++14, no exceptions,
 # no RTTI, no thread-safe statics, -DTEST and Plaits' stmlib renamed plaits_stmlib, as build.py and
 # tools/build_braids_host.sh compile them). The defines: the host runners' (tests/run_draw_load.py: the 44.1 kHz
@@ -66,7 +66,7 @@ fm1_add_core(jamesos ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_jo}
              UNIT core_jamesos.c DESC core_jamesos_desc.c EXTRA_SOURCES ${_jo_extra}
              FAMILY dinghy LICENSE GPL-3.0-only
              CREDITS "JamesOS by Aaron Grando (a.k.a. James Os, a Gjelly project): three synth tracks on 24 Plaits engines, four drum lanes, 128 starting sounds, the sequencer and the pattern arranger, the effects and the HD interface. Built on Dinghy by zvenson, over Felucca's platform by Leo Kuroshita (Hügelton Instruments), with SLOOP's changes by isod89. GPL-3.0-only. Plaits, Braids and stmlib by Emilie Gillet (Mutable Instruments), MIT. JamesOS is not made or endorsed by Mutable Instruments. The Plaits model symbols are adapted from the Mutable Instruments documentation, CC BY-SA 3.0. The drum kits are synthesised by the project, CC0 1.0. The HD font's glyphs derive from Chakra Petch (The Chakra Petch Project Authors), SIL Open Font License 1.1. The full notices: the release's docs/legal/ (THIRD-PARTY-NOTICES.md, HD-FONT-NOTICE.md)."
-             NO_GEN VERSION ${_jo_ver}
+             NO_GEN SUBMODULES_RECURSIVE VERSION ${_jo_ver}
              DEFINES ${_jo_defs} APP_VER="1.0" FELUCCA_ID="${_jo_id}"
              INCLUDES ${_jo}/firmware/hal ${_jo}/firmware/src ${_jo}/firmware/gen ${CMAKE_CURRENT_LIST_DIR}
              FLAGS "-Dsection(x)=aligned(4)" "-fwrapv" "-ffp-contract=off" "-ivfsoverlay" "${_jo_vfs}")
