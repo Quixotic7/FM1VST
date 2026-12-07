@@ -496,3 +496,6 @@
 [submodule "fm1roboseq"]
 	path = cores/fm1roboseq
 	url = https://github.com/joakimskurk/fm1roboseq.git
+[submodule "fm1-twirl"]
+	path = cores/fm1-twirl
+	url = https://github.com/euskali/FM1-TWIRL.git
