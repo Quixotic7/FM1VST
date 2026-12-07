@@ -586,3 +586,6 @@
 [submodule "fm1-nc-companion"]
 	path = cores/fm1-nc-companion
 	url = https://github.com/fenderberg/fm1-nc-companion
+[submodule "fm1-chord"]
+	path = cores/fm1-chord
+	url = https://github.com/math0ne/fm1-chord
