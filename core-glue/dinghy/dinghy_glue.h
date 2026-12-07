@@ -65,7 +65,9 @@ static uint8_t fm1core_dg_booted;
 #endif
 /* SysEx in: USB-MIDI packets (CIN 4..7) collected into whole messages, handled at the next tick (a frame's F0 while
  * FM1CORE_DG_SX_N wait: refused, midi_in 0, the host offers it again) */
+#ifndef FM1CORE_DG_SX_MAX            /* a core whose app takes longer messages sets its own (fmlab: a DX7 32-voice bank) */
 #define FM1CORE_DG_SX_MAX 640u
+#endif
 #define FM1CORE_DG_SX_N 4u
 static uint8_t fm1core_dg_sx[FM1CORE_DG_SX_N][FM1CORE_DG_SX_MAX], fm1core_dg_sx_cur[FM1CORE_DG_SX_MAX];
 static uint32_t fm1core_dg_sx_len[FM1CORE_DG_SX_N], fm1core_dg_sx_r, fm1core_dg_sx_w, fm1core_dg_sx_n;

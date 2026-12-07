@@ -90,5 +90,7 @@ static void fm1core_fml_sysex(const uint8_t *p, uint32_t n)
         fm1core_dg_ota_frame(p, n);
 }
 #define FM1CORE_DG_SYSEX_IN(p, n) fm1core_fml_sysex((p), (n))
+/* a DX7 32-voice bank dump in is 4104 bytes (the device takes it whole) */
+#define FM1CORE_DG_SX_MAX 4200u
 
 #include "dinghy_glue.h"
