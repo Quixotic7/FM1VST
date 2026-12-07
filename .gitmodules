@@ -580,3 +580,6 @@
 [submodule "GARGOYLE"]
 	path = cores/GARGOYLE
 	url = https://github.com/swtdr34mz-afk/GARGOYLE
+[submodule "plissken"]
+	path = cores/plissken
+	url = https://github.com/dustekin/plissken
