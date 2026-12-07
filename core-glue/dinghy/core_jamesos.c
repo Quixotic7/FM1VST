@@ -11,11 +11,10 @@
  *   the input      into the shim's fm1_in, edges (host_pressed / host_released), the note-key edges with their
  *                  24 MHz stamps, encoder steps (host_encoder); the keys are switches
  *   the flash      the session record SAVE writes: platform.c's settings sector (0xFC000, "DNGY"); the 12 named
- *                  project slots and the working copy: project_store.c's partition 0x97000 .. 0xB1000, the device's
- *                  legacy store (the 1.0b device build stores projects through its pattern streams instead: a unit's
- *                  dump's projects are not read here, its session record is)
+ *                  project slots and the working copy: project_store.c's partition 0x97000 .. 0xB1000, where
+ *                  the device keeps them
  *   SysEx          in: every frame goes to ota.c's ota_service, as the device's platform_poll hands them: the
- *                  M-UPGRADE identity FM-1_9673083 (build 3083); out: its replies
+ *                  M-UPGRADE identity FM-1_9673539 (build 3539); out: its replies
  *   the LEDs       host_led_level_state per id (0..13 buttons, 14 + k keys): off, dim, mid, bright
  * MASTER is the glue's (the device's curve, after app_audio). Not here: USB audio, the DIN MIDI port, the second core
  * (the host build renders on one), the Editor's project transfer and the screen reader's SysEx (the device's). */
