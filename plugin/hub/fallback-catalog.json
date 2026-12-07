@@ -19,22 +19,6 @@
    "beta": false
   },
   {
-   "id": "hortator",
-   "kind": "drums",
-   "name": "Hortator",
-   "author": "DEADACTIVE",
-   "repo": "deadactive/hortator",
-   "version": "0.16.0",
-   "pkg": "fw/hortator-0.16.0.fwsc",
-   "size": 609649,
-   "sha256": "8f09f76083cf07ef319412dfd769d2dc8fa818c69fafc1b65a054046d18d3f7a",
-   "product": "FM-1_900",
-   "source": "https://github.com/deadactive/hortator/tree/drum-v0.16.0",
-   "release": "https://github.com/deadactive/hortator/releases/tag/drum-v0.16.0",
-   "what": "A drum machine: eight tracks of drums, a step sequencer, Grids, a pumping compressor, LFOs, resonators and live effects. Play it in the browser first.",
-   "beta": true
-  },
-  {
    "id": "felucca",
    "kind": [
     "groove",
