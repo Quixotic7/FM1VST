@@ -586,3 +586,6 @@
 [submodule "fm1-tribe"]
 	path = cores/fm1-tribe
 	url = https://github.com/apiel/fm1-tribe
+[submodule "fumi-1"]
+	path = cores/fumi-1
+	url = https://github.com/cartesive/fumi-1
