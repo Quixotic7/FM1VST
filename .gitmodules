@@ -583,3 +583,6 @@
 [submodule "maku"]
 	path = cores/maku
 	url = https://github.com/okumurari2/maku
+[submodule "fm1-nc-companion"]
+	path = cores/fm1-nc-companion
+	url = https://github.com/fenderberg/fm1-nc-companion
