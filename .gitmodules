@@ -577,3 +577,6 @@
 [submodule "starfish-fm1-base"]
 	path = cores/starfish-fm1-base
 	url = https://github.com/charlesvestal/fm1-base
+[submodule "GammaWave-FM1"]
+	path = cores/GammaWave-FM1
+	url = https://github.com/fvalente/GammaWave-FM1
