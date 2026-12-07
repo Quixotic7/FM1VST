@@ -580,3 +580,6 @@
 [submodule "GammaWave-FM1"]
 	path = cores/GammaWave-FM1
 	url = https://github.com/fvalente/GammaWave-FM1
+[submodule "maku"]
+	path = cores/maku
+	url = https://github.com/okumurari2/maku
