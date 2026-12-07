@@ -36,7 +36,7 @@ static int32_t host_battery_raw = 600;          /* a full battery (USB power) */
 static int32_t fm1_battery_level(void) { return fm1_battery_bars_from_adc(host_battery_raw); }
 static struct { uint32_t notes, buttons; } fm1_in;
 static uint32_t host_pressed, host_released, host_note_pressed;
-static int32_t host_encoder[7];
+static int32_t host_encoder[12];              /* logical ENC_* ids (platform.c); the FM-1 uses 0..6 */
 static uint32_t fm1_input_edges(uint32_t *released)
 {
     uint32_t b = host_pressed;
@@ -55,8 +55,8 @@ static uint32_t fm1_input_note_snapshot(uint32_t *held)
 }
 static int32_t fm1_enc_take(uint32_t e)
 {
-    int32_t n = e < 7u ? host_encoder[e] : 0;
-    if (e < 7u) host_encoder[e] = 0;
+    int32_t n = e < 12u ? host_encoder[e] : 0;
+    if (e < 12u) host_encoder[e] = 0;
     return n;
 }
 static uint8_t host_led_state[FM1_LED_COUNT];
@@ -109,7 +109,7 @@ static void fm1core_jo_store_seen(void)
     fm1nor_read(FM1CORE_JO_SETTINGS_AT, h, sizeof h);
     host_store[0] = h[0] != 0xFFFFFFFFu || h[1] != 0xFFFFFFFFu || h[2] != 0xFFFFFFFFu;
 }
-static int settings_load(void *p, uint32_t n)
+static __attribute__((unused)) int settings_load(void *p, uint32_t n)
 {
     if (n > HOST_SETTINGS_PAYLOAD_CAPACITY) return -1;
     return fm1core_dg_sector_load(FM1CORE_JO_SETTINGS_AT, p, n);
@@ -121,6 +121,34 @@ static int settings_save(const void *p, uint32_t n)
     rc = fm1core_dg_sector_save(FM1CORE_JO_SETTINGS_AT, p, n);
     fm1core_jo_store_seen();
     return rc;
+}
+/* JamesOS 1.0's record in two parts (tests/host.c's settings_save_parts / settings_load_parts): one record of a then
+ * b; a record of a alone (written before b existed) loads with *b_got 0 */
+static int settings_save_parts(const void *a, uint32_t an, const void *b, uint32_t bn)
+{
+    static uint8_t buf[HOST_SETTINGS_PAYLOAD_CAPACITY];
+    int rc;
+    if (an > HOST_SETTINGS_PAYLOAD_CAPACITY || bn > HOST_SETTINGS_PAYLOAD_CAPACITY - an) return -1;
+    memcpy(buf, a, an);
+    memcpy(buf + an, b, bn);
+    rc = fm1core_dg_sector_save(FM1CORE_JO_SETTINGS_AT, buf, an + bn);
+    fm1core_jo_store_seen();
+    return rc;
+}
+static int settings_load_parts(void *a, uint32_t an, void *b, uint32_t bn, uint32_t *b_got)
+{
+    static uint8_t buf[HOST_SETTINGS_PAYLOAD_CAPACITY];
+    if (an > HOST_SETTINGS_PAYLOAD_CAPACITY || bn > HOST_SETTINGS_PAYLOAD_CAPACITY - an) return -1;
+    if (!fm1core_dg_sector_load(FM1CORE_JO_SETTINGS_AT, buf, an + bn)) {
+        memcpy(a, buf, an);
+        memcpy(b, buf + an, bn);
+        if (b_got) *b_got = bn;
+        return 0;
+    }
+    if (fm1core_dg_sector_load(FM1CORE_JO_SETTINGS_AT, buf, an)) return -1;
+    memcpy(a, buf, an);
+    if (b_got) *b_got = 0u;
+    return 0;
 }
 
 static uint8_t mq[64][3];
