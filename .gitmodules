@@ -580,3 +580,6 @@
 [submodule "FM1-Mighty-Arcade"]
 	path = cores/FM1-Mighty-Arcade
 	url = https://github.com/NickCulbertson/FM1-Mighty-Arcade
+[submodule "jamtrack-fm1"]
+	path = cores/jamtrack-fm1
+	url = https://github.com/Philip-Bos/jamtrack-fm1
