@@ -5,7 +5,7 @@
  * headers read as tentacle_hal.h, and its app_main runs on a coroutine: tentacle_glue.h says how.
  * The drone starts stopped, as on the device: PLAY fades it in (the keys add layers to it, they play no notes).
  * The identity is the release's, FM-1_1350 (tools/build.py PRODUCT and nyma.c's own NYMA_ID). NYMA_BUILD, the
- * version line of the splash and the intro, is "v1.1" without the device build's date and commit. */
+ * version line of the splash and the intro, is "v2.0.1" without the device build's date and commit. */
 #define FM1CORE_TT_P nyma
 #include "tentacle_glue.h"
 #include "../../cores/nyma/firmware/src/nyma.c"
