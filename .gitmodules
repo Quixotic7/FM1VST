@@ -580,3 +580,6 @@
 [submodule "FM1-800"]
 	path = cores/FM1-800
 	url = https://github.com/morbious22/FM1-800
+[submodule "modular-compagnon-fm1"]
+	path = cores/modular-compagnon-fm1
+	url = https://github.com/bunglesociety/modular-compagnon-fm1
