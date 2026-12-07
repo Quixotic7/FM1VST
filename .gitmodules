@@ -496,3 +496,6 @@
 [submodule "rick-wright"]
 	path = cores/rick-wright
 	url = https://github.com/rodrigoalbanovfx/rick-wright.git
+[submodule "rooster-bb1-fm1"]
+	path = cores/rooster-bb1-fm1
+	url = https://github.com/basarunder/rooster-bb1-fm1.git
