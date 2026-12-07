@@ -517,3 +517,15 @@
 [submodule "fm1choirs"]
 	path = cores/fm1choirs
 	url = https://github.com/crystalin/fm1choirs
+[submodule "fm1-classical"]
+	path = cores/fm1-classical
+	url = https://github.com/pfkellogg/fm1-classical.git
+[submodule "fm1-birds"]
+	path = cores/fm1-birds
+	url = https://github.com/pfkellogg/fm1-birds.git
+[submodule "fm1-sfx"]
+	path = cores/fm1-sfx
+	url = https://github.com/pfkellogg/fm1-sfx.git
+[submodule "klp-music-bank"]
+	path = cores/klp-music-bank
+	url = https://github.com/Kaikani/klp-music-bank.git
