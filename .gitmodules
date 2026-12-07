@@ -496,3 +496,6 @@
 [submodule "cores/modular-1"]
 	path = cores/modular-1
 	url = https://github.com/wiggismodular/modular-1
+[submodule "cores/bark-ep"]
+	path = cores/bark-ep
+	url = https://github.com/areichow/bark-ep
