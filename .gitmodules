@@ -502,3 +502,6 @@
 [submodule "fm1-sfx"]
 	path = cores/fm1-sfx
 	url = https://github.com/pfkellogg/fm1-sfx.git
+[submodule "klp-music-bank"]
+	path = cores/klp-music-bank
+	url = https://github.com/Kaikani/klp-music-bank.git
