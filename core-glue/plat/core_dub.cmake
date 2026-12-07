@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# DUB-1 1.5.0 by Santiago Beguería (github.com/sbegueria/fm1-dub, tag v1.6.0 = 97c320e): a generative dub techno
+# DUB-1 1.5.0 by Santiago Beguería (github.com/sbegueria/fm1-dub, tag v1.6.1 = 524aade): a generative dub techno
 # firmware, a fork of AMB-1 (Charles Vestal) from before AMB moved onto fm1-base, so on the plat layout as HYP-1 and
 # FoMni. The plat glue (core-glue/plat/README.md) over the unmodified submodule, from HYP-1's glue with FoMni's screen
 # reader; the instrument (dsp/amb.c) its own unit, as the firmware builds it (tools/build.py O2_UNITS). Generate:
@@ -11,7 +11,7 @@ fm1_add_core(dub ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_dub} UNIT core_dub.c DESC c
              EXTRA_SOURCES dub_amb.c
              FAMILY plat LICENSE GPL-3.0-only
              GEN felucca_font.h ann_words.h first_sets.h PYTHON_NEEDS raqm
-             VERSION 1.6.0
+             VERSION 1.6.1
              FLAGS -ffp-contract=off
              CREDITS "DUB-1 by Santiago Beguería, a fork of AMB-1 by Charles Vestal, on Felucca's platform layer (Leo Kuroshita, Hugelton Instruments) through X0X and FoMni. Dattorro's plate reverb from FoMni, the granular cloud after JIANT's CLOUD (juanjiant-bit, GPL-3.0), the screen reader's protocol (announce.c, MIT) from fm1-reader. Fonts: Barlow, Terminus (OFL-1.1)."
              INCLUDES ${_dub}/firmware/src/dsp ${_dub}/firmware/src/app)
