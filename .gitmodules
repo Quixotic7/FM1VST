@@ -493,3 +493,6 @@
 [submodule "cores/mashina-fm1-fw"]
 	path = cores/mashina-fm1-fw
 	url = https://github.com/MishaMashinaMM/mashina-fm1-fw
+[submodule "Emerald-YM"]
+	path = cores/Emerald-YM
+	url = https://github.com/caspiuslabs/emerald-ym
