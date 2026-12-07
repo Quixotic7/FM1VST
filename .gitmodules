@@ -577,3 +577,6 @@
 [submodule "starfish-fm1-base"]
 	path = cores/starfish-fm1-base
 	url = https://github.com/charlesvestal/fm1-base
+[submodule "FM1-800"]
+	path = cores/FM1-800
+	url = https://github.com/morbious22/FM1-800
