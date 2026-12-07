@@ -583,3 +583,6 @@
 [submodule "modular-compagnon-fm1"]
 	path = cores/modular-compagnon-fm1
 	url = https://github.com/bunglesociety/modular-compagnon-fm1
+[submodule "modular-one"]
+	path = cores/modular-one
+	url = https://github.com/bunglesociety/modular-one
