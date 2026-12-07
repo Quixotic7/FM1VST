@@ -499,3 +499,6 @@
 [submodule "come-and-play-fm1"]
 	path = cores/come-and-play-fm1
 	url = https://github.com/FranPeeeee/come-and-play-fm1
+[submodule "playloop-fm"]
+	path = cores/playloop-fm
+	url = https://github.com/PerplexOn/playloop-fm
