@@ -499,3 +499,6 @@
 [submodule "fm1-twirl"]
 	path = cores/fm1-twirl
 	url = https://github.com/euskali/FM1-TWIRL.git
+[submodule "fm_lab"]
+	path = cores/fm_lab
+	url = https://github.com/jsmith13/fm_lab.git
