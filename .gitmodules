@@ -499,3 +499,6 @@
 [submodule "jekyll-hyde"]
 	path = cores/jekyll-hyde
 	url = https://github.com/SkylarkSoundDesign/jekyll-hyde
+[submodule "Double-Rainbow"]
+	path = cores/Double-Rainbow
+	url = https://github.com/joshbartlettband-web/Double-Rainbow
