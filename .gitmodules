@@ -607,3 +607,21 @@
 [submodule "modular-one"]
 	path = cores/modular-one
 	url = https://github.com/bunglesociety/modular-one
+[submodule "FM1-Mighty-Arcade"]
+	path = cores/FM1-Mighty-Arcade
+	url = https://github.com/NickCulbertson/FM1-Mighty-Arcade
+[submodule "jamtrack-fm1"]
+	path = cores/jamtrack-fm1
+	url = https://github.com/Philip-Bos/jamtrack-fm1
+[submodule "fmy262"]
+	path = cores/fmy262
+	url = https://github.com/jpark-spec/fmy262
+[submodule "fmy262-fm1-base"]
+	path = cores/fmy262-fm1-base
+	url = https://github.com/charlesvestal/fm1-base
+[submodule "stack"]
+	path = cores/stack
+	url = https://github.com/perawoga2-coder/stack
+[submodule "stack-fm1-base"]
+	path = cores/stack-fm1-base
+	url = https://github.com/charlesvestal/fm1-base
