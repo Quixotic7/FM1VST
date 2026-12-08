@@ -592,3 +592,9 @@
 [submodule "ptfm"]
 	path = cores/ptfm
 	url = https://github.com/hitosu/ptfm
+[submodule "demake-synth"]
+	path = cores/demake-synth
+	url = https://github.com/InigoHernandez/demake-synth
+[submodule "jangada"]
+	path = cores/jangada
+	url = https://github.com/zednaked/jangada
