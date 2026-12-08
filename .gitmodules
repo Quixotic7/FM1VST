@@ -682,3 +682,6 @@
 [submodule "winampFM"]
 	path = cores/winampFM
 	url = https://github.com/hericdk/winampFM
+[submodule "P-Vox"]
+	path = cores/P-Vox
+	url = https://github.com/HanzVolt/P-Vox
