@@ -51,6 +51,7 @@ set(_zx_z80 ../../cores/fm1-zx/third_party/Z80/sources/Z80.c
 fm1_add_core(fm1zx ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_zx} UNIT core_fm1zx.c DESC core_fm1zx_desc.c
              EXTRA_SOURCES ${_zx_lib} ${_zx_z80}
              FAMILY fm1zx LICENSE GPL-3.0-or-later
+             GATED "compiles in the Sinclair ZX Spectrum 48K ROM (third_party/zx-rom/48.rom, copyright Amstrad plc), distributed unmodified under Amstrad's permission for emulators, which is not an open licence"
              CREDITS "FM-1 ZX by Orest Kulik (FM-1 ZX contributors), GPL-3.0-or-later. redcode/Z80 by Manuel Sainz de Baranda y Goñi (LGPL-3.0-or-later). Z80InsnClock by Sofía Ortega Sosa (0BSD). felucca-bsp by Leo Kuroshita (Hügelton Instruments) and contributors (MPL-2.0). The ZX Spectrum 48K ROM is copyright Amstrad plc, distributed unmodified with Amstrad's permission for emulators. Built-in games: Castaway, Escape from Colony 8, Black Star and Micro INC by Juan J. Martínez (MIT), Magic Tokens by Shiru (public domain)."
              GEN games.bin fm1zx_pack_data.h fm1zx_rom_data.h
              CARGO host/Cargo.toml CARGO_PACKAGE fmzx-pack CARGO_BIN fmzx-pack
@@ -78,6 +79,7 @@ endif()
 # what the image and the pack carry. Silent at power-on (the game picker): rfm1_run starts Castaway (OCT+ twice, PLAY)
 # and measures its intro and title tune on the FM engines (the Sound menu's default), no keys held (RUN_ARGS)
 fm1_add_rfm1(fm1zx
+             HOSTED_DESPITE_GATE "the ZX Spectrum 48K ROM compiled in: built as the author ships it, hosted on RemoteFM1FW only, the owner's call of 2026-12-07"
              AUTHORS "Orest Kulik (FM-1 ZX contributors)"
              LICENSE_FILES "GPL-3.0-or-later (FM-1 ZX)=LICENSE"
                            "LICENSING.md (FM-1 ZX)=LICENSING.md"
