@@ -589,3 +589,6 @@
 [submodule "bgirl-fm1"]
 	path = cores/bgirl-fm1
 	url = https://github.com/track-forge/bgirl-fm1
+[submodule "ravefm2"]
+	path = cores/ravefm2
+	url = https://github.com/MorrisKraken/ravefm2
