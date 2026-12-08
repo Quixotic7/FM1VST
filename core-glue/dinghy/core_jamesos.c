@@ -14,7 +14,7 @@
  *                  project slots and the working copy: project_store.c's partition 0x97000 .. 0xB1000, where
  *                  the device keeps them
  *   SysEx          in: every frame goes to ota.c's ota_service, as the device's platform_poll hands them: the
- *                  M-UPGRADE identity FM-1_9673539 (build 3539); out: its replies
+ *                  M-UPGRADE identity FM-1_9673597 (build 3597); out: its replies
  *   the LEDs       host_led_level_state per id (0..13 buttons, 14 + k keys): off, dim, mid, bright
  * MASTER is the glue's (the device's curve, after app_audio). Not here: USB audio, the DIN MIDI port, the second core
  * (the host build renders on one), the Editor's project transfer and the screen reader's SysEx (the device's). */
