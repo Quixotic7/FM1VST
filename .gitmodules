@@ -577,3 +577,18 @@
 [submodule "starfish-fm1-base"]
 	path = cores/starfish-fm1-base
 	url = https://github.com/charlesvestal/fm1-base
+[submodule "GammaWave-FM1"]
+	path = cores/GammaWave-FM1
+	url = https://github.com/fvalente/GammaWave-FM1
+[submodule "maku"]
+	path = cores/maku
+	url = https://github.com/okumurari2/maku
+[submodule "fm1-nc-companion"]
+	path = cores/fm1-nc-companion
+	url = https://github.com/fenderberg/fm1-nc-companion
+[submodule "fm1-chord"]
+	path = cores/fm1-chord
+	url = https://github.com/math0ne/fm1-chord
+[submodule "ptfm"]
+	path = cores/ptfm
+	url = https://github.com/hitosu/ptfm
