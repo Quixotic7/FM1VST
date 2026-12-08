@@ -637,3 +637,15 @@
 [submodule "fumi-1"]
 	path = cores/fumi-1
 	url = https://github.com/cartesive/fumi-1
+[submodule "dinghy"]
+	path = cores/dinghy
+	url = https://github.com/zvenson/dinghy.git
+[submodule "Kawa-Tracker-Fm1"]
+	path = cores/Kawa-Tracker-Fm1
+	url = https://github.com/Guizmoh/Kawa-Tracker-Fm1.git
+[submodule "CS-1"]
+	path = cores/CS-1
+	url = https://github.com/twochannels/CS-1.git
+[submodule "bigorna"]
+	path = cores/bigorna
+	url = https://github.com/nzimas/bigorna.git
