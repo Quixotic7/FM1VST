@@ -670,3 +670,6 @@
 [submodule "ravefm2"]
 	path = cores/ravefm2
 	url = https://github.com/MorrisKraken/ravefm2
+[submodule "fm1-zx"]
+	path = cores/fm1-zx
+	url = https://github.com/okulik/fm1-zx
