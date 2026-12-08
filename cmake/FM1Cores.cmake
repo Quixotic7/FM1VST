@@ -28,6 +28,16 @@
 #                                 libraqm). The generators run with DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib set
 #                                 through cmake -E env (not /bin/sh: SIP strips DYLD_* there), so Homebrew's libraqm
 #                                 is found
+#           [CARGO <Cargo.toml>]  a Rust host tool of the firmware's own in the generate step (docs/RFM1.md "A Rust
+#             CARGO_BIN <name>    host tool in the generate step"): the manifest (SOURCE relative: a package, or the
+#             [CARGO_PACKAGE <p>] workspace with CARGO_PACKAGE) is built by `cargo build --locked --release` into
+#             CARGO_RUN <args..>  <build>/cargo/<id>, then the binary CARGO_BIN runs once per CARGO_RUN line (its
+#                                 arguments, parsed as a shell would) in <GEN_ROOT>, after the Python generate step
+#                                 and before EXTRA_GEN. A Cargo.lock beside the manifest or in a folder above it (up
+#                                 to SOURCE) is required: --locked builds what it pins. cargo from PATH (FM1_CARGO);
+#                                 without it the core is left out of the build with a warning. The first build
+#                                 fetches the crates (network); -DFM1_CARGO_OFFLINE=ON builds from cargo's cache
+#                                 only. With CARGO, no tools/build.py and no GEN_PYTHON: no Python generate step
 #         NO_GEN                  nothing generated (the headers are committed)
 #       version, one of:
 #         VERSION <string>        given (a firmware whose version is not in a source file: APP_VER)
@@ -82,8 +92,8 @@ endfunction()
 
 function(fm1_add_core id glue)
     cmake_parse_arguments(A "NO_GEN;SUBMODULES_RECURSIVE"
-        "SOURCE;UNIT;DESC;PREFIX;VERSION;VERSION_FILE;VERSION_REGEX;VERSION_GROUP;GEN_ROOT;GEN_PYTHON;FAMILY;LICENSE;GATED;CREDITS"
-        "GEN;EXTRA_GEN;GEN_OUTPUTS;PYTHON_NEEDS;INCLUDES;DEFINES;FLAGS;EXTRA_SOURCES;CREDITS_FILES" ${ARGN})
+        "SOURCE;UNIT;DESC;PREFIX;VERSION;VERSION_FILE;VERSION_REGEX;VERSION_GROUP;GEN_ROOT;GEN_PYTHON;FAMILY;LICENSE;GATED;CREDITS;CARGO;CARGO_BIN;CARGO_PACKAGE"
+        "GEN;EXTRA_GEN;GEN_OUTPUTS;PYTHON_NEEDS;INCLUDES;DEFINES;FLAGS;EXTRA_SOURCES;CREDITS_FILES;CARGO_RUN" ${ARGN})
     if(A_UNPARSED_ARGUMENTS)
         message(FATAL_ERROR "fm1_add_core(${id}): unknown arguments ${A_UNPARSED_ARGUMENTS}")
     endif()
@@ -129,6 +139,43 @@ function(fm1_add_core id glue)
             message(WARNING "${id} core: SUBMODULES_RECURSIVE, but ${src} has no .gitmodules")
         endif()
     endif()
+    # CARGO: the Rust host tool of the generate step (checked before anything of the core is made: no cargo, no core)
+    if(A_CARGO)
+        if(A_NO_GEN OR NOT A_CARGO_BIN OR NOT A_CARGO_RUN)
+            message(FATAL_ERROR "fm1_add_core(${id}): CARGO needs GEN <headers>, CARGO_BIN and CARGO_RUN (not NO_GEN)")
+        endif()
+        get_filename_component(_cmanifest ${src}/${A_CARGO} ABSOLUTE)
+        if(NOT EXISTS ${_cmanifest})
+            message(FATAL_ERROR "${id} core: CARGO ${_cmanifest} not found")
+        endif()
+        get_filename_component(_cdir ${_cmanifest} DIRECTORY)
+        get_filename_component(_csrc ${src} ABSOLUTE)
+        set(_clock "")
+        while(NOT _clock)
+            if(EXISTS ${_cdir}/Cargo.lock)
+                set(_clock ${_cdir}/Cargo.lock)
+            elseif(_cdir STREQUAL _csrc OR _cdir STREQUAL "/")
+                break()
+            else()
+                get_filename_component(_cdir ${_cdir} DIRECTORY)
+            endif()
+        endwhile()
+        if(NOT _clock)
+            message(FATAL_ERROR "${id} core: no Cargo.lock beside ${_cmanifest} or above it in ${src}: the generate "
+                                "step builds with --locked (what the lock pins), so the firmware must ship one")
+        endif()
+        find_program(FM1_CARGO cargo HINTS /opt/homebrew/bin $ENV{HOME}/.cargo/bin)
+        if(NOT FM1_CARGO)
+            message(WARNING "${id} core: left out of this build: its generate step builds a Rust host tool "
+                            "(${A_CARGO_BIN}, ${A_CARGO}) and no cargo was found on PATH. Install Rust (rustup.rs, "
+                            "or brew install rust) and configure again, or -DFM1_CARGO=/path/to/cargo")
+            return()
+        endif()
+        file(SHA256 ${_clock} _clock_sha)
+        string(SUBSTRING "${_clock_sha}" 0 12 _clock_sha)
+        message(STATUS "${id} core: the generate step runs ${A_CARGO_BIN}, built by ${FM1_CARGO} build --locked "
+                       "(${A_CARGO}, Cargo.lock ${_clock_sha})")
+    endif()
 
     # the generate step
     if(NOT A_GEN_ROOT)
@@ -141,7 +188,12 @@ function(fm1_add_core id glue)
         if(NOT A_GEN)
             message(FATAL_ERROR "fm1_add_core(${id}): GEN <headers> or NO_GEN")
         endif()
-        if(NOT EXISTS ${groot}/tools/build.py AND NOT A_GEN_PYTHON)
+        # (with CARGO the Python generate step is optional: only a tools/build.py or a GEN_PYTHON runs)
+        set(_py_gen ON)
+        if(A_CARGO AND NOT EXISTS ${groot}/tools/build.py AND NOT A_GEN_PYTHON)
+            set(_py_gen OFF)
+        endif()
+        if(_py_gen AND NOT EXISTS ${groot}/tools/build.py AND NOT A_GEN_PYTHON)
             message(FATAL_ERROR "${id} core: no ${groot}/tools/build.py (give GEN_PYTHON, or NO_GEN)")
         endif()
         foreach(_n IN LISTS A_PYTHON_NEEDS)
@@ -159,7 +211,28 @@ function(fm1_add_core id glue)
         set(_outs ${A_GEN_OUTPUTS})
         list(TRANSFORM _outs PREPEND ${src}/)
         set(_env ${CMAKE_COMMAND} -E env DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib PYTHONPATH=${groot}/tools)
-        set(_cmds COMMAND ${_env} ${CR_PYTHON} -c "${A_GEN_PYTHON}")
+        set(_cmds "")
+        if(_py_gen)
+            set(_cmds COMMAND ${_env} ${CR_PYTHON} -c "${A_GEN_PYTHON}")
+        endif()
+        set(_cargo_deps "")
+        if(A_CARGO)   # the Rust host tool: built into the build tree (cargo's own checks: a no-op when up to date), run
+            set(_ctarget ${CMAKE_BINARY_DIR}/cargo/${id})
+            set(_cbuild ${FM1_CARGO} build --locked --release --manifest-path ${_cmanifest} --bin ${A_CARGO_BIN})
+            if(A_CARGO_PACKAGE)
+                list(APPEND _cbuild -p ${A_CARGO_PACKAGE})
+            endif()
+            if(FM1_CARGO_OFFLINE)
+                list(APPEND _cbuild --offline)
+            endif()
+            list(APPEND _cmds COMMAND ${CMAKE_COMMAND} -E env CARGO_TARGET_DIR=${_ctarget} ${_cbuild}
+                              COMMAND ${CMAKE_COMMAND} -E make_directory ${gen})   # (the tool's outputs' folder)
+            foreach(_c IN LISTS A_CARGO_RUN)
+                separate_arguments(_args UNIX_COMMAND "${_c}")
+                list(APPEND _cmds COMMAND ${_ctarget}/release/${A_CARGO_BIN}${CMAKE_EXECUTABLE_SUFFIX} ${_args})
+            endforeach()
+            set(_cargo_deps ${_cmanifest} ${_clock})
+        endif()
         foreach(_c IN LISTS A_EXTRA_GEN)
             separate_arguments(_args UNIX_COMMAND "${_c}")
             list(APPEND _cmds COMMAND ${_env} ${CR_PYTHON} ${_args})
@@ -183,7 +256,7 @@ function(fm1_add_core id glue)
                 OUTPUT ${gen_headers} ${_outs}
                 ${_cmds}
                 WORKING_DIRECTORY ${groot}
-                DEPENDS ${gen_scripts}
+                DEPENDS ${gen_scripts} ${_cargo_deps}
                 COMMENT "${id}: generating the build/gen headers"
                 VERBATIM)
             add_custom_target(gen_${id} DEPENDS ${gen_headers} ${_outs})

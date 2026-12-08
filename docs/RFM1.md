@@ -14,6 +14,40 @@ licence, the source URL with its commit, authors), your credits, the licence tex
   `core-glue/common/README.md`, "Adding a core"). If FM1VST already builds your firmware, this is done.
 - [Emscripten](https://emscripten.org) (`emcc`, and its `emnm` and `wasm-opt`; tested with 6.0.13), CMake 3.22 or
   newer, and the Python 3 your generate step uses (Pillow and fontTools for the Felucca-family generators).
+- Only if your generate step runs a Rust host tool (below): Rust (`cargo`, any version your tool's `rust-version`
+  allows) on `PATH`, and network access for the first build.
+
+### A Rust host tool in the generate step
+
+The generate step (fm1_add_core's `GEN`) writes the headers your firmware compiles: by default your
+`tools/build.py generate()`, plus `EXTRA_GEN` command lines, all Python. If your release build makes some of its data
+with a Rust host tool of your own (a packer, a table or asset generator), the step can build and run it:
+
+```cmake
+fm1_add_core(<id> ${CMAKE_CURRENT_LIST_DIR}
+             SOURCE ${CMAKE_SOURCE_DIR}/cores/<Name> ...
+             GEN pack.bin pack_data.h                    # what the step writes into build/gen
+             CARGO host/Cargo.toml CARGO_PACKAGE my-pack CARGO_BIN my-pack
+             CARGO_RUN "games games/games.toml -o build/gen/pack.bin"
+             EXTRA_GEN "${CMAKE_CURRENT_LIST_DIR}/embed.py build/gen/pack.bin build/gen/pack_data.h")
+```
+
+- `CARGO` is your manifest (the package's, or the workspace's with `CARGO_PACKAGE`), relative to `SOURCE`.
+  `cargo build --locked --release --bin <CARGO_BIN>` builds it into the build tree (`<build>/cargo/<id>`: your
+  submodule's own `target/` stays empty), then the binary runs once per `CARGO_RUN` line (its arguments, parsed as a
+  shell would) in the firmware's folder (`GEN_ROOT`), its `build/gen` made first. The order: your Python `generate()` (only if there is a
+  `tools/build.py` or a `GEN_PYTHON`: with `CARGO` it is optional), the cargo build and runs, then `EXTRA_GEN`.
+- **A `Cargo.lock` is required**, beside the manifest or in a folder above it in your repository: `--locked` builds
+  exactly what it pins, so the .rfm1 is reproducible from your tag. Configure stops if there is none.
+- The first build fetches the crates (and any git dependencies, dev-dependencies too: cargo resolves the whole
+  lock) into cargo's cache, `~/.cargo`: it needs the network once. `-DFM1_CARGO_OFFLINE=ON` builds from the cache only.
+- No `cargo` on `PATH` (or at `-DFM1_CARGO=...`): configure warns and leaves that core out of the build (no core, no
+  .rfm1); every other core configures as before.
+- The tool runs on the build machine and only writes files: what it writes must be the same bytes on every run (no
+  dates, no paths). Its output usually reaches C through a small embed script in `EXTRA_GEN` (a binary file as a
+  `const uint8_t[]` header), as the fm1-zx glue does (`core-glue/fm1zx/`).
+- The step reruns when the submodule's commit, the manifest or the lock changes (cargo's own checks keep a rerun
+  cheap).
 
 ## Build one
 

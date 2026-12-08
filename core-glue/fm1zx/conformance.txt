@@ -1,0 +1,26 @@
+# FM-1 ZX 1.3.0: tests/core_conformance.cpp's script for this core (see its header for the directives)
+# the sound: the game picker is silent; Castaway (OCT+ twice, PLAY) plays its intro tune on the FM engines (D4, the
+# test's key, is SPACE there: the tune goes on)
+sound wait 1000
+sound btn OCT+ 60
+sound wait 240
+sound btn OCT+ 60
+sound wait 240
+sound btn PLAY 60
+sound wait 3000
+sound quit
+# the flash round trip: PLAY pauses the running game, which saves it (fmsave.c: 13 sectors at 0xEA000); after the
+# reboot the picker marks the saved game ("*Castaway"; checked with rfm1_run --flash-out / --flash-in)
+save wait 1000
+save btn OCT+ 60
+save wait 240
+save btn OCT+ 60
+save wait 240
+save btn PLAY 60
+save wait 4400
+save btn PLAY 60
+save wait 1000
+save quit
+saved wait 1500
+saved quit
+saved-lcd-differs
