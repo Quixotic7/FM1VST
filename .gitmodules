@@ -655,3 +655,18 @@
 [submodule "zp12"]
 	path = cores/zp12
 	url = https://github.com/zvenson/zp12
+[submodule "GARGOYLE"]
+	path = cores/GARGOYLE
+	url = https://github.com/swtdr34mz-afk/GARGOYLE
+[submodule "plissken"]
+	path = cores/plissken
+	url = https://github.com/dustekin/plissken
+[submodule "BBL-JAM-BOX"]
+	path = cores/BBL-JAM-BOX
+	url = https://github.com/UnkleBlairy/BBL-JAM-BOX
+[submodule "bgirl-fm1"]
+	path = cores/bgirl-fm1
+	url = https://github.com/track-forge/bgirl-fm1
+[submodule "ravefm2"]
+	path = cores/ravefm2
+	url = https://github.com/MorrisKraken/ravefm2
