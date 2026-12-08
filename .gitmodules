@@ -673,3 +673,6 @@
 [submodule "FM1_GTA"]
 	path = cores/FM1_GTA
 	url = https://github.com/mlwilki/FM1_GTA
+[submodule "FM1-Hero"]
+	path = cores/FM1-Hero
+	url = https://github.com/mlwilki/FM1-Hero
