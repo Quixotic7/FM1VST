@@ -17,6 +17,7 @@ fm1_add_core(tribe ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_tribe} UNIT core_tribe.c 
                            tribe_dsp_kicks.c tribe_tribe_engine.c tribe_tribe_mfx.c tribe_tribe_scatter.c
                            tribe_tribe_engines.c tribe_tribe_project.c tribe_tribe_store.c
              FAMILY plat LICENSE GPL-3.0-only
+             GATED "the 909 hi-hat, ride and crash samples are X0X's (ER-99 via 9W9), of unverified provenance: they may be TR-909 ROM recordings"
              CREDITS "TRIBE by apiel, a fork of X0X by Charles Vestal (Felucca by Leo Kuroshita of Hügelton Instruments).\nThe 909 from 9W9 (athousanddetails) after ER-99 (Matthew Cieplak), its cymbal samples from ER-99 via 9W9 (GPL-3.0). The 808 from 8W8 (athousanddetails). The ACID voice, the kicks and the scatter effects from zicBox (apiel).\nThe Barlow Semi Condensed and Terminus fonts, SIL OFL 1.1."
              GEN felucca_font.h x0x_drum_samples.h x0x_drum_tables.h PYTHON_NEEDS raqm
              VERSION ${_tribe_ver}
@@ -26,6 +27,7 @@ fm1_add_core(tribe ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_tribe} UNIT core_tribe.c 
 # the .rfm1 (cmake/FM1Rfm1.cmake: -DFM1_RFM1=ON; docs/RFM1.md). The licence texts: its GPL, its LICENSING.md and the
 # two fonts' OFL (Barlow, Terminus)
 fm1_add_rfm1(tribe AUTHORS "apiel"
+             HOSTED_DESPITE_GATE "X0X's 909 cymbal samples compiled in: built as the author ships it, hosted on RemoteFM1FW only, the owner's call of 2026-12-07"
              LICENSE_FILES "GPL-3.0-only ({name})=LICENSE" "LICENSING.md ({name})=LICENSING.md"
                            "OFL-1.1 (the Barlow font in {name})=assets/fonts/Barlow-OFL.txt"
                            "OFL-1.1 (the Terminus font in {name})=assets/fonts/Terminus-LICENSE.txt")

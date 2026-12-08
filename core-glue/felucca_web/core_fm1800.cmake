@@ -12,6 +12,7 @@ set(_p8 ${CMAKE_SOURCE_DIR}/cores/FM1-800)
 set(_p8_ver 0.12.5)
 fm1_add_core(fm1800 ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_p8} UNIT core_fm1800.c DESC core_fm1800_desc.c
              FAMILY felucca_web LICENSE GPL-3.0-only SUBMODULES_RECURSIVE
+             GATED "firmware/src/p800_data.h compiles in the Korg Poly-800's 64 factory programs (names and settings)"
              CREDITS "FM1-800 by morbious22, a fan-made tribute to the Korg Poly-800 (Korg and Poly-800 are Korg Inc.'s trademarks: not affiliated with or endorsed by Korg), built on Felucca by Leo Kuroshita (Hügelton Instruments), GPL-3.0-only. Felucca-Engines and the Fukiai icon font (Hügelton Instruments), MIT. felucca-bsp, MPL-2.0. DaisySP (Electrosmith, Emilie Gillet) and Rings (Emilie Gillet), MIT. msfa (Google Inc., Pascal Gauthier), Apache-2.0. Inter Tight font (The Inter Project Authors), SIL OFL 1.1. Samples in Felucca's sets: Versilian Studios VSCO-2 CE and VCSL (CC0 1.0). The full notices: CREDITS.md, LICENSING.md and LICENSES/ in the repository."
              GEN ui_fonts.h ui_icons.h ui_keycaps.h ui_palettes.h felucca_tables.h felucca_fm6.h felucca_samples.h
                  felucca_adpcm.h
@@ -27,6 +28,7 @@ fw_golden(fm1800 ${_p8} ../../core-glue/felucca_web/felucca_web_fm1800.c FELUCCA
 # FELUCCA_ADPCM 0), DotGothic16 (the browser page's labels) nor the JieLi SDK's Apache-2.0 (device packages only).
 # RUN_ARGS: none, the chord plays on the home screen (program A11).
 fm1_add_rfm1(fm1800 AUTHORS "morbious22"
+             HOSTED_DESPITE_GATE "the Korg Poly-800 factory programs compiled in: built as the author ships it, hosted on RemoteFM1FW only, the owner's call of 2026-12-07"
              LICENSE_FILES "GPL-3.0-only ({name})=LICENSE"
                            "LICENSING.md ({name})=LICENSING.md"
                            "CREDITS.md ({name})=CREDITS.md"

@@ -14,6 +14,7 @@ set(_fm1quest ${CMAKE_SOURCE_DIR}/cores/fm1-quest)
 set(_fm1quest_ver 43)
 fm1_add_core(fm1quest ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_fm1quest} UNIT core_fm1quest.c
              DESC core_fm1quest_desc.c FAMILY sloop LICENSE GPL-3.0-only
+             GATED "compiles in the Hügelton icon atlas (as SLOOP) and goblin sprites cut from Zneeke's itch.io goblin scout pack, which the repository does not license"
              CREDITS "FM1 Quest by Hericdk (https://fm1.quest, github.com/hericdk/fm1-quest): its author asks for this credit.\nBuilt on SLOOP by isod89, itself built on Felucca by Leo Kuroshita (Hugelton Instruments). sloop-web-emu by sabliran.\nGoblin sprites: Zneeke. Fonts: Pixelify Sans, Jacquarda Bastarda 9 and Terminus (SIL OFL 1.1). FM6: msfa (Google Inc., Pascal Gauthier), Apache-2.0. Samples: Versilian Studios VSCO-2 CE and VCSL, Sonic Pi, CC0."
              GEN felucca_drumkits.h felucca_fm6.h felucca_icons.h felucca_qfont.h felucca_qgames.h felucca_qgob.h
                  felucca_qmaga.h felucca_qrec.h felucca_qsprites.h felucca_qtitle.h felucca_qult.h felucca_samples.h
@@ -26,6 +27,7 @@ fm1_add_core(fm1quest ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_fm1quest} UNIT core_fm
 # fonts' OFL (Terminus; Pixelify Sans and Jacquarda Bastarda 9, baked by gen_quest_font.py: QUEST-FONTS.txt and the
 # licence text, licences/fm1quest/).
 fm1_add_rfm1(fm1quest AUTHORS "Hericdk" MEMORY_MIB 16
+             HOSTED_DESPITE_GATE "the Hügelton icon atlas and the itch.io sprites compiled in: built as the author ships it, hosted on RemoteFM1FW only, the owner's call of 2026-12-07"
              LICENSE_FILES "GPL-3.0-only ({name})=LICENSE"
                            "LICENSING.md ({name})=LICENSING.md"
                            "Apache-2.0 (msfa in {name})=${CMAKE_CURRENT_LIST_DIR}/licences/fm1quest/Apache-2.0.txt"
