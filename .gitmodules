@@ -625,3 +625,15 @@
 [submodule "stack-fm1-base"]
 	path = cores/stack-fm1-base
 	url = https://github.com/charlesvestal/fm1-base
+[submodule "fm1-gm"]
+	path = cores/fm1-gm
+	url = https://github.com/jartificer/fm1-gm
+[submodule "fm1-monk"]
+	path = cores/fm1-monk
+	url = https://github.com/charlesvestal/fm1-monk
+[submodule "fm1-tribe"]
+	path = cores/fm1-tribe
+	url = https://github.com/apiel/fm1-tribe
+[submodule "fumi-1"]
+	path = cores/fumi-1
+	url = https://github.com/cartesive/fumi-1
