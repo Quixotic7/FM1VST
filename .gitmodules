@@ -694,3 +694,9 @@
 [submodule "cores/JIANT-EAR"]
 	path = cores/JIANT-EAR
 	url = https://github.com/juanjiant-bit/JIANT
+[submodule "adrift"]
+	path = cores/adrift
+	url = https://github.com/romainguy/adrift.git
+[submodule "Hungry-Travis"]
+	path = cores/Hungry-Travis
+	url = https://github.com/adamcharleswilsonmusic-code/Hungry-Travis.git
