@@ -688,3 +688,6 @@
 [submodule "P-Vox"]
 	path = cores/P-Vox
 	url = https://github.com/HanzVolt/P-Vox
+[submodule "cores/JIANT-BYTE"]
+	path = cores/JIANT-BYTE
+	url = https://github.com/juanjiant-bit/JIANT-BYTE
