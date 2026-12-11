@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# COLLAPSE 0.5.0 (https://github.com/swtdr34mz-afk/COLLAPSE, tag v0.5.0 = 1e97b73; swtdr34mz's physics drum machine:
+# COLLAPSE 0.5.1 (https://github.com/swtdr34mz-afk/COLLAPSE, tag v0.5.1 = 63224dc; swtdr34mz's physics drum machine:
 # six instruments as masses on springs, where every hit pushes the web: MPL-2.0, on fm1-base and felucca-bsp, MPL-2.0,
 # its own submodules fm1-base = fm1-base @ b0c384b, fm1-base/bsp = felucca-bsp @ 7b77bfb): the fm1-base glue
 # (core-glue/fm1base/README.md) over the unmodified submodule. The app is the repository's root (app.c, app.h,
@@ -9,9 +9,9 @@
 # and fm1-base's own font set (barlow: the release workflow sets none): the fonts and the screen reader's words
 # (words.tsv); one Python expression, run in the repository's root. No samples. Not gated.
 set(_cl ${CMAKE_SOURCE_DIR}/cores/COLLAPSE)
-set(_cl_ver 0.5.0)
-# build.py --release 0.5.0 (the release workflow's, the tag): APP_VERSION the release in capitals; the package
-# identity fm1.toml's id_prefix (FM-1_579) + the major, minor and patch as two digits each: FM-1_579000500
+set(_cl_ver 0.5.1)
+# build.py --release 0.5.1 (the release workflow's, the tag): APP_VERSION the release in capitals; the package
+# identity fm1.toml's id_prefix (FM-1_579) + the major, minor and patch as two digits each: FM-1_579000501
 string(TOUPPER "${_cl_ver}" _cl_app_ver)
 string(REGEX MATCH "^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?" _m "${_cl_ver}")
 set(_cl_id "FM-1_579")

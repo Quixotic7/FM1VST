@@ -6,8 +6,8 @@
  * app_tick (APP_TICK: MIDI in, 1 kHz); no lib/touch.c. The engine (dsp/engine.c with body.c, web.c and the tables)
  * and the factory patterns (dsp/patterns.c) are fm1.toml's "o2" units. app_overload is never called: simulated time.
  *
- * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 0.5.0's: "0.5.0" and
- * FM-1_579000500 (fm1.toml id_prefix FM-1_579 + 00 05 00). core_collapse.cmake derives both from its VERSION. */
+ * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 0.5.1's: "0.5.1" and
+ * FM-1_579000501 (fm1.toml id_prefix FM-1_579 + 00 05 00). core_collapse.cmake derives both from its VERSION. */
 #define FM1B_CPU2 1                       /* fm1.toml cpu2 = true: the second core, simulated */
 #define FM1B_BACKUP 1                     /* fm1.toml backup = true */
 #define FM1CORE_SWA_OTA_C "../../cores/COLLAPSE/fm1-base/bsp/chip/ota.c"
