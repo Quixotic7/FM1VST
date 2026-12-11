@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The cursed os core (https://github.com/cursedsound-music/CS_FM1, tag v0.20.0 = d4415c3, the pinned, unmodified
+/* The cursed os core (https://github.com/cursedsound-music/CS_FM1, tag v0.21.0 = d1e4c21, the pinned, unmodified
  * submodule cores/CS_FM1): cursedsound's Elektron-style groovebox, a fork of JIANT FM V10.19 (itself a Felucca fork),
  * whose browser unit, web/emu/felucca_web.c (JIANT's, with cos.c and kits.c in it), is driven by the family's glue
  * (fw_core.h). After core_jiant.c, whose notes hold here too:
@@ -24,6 +24,15 @@
 #define FELUCCA_ID "FM-1_420"       /* tools/build.py cos_product(): cursed os's own identity since 0.18.5 */
 static void fm1core_csfm1_rd(void);
 #define FM1CORE_FW_AFTER_FRAME() fm1core_csfm1_rd()   /* (its knob row for the host, after each frame: below) */
+/* (0.21.0) editor.c hands each SysEx to the Screen Reader's ann_frame (announce.c) whenever ANN_NOW is defined, and
+ * cos.c defines ANN_NOW with its no-reader stubs in builds without announce.c (the browser unit: felucca.c includes it
+ * only with FELUCCA_OTA). Those stubs have no ann_frame: here it is, taking no frame (no reader in a core) */
+#include <stdint.h>
+static int ann_frame(const uint8_t *p, uint32_t n, uint32_t now)
+{
+    (void)p; (void)n; (void)now;
+    return 0;
+}
 #include "fw_core.h"
 
 /* cursed os (COS_SLIM: cos.c draws the whole screen): the four dials under every page (cos.c cos_scene's "dials:",

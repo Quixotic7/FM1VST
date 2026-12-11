@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Guru-600 1.6.0 (https://github.com/MarcGoudy/guru-600, tag v1.6.0 = 6d199a9): Marc Massé's Prophet-600 emulator
+# Guru-600 1.8.0 (https://github.com/MarcGoudy/guru-600, tag v1.8.0 = a846831): Marc Massé's Prophet-600 emulator
 # firmware on Felucca 1.6.1 (the repository's firmware/ folder; Felucca-Engines vendored there, no submodule). The
 # felucca_web family's core over the glue's felucca_web_guru.c (Felucca 1.6.1's browser unit with Guru-600's boot and
 # loop: Guru-600 ships none). Built as the release: felucca.c's default switches, identity FM-1_600600, FELUCCA_VERSION
@@ -10,10 +10,11 @@
 # p600fw v2022 collection (p600fw's GPL-3.0 only) and Surge XT factory sounds adapted (GPL-3.0). The splash and loader
 # lettering are rendered from MonRong (VN-Fonts 1994: free to copy and distribute, no fee, no modification).
 # Licences: GPL-3.0-only; Felucca-Engines, Fukiai, DaisySP, Rings MIT; msfa Apache-2.0; announce.c MPL-2.0; Inter Tight
-# OFL 1.1; VSCO-2 CE / VCSL CC0 1.0. Not the JieLi SDK's Apache-2.0 (device packages only) nor DotGothic16.
+# OFL 1.1; VSCO-2 CE / VCSL CC0 1.0. Not the JieLi SDK's Apache-2.0 (device packages only) nor DotGothic16, nor 1.7's
+# radio (firmware/radio/: Bluetooth MIDI, Wi-Fi, LINK; device only) nor m-bootloader (MIT, a package extra).
 include(${CMAKE_CURRENT_LIST_DIR}/fw_common.cmake)
 set(_guru600 ${CMAKE_SOURCE_DIR}/cores/guru-600)
-set(_guru600_ver 1.6.0)
+set(_guru600_ver 1.8.0)
 fm1_add_core(guru600 ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_guru600}/firmware UNIT core_guru600.c
              DESC core_guru600_desc.c FAMILY felucca_web LICENSE GPL-3.0-only
              GATED "compiles in the Prophet-600's 100 factory programs (Sequential Circuits, 1982, p600_bank.h, LICENSING.md: no licence of their own is stated)"

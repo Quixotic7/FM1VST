@@ -8,8 +8,9 @@
  * is Felucca 1.6.1's (hugelton/Felucca v1.6.1, web/emu/felucca_web.c), its paths pointed at cores/guru-600/firmware,
  * with Guru-600's changes to main.c's boot and loop carried over (marked "Guru-600"): the packed tables before
  * anything (fm1_cstart), p600_boot, the 2ND CORE mark, the 6.5 s animated splash, no banner after it, the controls'
- * fade-in, p600_store_poll. Not carried: SAVE held at power-on (RESET SOUNDS: no key can be held at the plugin's
- * power-on). The device's sources are unmodified; the comment below is Felucca's. */
+ * fade-in, p600_store_poll; 1.8's pattern pool, patterns and lists (pool.c, pattern.c, lists.c, lists_poll). Not
+ * here: 1.7's radio (Bluetooth MIDI, Wi-Fi, LINK: tests/radio_host.h's stand-ins) and its supply set-up. Not carried:
+ * SAVE held at power-on (RESET SOUNDS: no key can be held at the plugin's power-on). The device's sources are unmodified; the comment below is Felucca's. */
 /* Felucca in the browser: the firmware's sources, as the host tests build them (tests/hostsim.c: libc,
  * engines, voices, FX, sequencer; then the UI, main.c, storage and projects, in src/felucca.c's order),
  * compiled to WebAssembly and run in an AudioWorklet against a simulated FM-1:
@@ -42,6 +43,9 @@
 static uint8_t nor[0x100000];            /* the SPI NOR (erased: 0xFF) */
 #define SMP_USER_XIP(k) ((const uint8_t *)nor + SMP_USER_BASE + (k) * SMP_USER_SIZE)   /* eng_sample.c */
 #define main hostsim_main
+#define LISTS_REAL 1                     /* Guru-600 1.8: the real pattern pool, patterns and lists (felucca.c's), not
+                                          * hostsim.c's stand-ins; the radio: tests/radio_host.h's (no Bluetooth device,
+                                          * no network, LINK never joined), which hostsim.c includes */
 #include "../../cores/guru-600/firmware/tests/hostsim.c"
 #undef main
 
@@ -206,6 +210,14 @@ static int st_prog(uint32_t off, const void *src, uint32_t n)       /* NOR: a wr
     web_flash_writes++;
     return 0;
 }
+/* Guru-600 1.7 ota.c: ota_session erases the m-bootloader package it kept (fl_erase4k, hal/fm1_flash.h). No update runs
+ * in a core (sysex_ota.h: the identity only), but the call is compiled: the same erase on the NOR image */
+static int fl_erase4k(uint32_t off, uint32_t *took)
+{
+    if (took)
+        *took = 0;
+    return st_erase(off & ~4095u);
+}
 static uint32_t irq_save(void) { return 0; }
 static void irq_restore(uint32_t f) { (void)f; }
 static uint32_t fl_jedec_ram(void) { return 0x856014u; }             /* the FM-1's part (project.c) */
@@ -213,11 +225,14 @@ static void fl_plain_window_init(void) {}
 #define FL_FAR(fn) (fn)
 static uint32_t flash_jedec;             /* Guru-600 (Felucca 1.4.3's, storage_hw.c): the id read at boot (project.c), for ED_INFO */
 #include "../../cores/guru-600/firmware/firmware/src/storage.c"
+#include "../../cores/guru-600/firmware/firmware/src/pool.c"         /* Guru-600 1.8 felucca.c: the pattern pool's store */
 #if FELUCCA_P600
 #include "../../cores/guru-600/firmware/firmware/src/p600_store.c"   /* Guru-600 felucca.c: the imported programs, in flash */
 #endif
 #include "../../cores/guru-600/firmware/firmware/src/upreset.c"
 #include "../../cores/guru-600/firmware/firmware/src/project.c"
+#include "../../cores/guru-600/firmware/firmware/src/pattern.c"      /* Guru-600 1.8 felucca.c: a pattern and its record */
+#include "../../cores/guru-600/firmware/firmware/src/lists.c"        /* .. each track's list, the song, the switches */
 
 /* ------------------------------------------------- main.c and its HAL --- */
 #if FELUCCA_CPU2
@@ -265,6 +280,14 @@ static void cdc_task(void) {}
 #define usb_start() ((void)0)
 #define usb_retry(ms) ((void)(ms))
 #define usb_detach() ((void)0)
+/* Guru-600 1.7: main.c's radio (radio_guru.c: none here, as tests/radio_host.h) and fm1_cstart's supply set-up
+ * (hal/fm1_power.h: registers; fm1_cstart is never called here) */
+static void radio_poll(void) {}
+static uint32_t fm1_vdc14(void) { return 7u; }
+static void fm1_vdc14_raise(uint32_t level) { (void)level; }
+static uint32_t fm1_sysvdd(void) { return 15u; }
+static void fm1_sysvdd_raise(uint32_t level) { (void)level; }
+static int fm1_power_stock(void) { return 0; }
 #include "../../cores/guru-600/firmware/firmware/src/master.c"
 #include "../../cores/guru-600/firmware/firmware/src/main.c"
 #undef usb_poll
@@ -331,6 +354,7 @@ static void web_frame(void)
     felucca_dbg.ui_frames++;
     ui_input();
     settings_poll();
+    lists_poll();                         /* Guru-600 1.8 main.c: the song's next patterns, the waiting copies */
     autosave_poll();
 #if FELUCCA_P600
     p600_store_poll();                    /* Guru-600 main.c: the imported programs, stopped (p600_store.c) */
