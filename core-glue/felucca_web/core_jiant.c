@@ -24,4 +24,35 @@
 #define FM1CORE_FW_EDITOR_C "../../cores/JIANT/firmware/src/editor.c"   /* the web editor's SysEx */
 #define FM1CORE_FW_OTA_C "../../cores/JIANT/firmware/src/ota.c"         /* the M-UPGRADE identity */
 #define FELUCCA_ID "FM-1_909"       /* tools/build.py PRODUCT, JIANT's packages (the Hub's jiant V10.x) */
+/* The web editor's screen mirror (V10.8.x, editor_screen.c: 78 SCREEN, 79 SCREEN_DATA). On the device lcd.c sets
+ * SCR_HAS_LCD and hands each fill and strip it sends to scr_rows (SCR_TAP); the web unit's lcd_fill / lcd_blit draw
+ * into web_fb instead and have no tap, so without this SCREEN answers rc 1 and the editor offers no mirror. Here the
+ * mirror reads web_fb (RGB565 as the panel gets it, as SCR_TAP's strips are) after each host frame, through the
+ * firmware's own scr_rows (only the rows whose hash changed are sent), a band of rows at a time while the reply ring
+ * has room for a band's worst case: a full redraw (SCREEN 1) goes out over a few frames, never dropped as "nobody
+ * reads" (on the device the UI waits for the USB instead). */
+#include <stdint.h>
+#define SCR_HAS_LCD 1
+static uint8_t scr_on;
+static void scr_rows(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *px, uint32_t stride, uint32_t fill);
+static void fm1core_ji_mirror(void);
+#define FM1CORE_FW_AFTER_FRAME() fm1core_ji_mirror()
 #include "fw_core.h"
+
+#define FM1CORE_JI_BAND 4u                 /* rows per scr_rows call: 960 pixels, at most ~1100 packets of SysEx */
+#define FM1CORE_JI_BAND_PKTS 1200u
+static uint32_t fm1core_ji_scr_y;          /* the next band's first row */
+static void fm1core_ji_mirror(void)
+{
+    uint32_t k;
+    if (!scr_on) {
+        fm1core_ji_scr_y = 0;
+        return;
+    }
+    for (k = 0; k < 240u / FM1CORE_JI_BAND && scr_on; k++) {
+        if (FM1SX_OUT_PKTS - (fm1core_fw_sxo.w - fm1core_fw_sxo.r) < FM1CORE_JI_BAND_PKTS)
+            break;                         /* (the rest at the next frame, once the host has read the ring) */
+        scr_rows(0, fm1core_ji_scr_y, 240u, FM1CORE_JI_BAND, web_fb + fm1core_ji_scr_y * 240u, 240u, 0u);
+        fm1core_ji_scr_y = (fm1core_ji_scr_y + FM1CORE_JI_BAND) % 240u;
+    }
+}
