@@ -754,3 +754,15 @@
 [submodule "mc-1"]
 	path = cores/mc-1
 	url = https://github.com/dspaudio/mc-1
+[submodule "organvave"]
+	path = cores/organvave
+	url = https://github.com/ruppert/organvave
+[submodule "tastywaves"]
+	path = cores/tastywaves
+	url = https://github.com/marksweiss/tastywaves
+[submodule "xmod"]
+	path = cores/xmod
+	url = https://github.com/KotMorderca/XMOD
+[submodule "xmod-felucca"]
+	path = cores/xmod-felucca
+	url = https://github.com/hugelton/Felucca.git
