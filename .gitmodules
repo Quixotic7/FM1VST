@@ -700,3 +700,9 @@
 [submodule "SATIE-1"]
 	path = cores/SATIE-1
 	url = https://github.com/OCKM-STUDIO/SATIE-1
+[submodule "386-DX-FM1-KaraokeBot"]
+	path = cores/386-DX-FM1-KaraokeBot
+	url = https://github.com/seajaysec/386-DX-FM1-KaraokeBot
+[submodule "espeak-ng"]
+	path = cores/espeak-ng
+	url = https://github.com/espeak-ng/espeak-ng
