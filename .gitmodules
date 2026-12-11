@@ -697,3 +697,6 @@
 [submodule "Anemoia"]
 	path = cores/Anemoia
 	url = https://github.com/HijolGit/Anemoia
+[submodule "Arcturus-S6"]
+	path = cores/Arcturus-S6
+	url = https://github.com/zeptosecond-dsp/Arcturus-S6
