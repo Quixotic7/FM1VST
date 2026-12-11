@@ -697,3 +697,6 @@
 [submodule "skiff-atlatl"]
 	path = cores/skiff-atlatl
 	url = https://github.com/LIkst4/skiff-atlatl
+[submodule "Araminta"]
+	path = cores/Araminta
+	url = https://github.com/Wulgaren/Araminta
