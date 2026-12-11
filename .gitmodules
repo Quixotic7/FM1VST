@@ -700,3 +700,6 @@
 [submodule "fm1-gio"]
 	path = cores/fm1-gio
 	url = https://github.com/GuinanNo1/fm1-gio
+[submodule "FM1-Animatek"]
+	path = cores/FM1-Animatek
+	url = https://github.com/animatek/FM1-Animatek
