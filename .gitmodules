@@ -700,3 +700,6 @@
 [submodule "Araminta"]
 	path = cores/Araminta
 	url = https://github.com/Wulgaren/Araminta
+[submodule "switchblade"]
+	path = cores/switchblade
+	url = https://github.com/OllieNicklinUK/switchblade
