@@ -691,3 +691,6 @@
 [submodule "cores/JIANT-BYTE"]
 	path = cores/JIANT-BYTE
 	url = https://github.com/juanjiant-bit/JIANT-BYTE
+[submodule "cores/JIANT-EAR"]
+	path = cores/JIANT-EAR
+	url = https://github.com/juanjiant-bit/JIANT
