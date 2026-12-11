@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Mutable Dreams 2.4 (https://github.com/kidbee85-beep/mutable-dreams, tag v2.4 = ad083fd; GPL-3.0-only as a combined
+# Mutable Dreams 2.5 (https://github.com/kidbee85-beep/mutable-dreams, tag v2.5 = 473862a; GPL-3.0-only as a combined
 # distribution: the app MIT and GPL-3.0-only, Plaits / Rings / Elements / stmlib MIT (Emilie Gillet), fm1-base and
 # felucca-bsp MPL-2.0, vendored in the repository, no submodules): the fm1-base glue (core-glue/fm1base/README.md)
 # over the unmodified submodule. The C side (app/app.c with the platform) is the unit (core_mutabledreams.c); the
@@ -17,11 +17,11 @@
 # GRIDS (2.4, app/dsp/grids_map.h: Mutable Instruments' Grids drum map) is GPL-3.0-or-later. fm1.toml
 # usb_audio_channels = 8: the stems beside the mix, given to hosts as more output channels (aout1, as LOOM-8's).
 set(_md ${CMAKE_SOURCE_DIR}/cores/mutable-dreams)
-set(_md_ver 2.4)
-# the release's identity and version (RELEASE-BUILD-2.4.json: identity FM-1_710020400; BUILDING-2.4.md:
-# build.py --release 2.4.0, fm1.toml id_prefix FM-1_710 + 02 04 00)
-set(_md_app_ver 2.4.0)
-set(_md_id FM-1_710020400)
+set(_md_ver 2.5)
+# the release's identity and version (RELEASE-BUILD-2.4.json: identity FM-1_710020500; BUILDING-2.4.md:
+# build.py --release 2.5.0, fm1.toml id_prefix FM-1_710 + 02 04 00)
+set(_md_app_ver 2.5.0)
+set(_md_id FM-1_710020500)
 # fm1.toml usb_audio_channels (build.py opt_flags: FM1B_UAC_CH, the o2 units' too)
 file(STRINGS ${_md}/app/fm1.toml _md_uac REGEX "^usb_audio_channels *=")
 string(REGEX MATCH "[0-9]+" _md_uac_ch "${_md_uac}")

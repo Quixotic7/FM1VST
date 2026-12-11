@@ -14,8 +14,8 @@
  * (app/dsp/dreams.cpp on Plaits, Rings, Elements and stmlib) is C++, its own units (core_mutabledreams.cmake, fm1.toml
  * "o2").
  *
- * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 2.4.0's: "2.4.0" and
- * FM-1_710020400 (fm1.toml id_prefix FM-1_710 + 02 04 00; RELEASE-BUILD-2.4.json), from core_mutabledreams.cmake.
+ * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 2.5.0's: "2.5.0" and
+ * FM-1_710020500 (fm1.toml id_prefix FM-1_710 + 02 04 00; RELEASE-BUILD-2.4.json), from core_mutabledreams.cmake.
  *
  * THE SECOND CORE (2.4, fm1.toml cpu2 = true: the ordered mix and the SATIN / SPECTRAL sources as jobs, cpu2_mix.c) is
  * not built: app.h turns it on for a device build (MD_MIX_DEVICE, MD_SOURCE_MIX_PIPELINE, MD_STACK_PROBE) and this unit
