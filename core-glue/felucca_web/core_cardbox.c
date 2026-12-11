@@ -23,7 +23,8 @@
  *
  * The HAL's stand-ins: MASTER is the panel's, the battery reads 700 (tests/host_platform.h's) and USB is up, so the
  * screen shows a charging battery, as a unit on a computer's USB does. Not here: the update itself and UBOOT over
- * USB (ignored), the boot guard, the crash screen, TRS MIDI IN, the CPU meter (no clock inside the ISR: 0).
+ * USB (ignored), the boot guard, the crash screen, TRS MIDI IN, the CPU meter (no clock inside the ISR: 0),
+ * Bluetooth MIDI and the USB MIDI host (0.5: they switch on and find nothing).
  *
  * Statics here are cb_-prefixed where the firmware has no name for them (it is in this unit). */
 #include <stdio.h>
@@ -75,6 +76,12 @@ static void fm1_led_key(uint32_t id, int on)
     if (id < sizeof cb_led)
         cb_led[id] = (uint8_t)(on != 0);
 }
+static uint8_t cb_glow[41];               /* the dim glow by key id (KEY LIGHT, 0.5: fm1_led_key_dim); a lit key wins */
+static void fm1_led_key_dim(uint32_t id, int on)
+{
+    if (id < sizeof cb_glow)
+        cb_glow[id] = (uint8_t)(on != 0);
+}
 enum { FM1_ADC_BATT = 3, FM1_ADC_MASTER = 4 };   /* (hal/fm1_adc.h's channels) */
 static int32_t cb_master_adc = 700;
 static int32_t fm1_adc_read(uint32_t ch) { return ch == FM1_ADC_MASTER ? cb_master_adc : 700; }
@@ -108,6 +115,27 @@ static void lcd_wake_now(void) {}
 /* ------------------------------------------------------------ USB-MIDI --- */
 static void fm1_delay_ms(uint32_t ms) { (void)ms; }
 #include "../../cores/cardbox/firmware/src/usb.c"   /* (its SIE driver is never called: the MIDI rings and parser) */
+/* Bluetooth MIDI and the USB MIDI host (0.5: platform.h's bt_* and uhost_*, ble.c and uhost.c on the device). No radio
+ * and no USB host in a core: BLUETOOTH and USB HOST switch on, a scan finds nothing and no controller arrives (as
+ * tests/host_platform.h's simulation with no devices); MIDI stays the host's USB-MIDI */
+static uint8_t cb_bt_on, cb_uh_on;
+static void bt_enable(int on) { cb_bt_on = (uint8_t)(on != 0); bt_skipped = 0; }
+static int bt_state(void) { return cb_bt_on ? BT_ON : BT_OFF; }
+static int bt_computer(void) { return 0; }
+static void bt_scan(int on) { (void)on; }
+static int bt_found(int i, char *name) { (void)i; (void)name; return 0; }
+static int bt_connect(int i) { (void)i; return -1; }
+static void bt_disconnect(void) {}
+static int bt_device(void) { return BT_DEV_IDLE; }
+static int bt_device_failed(void) { return 0; }
+static int bt_device_needs_pairing(void) { return 0; }
+static const char *bt_device_name(void) { return ""; }
+static void bt_midi_out(uint32_t pkt) { (void)pkt; }
+static void uhost_enable(int on) { cb_uh_on = (uint8_t)(on != 0); }
+static int uhost_state(void) { return cb_uh_on ? UHOST_WAITING : UHOST_OFF; }
+static int uhost_computer(void) { return !cb_uh_on && usb.config; }
+static const char *uhost_name(void) { return ""; }
+static int uhost_news(void) { return UHOST_NEWS_NONE; }
 #include "../../cores/cardbox/firmware/src/midi.c"
 
 /* ----------------------------------------------------------- the sound --- */
@@ -226,7 +254,8 @@ static void cb_out(void)
     for (c = 0; c < FM1_NCOL; c++)
         for (l = 0; l < FM1P_NLINE; l++) {
             const int32_t id = FM1_KEYMAP[l + 1u][c];
-            p->led[c][l] = id >= 0 && id < 41 && cb_led[id] ? FM1P_LED_LIT : FM1P_LED_OFF;
+            p->led[c][l] = id < 0 || id >= 41 ? FM1P_LED_OFF : cb_led[id] ? FM1P_LED_LIT
+                         : cb_glow[id] ? FM1P_LED_DIM : FM1P_LED_OFF;
         }
     p->led_play_green = p->led[8][0];
     fm1p_lcd_out(p, cb_fb, cb_draws);
