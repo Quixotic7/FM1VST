@@ -706,3 +706,6 @@
 [submodule "fm1-gator"]
 	path = cores/fm1-gator
 	url = https://github.com/npi3pak/fm1-gator
+[submodule "chimes"]
+	path = cores/chimes
+	url = https://github.com/adamcharleswilsonmusic-code/chimes
