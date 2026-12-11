@@ -700,3 +700,12 @@
 [submodule "Hungry-Travis"]
 	path = cores/Hungry-Travis
 	url = https://github.com/adamcharleswilsonmusic-code/Hungry-Travis.git
+[submodule "fm1-aisling"]
+	path = cores/fm1-aisling
+	url = https://github.com/stephencummins/fm1-aisling
+[submodule "Trumpagotchi"]
+	path = cores/Trumpagotchi
+	url = https://github.com/adamcharleswilsonmusic-code/Trumpagotchi
+[submodule "fm1-xchord"]
+	path = cores/fm1-xchord
+	url = https://github.com/xrcstrecords/fm1-xchord
