@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The TOMBA core: TOMBA-1 1.2.2 by pourover (https://github.com/pour-over/tomba-fm1, the pinned, unmodified submodule
- * cores/tomba-fm1, MPL-2.0, with its own submodules base = fm1-base @ c8e0599 and base/bsp = felucca-bsp @ 18eadad,
+/* The TOMBA core: TOMBA-1 1.3.1 by pourover (https://github.com/pour-over/tomba-fm1, the pinned, unmodified submodule
+ * cores/tomba-fm1, MPL-2.0, with its own submodules base = fm1-base @ 04fc883 and base/bsp = felucca-bsp @ eb05b1c,
  * MPL-2.0) built as one unit with the fm1-base glue (core-glue/fm1base/README.md). Its fm1-base is SY1's and CHOPPAH's
- * (c8e0599 + 18eadad): this unit follows core_choppah.c (felucca-bsp's chip/ota.c on its own hooks, no backup.c, no
+ * (c8e0599 + 18eadad; 1.3.1's fm1-base adds the MKE-P37 board, FM1B_SMK, off here): this unit follows core_choppah.c (felucca-bsp's chip/ota.c on its own hooks, no backup.c, no
  * second core, no resource region) with lib/touch.c's host part (APP_TOUCH) as core_sy1.c and btdev.c (APP_BTDEV: GLO's
  * Bluetooth MIDI devices, on radio_none.c: none found) as core_chimeravocal.c. The include list follows fm1-base's
  * device unity build (base/device/unity.c) with the hardware left out: plat.h, the app's header, gfx.c, fm1-base's
@@ -15,17 +15,16 @@
  * THE RADIO: fm1.toml has ble = true on fm1-base's own stack, with ble_central (GLO: the FM-1 connects out to a
  * Bluetooth MIDI device) and bt_audio (SEL: the sound to Bluetooth headphones or a speaker, A2DP). As in every fm1base
  * core there is no radio here (radio_none.c: FM1B_BLE 0, FM1B_BT_AUDIO 0, so app.c's GLO and SEL do nothing, as its own
- * `if (FM1B_BLE)` / `if (FM1B_BT_AUDIO)` say). app.c still calls plat_bta_* (bt_own_audio.c's on the device, the
- * simulator's stand-in with bt_audio_sim): the core answers them as a radio that is off (below: state OFF, nothing found
- * or remembered, never streaming), so SEL's list never opens.
+ * `if (FM1B_BLE)` / `if (FM1B_BT_AUDIO)` say). app.c still calls plat_bta_* (bt_own_audio.c's on the device): from 1.3.1 fm1-base's
+ * radio_none.c answers them itself (ble_none.c: a radio that is off), so SEL's list never opens.
  *
  * THE SPEAKER: app.c gives the FM-1's speaker a 200 Hz highpass while nothing is in the headphone jack; under
  * __EMSCRIPTEN__ (the author's browser emulator) it is always off: "the computer's own speakers or headphones, a line".
  * A plugin's output is that line: app.c is compiled with __EMSCRIPTEN__ (emcc's own in the .rfm1; defined here around
  * app.c for the native build), as core_echofield.c does, so both builds take the emulator's path.
  *
- * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 1.2.2's: "1.2.2" and
- * FM-1_71010202 (fm1.toml id_prefix FM-1_71 + 01 02 02); core_tomba.cmake derives both from its VERSION.
+ * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 1.3.1's: "1.3.1" and
+ * FM-1_71010301 (fm1.toml id_prefix FM-1_71 + 01 03 01); core_tomba.cmake derives both from its VERSION.
  * Left out, as in every core: the splash (plat_glue.h starts the UI at power-on). USB audio's extra channels
  * (usb_audio_channels = 4: channels 3-4 are silent on the device too; app.c reads plat_usb_ch only to know a computer
  * records, which the emulator's path never asks).
@@ -134,45 +133,8 @@ static uint8_t sx_busy;
 #undef so_r
 #include "btdev.c"                        /* (APP_BTDEV: GLO's Bluetooth MIDI devices; no Bluetooth here, none found) */
 
-/* Bluetooth audio (plat.h plat_bta_*, bt_own_audio.c's on the device): no radio here, so a radio that is off. Nothing
- * is found or remembered, nothing connects, the render never goes to a device (plat_bta_streams 0) */
-void plat_bta_on(int on) { (void)on; }
-void plat_bta_scan(int on) { (void)on; }
-int plat_bta_found(int i, char *name)
-{
-    (void)i;
-    if (name)
-        name[0] = 0;
-    return 0;
-}
-int plat_bta_known(int i, char *name)
-{
-    (void)i;
-    if (name)
-        name[0] = 0;
-    return 0;
-}
-void plat_bta_pick(int i) { (void)i; }
-int plat_bta_reconnect(int i)
-{
-    (void)i;
-    return -1;
-}
-void plat_bta_forget(int i) { (void)i; }
-void plat_bta_hangup(void) {}
-int plat_bta_state(void) { return PLAT_BTA_OFF; }
-void plat_bta_output(int to_device) { (void)to_device; }
-int plat_bta_out_device(void) { return 0; }
-int plat_bta_lost(void) { return PLAT_BTA_LOST_NONE; }
-int plat_bta_timed_out(void) { return 0; }
-int32_t plat_bta_latency_us(void) { return -1; }
-uint32_t plat_bta_mem_bytes(void) { return 0; }
-int plat_bta_mem(void *p)
-{
-    (void)p;
-    return -1;
-}
-int plat_bta_streams(void) { return 0; }
+/* Bluetooth audio (plat.h plat_bta_*): from 1.3.1 radio_none.c's own (fm1-base's ble_none.c: a radio that is off,
+ * nothing found or remembered, never streaming), as on the device */
 
 #ifdef APP_TOUCH
 #define PLAT_HOST 1                       /* lib/touch.c's host part: app_host_key / app_host_tick (the readings) */
