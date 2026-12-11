@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Sillage 3.8.0 (https://github.com/lelacnoir-lab/Sillage, tag v3.8.0 = 57a5e4b): T-TAURI's eight-track groovebox, a fork
+# Sillage 3.9.1 (https://github.com/lelacnoir-lab/Sillage, tag v3.9.1 = 2cbbc24): T-TAURI's eight-track groovebox, a fork
 # of Skiff (illuminus5) on Felucca. The felucca_web family's core (fw_core.h over the firmware's own
 # web/emu/felucca_web.c, unmodified, plus chain_simple.c: core_sillage.c), modelled on core_skiff, the FM-1 board.
 # Built as the release (recompiler-fm1.sh, BUILDING.md): from the "verified generated headers" the author commits
@@ -14,7 +14,7 @@
 # five WAVETABLE banks are generated from formulas (tools/gen_sillage_wave.py).
 include(${CMAKE_CURRENT_LIST_DIR}/fw_common.cmake)
 set(_sillage ${CMAKE_SOURCE_DIR}/cores/Sillage)
-set(_sillage_ver 3.8.0)
+set(_sillage_ver 3.9.1)
 fm1_add_core(sillage ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_sillage} UNIT core_sillage.c
              DESC core_sillage_desc.c FAMILY felucca_web LICENSE GPL-3.0-only
              CREDITS "Sillage by T-TAURI (lelacnoir-lab), a fork of Skiff by illuminus5, a fork of Felucca by Leo Kuroshita (Hügelton Instruments), GPL-3.0-only. DRUM-X from JIANT FM (juanjiant-bit, GPL-3.0). DaisySP and Rings (Electrosmith, Emilie Gillet), MIT. msfa (Google Inc., Pascal Gauthier), Apache-2.0. Fonts: Barlow Condensed (SIL OFL 1.1), the Fukiai icon font (MIT). Samples: VSCO-2 CE and VCSL, and the Studio Dry kit from Virtuosity Drums (Versilian Studios and Karoryfer Samples), CC0 1.0. SLICE's BREAK and FUNK loops are AI-generated: cut from drum takes made with the YuE2 music model by Multimodal Art Projection (m-a-p), published under YuE2's permission for creators to distribute its output (assets/breaks/ATTRIBUTION.txt). Its own licensing notes:"
