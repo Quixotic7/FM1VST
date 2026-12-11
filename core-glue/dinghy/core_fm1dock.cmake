@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# fm1-dock 1.1.0 (https://github.com/joakimeriksson/fm1-dock, tag v1.1.0 = 6cc3f05): Joakim Eriksson's module host,
+# fm1-dock 1.1.2 (https://github.com/joakimeriksson/fm1-dock, tag v1.1.2 = 04d94f9): Joakim Eriksson's module host,
 # the Standard package (fm1-dock-1.1.0.fwsc: tools/build.py PACKAGE cs1, scintilla, obervave, and the built-in sine).
 # The Dinghy family glue (core-glue/dinghy/) over the unmodified submodule cores/fm1-dock (shared with the sid core,
 # which takes reSID from it: modules/sid/resid is the same at v0.7.1, v1.0.1 and v1.1.0). See core_fm1dock.c for what is the
@@ -16,10 +16,10 @@
 # the same way (configure fails if the lines are not found). The fixed-point Scintilla engine's units -O2, its app
 # -Os, as module.cfg says.
 # No generate step: firmware/gen and the modules' tables are committed (NO_GEN). Version: the release tag's (build.py
-# --release 1.1.0: APP_VER), APP_BUILD and the identity FM-1_921 in core_fm1dock.c.
+# --release 1.1.2: APP_VER), APP_BUILD and the identity FM-1_921 in core_fm1dock.c.
 include(${CMAKE_CURRENT_LIST_DIR}/dinghy.cmake)
 set(_dock ${CMAKE_SOURCE_DIR}/cores/fm1-dock)
-set(_dock_ver 1.1.0)
+set(_dock_ver 1.1.2)
 if(NOT EXISTS ${_dock}/firmware/src/dock.c)
     message(FATAL_ERROR "fm1dock core: ${_dock} is empty: run git submodule update --init cores/fm1-dock")
 endif()

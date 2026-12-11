@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The fm1dock core: fm1-dock 1.1.0 (https://github.com/joakimeriksson/fm1-dock, the pinned, unmodified submodule
+/* The fm1dock core: fm1-dock 1.1.2 (https://github.com/joakimeriksson/fm1-dock, the pinned, unmodified submodule
  * cores/fm1-dock; Joakim Eriksson's module host on Dinghy's platform), its release package fm1-dock-1.1.0.fwsc (the
  * Standard dock: tools/build.py PACKAGE, CS-1, SCINTILLA and OBERVAVE in the image's slots, the sine built in).
  *
@@ -42,7 +42,7 @@
 #define DINGHY_HOST 1
 #include "dinghy_pre.h"
 
-/* tools/build.py --release 1.1.0 (the release workflow): APP_VER "1.1.0" (version.h: FM1CORE_VERSION), APP_BUILD the
+/* tools/build.py --release 1.1.2 (the release workflow): APP_VER "1.1.2" (version.h: FM1CORE_VERSION), APP_BUILD the
  * source's short hash, the package identity PRODUCT */
 #define APP_BUILD "6cc3f05"
 #define FELUCCA_ID "FM-1_921"
