@@ -697,3 +697,6 @@
 [submodule "fm1-min1"]
 	path = cores/fm1-min1
 	url = https://github.com/Reytian/fm1-min1
+[submodule "SATIE-1"]
+	path = cores/SATIE-1
+	url = https://github.com/OCKM-STUDIO/SATIE-1
