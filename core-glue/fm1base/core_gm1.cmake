@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# GM-1 0.6 (https://github.com/Bat51/gm-1, tag v0.6 = cda08af; Laurent Massy's General MIDI sound module: GPL-3.0-only
+# GM-1 0.6.1 (https://github.com/Bat51/gm-1, tag v0.6.1 = 3826849; Laurent Massy's General MIDI sound module: GPL-3.0-only
 # with MPL-2.0 parts from fm1-ctl, Sonivox EAS Apache-2.0, on fm1-base and felucca-bsp, MPL-2.0, its own submodules
 # base = fm1-base @ c8e0599, base/bsp = felucca-bsp @ 18eadad): the fm1-base glue (core-glue/fm1base/README.md) over
 # the unmodified submodule, from TOMBA's (core_tomba.c: the same c8e0599 + 18eadad) with backup.c and the resource
@@ -20,9 +20,9 @@
 # commercial included) and FluidR3_GM (Frank Wen, MIT) by the author's tools/sf2_to_eas.py (THIRD-PARTY-NOTICES.md).
 # Not gated.
 set(_gm1 ${CMAKE_SOURCE_DIR}/cores/gm-1)
-set(_gm1_ver 0.6)
-# build.py --release 0.6 (the release's gm1-0.6.fwsc): APP_VERSION the release in capitals; the package identity
-# fm1.toml's id_prefix (FM-1_79) + the major, minor and patch as two digits each: FM-1_79000600
+set(_gm1_ver 0.6.1)
+# build.py --release 0.6.1 (the release's gm1-0.6.fwsc): APP_VERSION the release in capitals; the package identity
+# fm1.toml's id_prefix (FM-1_79) + the major, minor and patch as two digits each: FM-1_79000601
 string(TOUPPER "${_gm1_ver}" _gm1_app_ver)
 string(REGEX MATCH "^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?" _m "${_gm1_ver}")
 set(_gm1_id "FM-1_79")

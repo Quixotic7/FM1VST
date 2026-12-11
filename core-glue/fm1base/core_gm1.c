@@ -28,8 +28,8 @@
  * bytes in the same order first, then hands the packet to plat_glue.h's (renamed fm1core_gm1_pl_midi_in). APP_SYSEX's
  * app_sysex takes no frame (GM-1's own says so: it is there for plat_usb_session).
  *
- * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 0.6's (the release's
- * gm1-0.6.fwsc): "0.6" and FM-1_79000600 (fm1.toml id_prefix FM-1_79 + 00 06 00); core_gm1.cmake derives both.
+ * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 0.6.1's (the release's
+ * gm1-0.6.fwsc): "0.6.1" and FM-1_79000601 (fm1.toml id_prefix FM-1_79 + 00 06 00); core_gm1.cmake derives both.
  *
  * What differs from the device:
  *   - no radio (Bluetooth MIDI on fm1-base's own stack is not built, as in every fm1base core: REC held changes the
