@@ -739,3 +739,18 @@
 [submodule "aurora-fm1-grimm"]
 	path = cores/aurora-fm1-grimm
 	url = https://github.com/GRiMMBIENT/grimm
+[submodule "fm1-min1"]
+	path = cores/fm1-min1
+	url = https://github.com/Reytian/fm1-min1
+[submodule "SATIE-1"]
+	path = cores/SATIE-1
+	url = https://github.com/OCKM-STUDIO/SATIE-1
+[submodule "386-DX-FM1-KaraokeBot"]
+	path = cores/386-DX-FM1-KaraokeBot
+	url = https://github.com/seajaysec/386-DX-FM1-KaraokeBot
+[submodule "espeak-ng"]
+	path = cores/espeak-ng
+	url = https://github.com/espeak-ng/espeak-ng
+[submodule "mc-1"]
+	path = cores/mc-1
+	url = https://github.com/dspaudio/mc-1
