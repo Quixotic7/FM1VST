@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# PERILCROSSER 1.0.0 (https://github.com/PerilCrosser/perilcrosser-fm1, tag v1.0.0 = 8a0913e; PerilCrosser's piano
+# PERILCROSSER 1.1.0 (https://github.com/PerilCrosser/perilcrosser-fm1, tag v1.1.0 = 6ee8c65; PerilCrosser's piano
 # fingering practice: scales, arpeggios and left-hand progressions on a scrolling staff, Scale Flow, Chord ID, a judge
 # and a metronome: MPL-2.0, its staff glyphs drawn from Bravura (SIL OFL 1.1), on fm1-base and felucca-bsp, MPL-2.0,
 # its own submodules base = fm1-base @ b7043f9, base/bsp = felucca-bsp @ 773b0b9): the fm1-base glue
@@ -12,12 +12,12 @@
 # generate() with the globals its main() sets from the app's directory (APP, CONF from app/fm1.toml, GEN =
 # app/build/gen): the fonts (fm1-base's Barlow Semi Condensed) and the screen reader's words; one Python expression,
 # run in app/ (GEN_ROOT). The staff glyphs, the splash and the mark (app/gen/*.h) are committed upstream.
-# The release is the full build (release.yml: ./build.sh --release 1.0.0, Bluetooth MIDI on, ble_central); here
+# The release is the full build (release.yml: ./build.sh --release 1.1.0, Bluetooth MIDI on, ble_central); here
 # without the radio (radio_none.c), as every fm1base core: the Bluetooth keyboard page finds no devices. Not gated.
 set(_pc ${CMAKE_SOURCE_DIR}/cores/perilcrosser-fm1)
-set(_pc_ver 1.0.0)
-# build.py --release 1.0.0: APP_VERSION "1.0.0" (app.h says the same), the identity fm1.toml's id_prefix FM-1_70 + the
-# major, minor and patch as two digits each: FM-1_70010000
+set(_pc_ver 1.1.0)
+# build.py --release 1.1.0: APP_VERSION "1.1.0" (app.h says the same), the identity fm1.toml's id_prefix FM-1_70 + the
+# major, minor and patch as two digits each: FM-1_70010100
 string(TOUPPER "${_pc_ver}" _pc_app_ver)
 string(REGEX MATCH "^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?" _m "${_pc_ver}")
 set(_pc_id "FM-1_70")

@@ -11,8 +11,8 @@
  * tables, the staff, the drills, Scale Flow and Chord ID it includes, on the device's paths: PLAT_HOST off, which only
  * drops the host simulator's own commands and checks). The voice (app/voice.c, fm1.toml "o2") is its own unit.
  *
- * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 1.0.0's: "1.0.0" and
- * FM-1_70010000 (fm1.toml id_prefix FM-1_70 + 01 00 00), from core_perilcrosser.cmake.
+ * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 1.1.0's: "1.1.0" and
+ * FM-1_70010100 (fm1.toml id_prefix FM-1_70 + 01 00 00), from core_perilcrosser.cmake.
  * Left out, as in every core: the splash (APP_SPLASH: the owner's compass; plat_glue.h starts the UI at power-on, and
  * app_ui_init, which leaves the boot picture to the platform, paints over nothing), Bluetooth (the release is built
  * with ble and ble_central: here none, so the Bluetooth page's scan finds no keyboard), the render's own time.
