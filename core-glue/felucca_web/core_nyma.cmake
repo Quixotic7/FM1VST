@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# NYMA 2.0.1 (https://github.com/Tentacletunes/nyma, tag v2.0.1 = 275b80f): Tentacle's four-voice drone synthesizer on
+# NYMA 2.1 (https://github.com/Tentacletunes/nyma, tag v2.1 = f8b496e): Tentacle's four-voice drone synthesizer on
 # felucca-bsp. Not a Felucca and no web/emu/felucca_web.c (its web player is the chip emulator): core_nyma.c compiles the
 # device's own unit, firmware/src/nyma.c, unmodified, with its hardware headers read as tentacle_hal.h
 # (tentacle.cmake's -ivfsoverlay) and its main on a coroutine (tentacle_glue.h).
@@ -11,7 +11,7 @@
 include(${CMAKE_CURRENT_LIST_DIR}/fw_common.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/tentacle.cmake)
 set(_nyma ${CMAKE_SOURCE_DIR}/cores/nyma)
-set(_nyma_ver 2.0.1)
+set(_nyma_ver 2.1)
 tentacle_vfs(nyma ${_nyma})
 fm1_add_core(nyma ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_nyma} UNIT core_nyma.c
              DESC core_nyma_desc.c FAMILY felucca_web LICENSE GPL-3.0-only
