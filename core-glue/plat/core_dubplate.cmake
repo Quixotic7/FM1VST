@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# DUBPLATE 0.9.1 by Kyle Werle (https://github.com/KyleWerle/DUBPLATE, tag v0.9.1 = 46f8c60): a dubstep groovebox, a
+# DUBPLATE 0.9.1 by Kyle Werle (https://github.com/KyleWerle/DUBPLATE, tag v0.9.3 = 660f008): a dubstep groovebox, a
 # fork of DARK-1 (Polystellarflow), itself of PERF-1 (deamonSLINKY), HYP-1 (RedtailWorks) and AMB-1 (Charles
 # Vestal), on the plat layout. The plat glue (core-glue/plat/README.md) over the unmodified submodule, from PERF-1's
 # glue; the instrument (dsp/amb.c with the FM6 engine and DUBPLATE's sections) its own unit, as the firmware builds
