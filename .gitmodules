@@ -697,3 +697,6 @@
 [submodule "fm1-aisling"]
 	path = cores/fm1-aisling
 	url = https://github.com/stephencummins/fm1-aisling
+[submodule "Trumpagotchi"]
+	path = cores/Trumpagotchi
+	url = https://github.com/adamcharleswilsonmusic-code/Trumpagotchi
