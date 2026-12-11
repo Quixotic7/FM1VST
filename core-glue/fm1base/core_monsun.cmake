@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# MONSUN 0.2.3 (https://github.com/swtdr34mz-afk/MONSUN, tag v0.2.3 = 9ee7541; swtdr34mz's monophonic synth with three
+# MONSUN 0.2.4 (https://github.com/swtdr34mz-afk/MONSUN, tag v0.2.4 = dc5eb71; swtdr34mz's monophonic synth with three
 # modulators, three effect blocks, a step sequencer and a groove: MPL-2.0, all its sounds synthesized, on fm1-base and
 # felucca-bsp, MPL-2.0, its own submodules fm1-base = fm1-base @ 2bb8e74, fm1-base/bsp = felucca-bsp @ 2bd9dbe): the
 # fm1-base glue (core-glue/fm1base/README.md, swtdr_unit.h) over the unmodified submodule; the app is the repository's
@@ -7,9 +7,9 @@
 # GEN = build/gen), run in the root with X0X_FONTSET=terminus, as the release workflow (.github/workflows/build.yml)
 # sets it: the Terminus pixel fonts, not fm1-base's default Barlow. The sound core is fm1.toml's o2 unit. Not gated.
 set(_mns ${CMAKE_SOURCE_DIR}/cores/monsun)
-set(_mns_ver 0.2.3)
-# build.py --release 0.2.3 (the workflow: the tag without its v): APP_VERSION the release in capitals; the package
-# identity fm1.toml's id_prefix (FM-1_591) + the major, minor and patch as two digits each: FM-1_591000203
+set(_mns_ver 0.2.4)
+# build.py --release 0.2.4 (the workflow: the tag without its v): APP_VERSION the release in capitals; the package
+# identity fm1.toml's id_prefix (FM-1_591) + the major, minor and patch as two digits each: FM-1_591000204
 string(TOUPPER "${_mns_ver}" _mns_app_ver)
 string(REGEX MATCH "^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?" _m "${_mns_ver}")
 set(_mns_id "FM-1_591")

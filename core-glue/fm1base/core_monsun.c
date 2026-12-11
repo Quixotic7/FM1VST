@@ -5,7 +5,7 @@
  * device, the managers' SysEx). fm1.toml has no backup, no second core and no tick; the keys have velocity (APP_TOUCH),
  * the block is 128 frames. The sound core is its own unit (dsp/monsun_core.c, fm1.toml o2). Its ECO mode (the voice
  * without oversampling after a second over 88 % load) never starts here: plat_cpu_pct is 0 in simulated time.
- * APP_VERSION and FELUCCA_ID are build.py --release 0.2.3's: "0.2.3" and FM-1_591000203 (core_monsun.cmake). */
+ * APP_VERSION and FELUCCA_ID are build.py --release 0.2.4's: "0.2.4" and FM-1_591000204 (core_monsun.cmake). */
 #define SWTDR_OTA_C "../../cores/monsun/fm1-base/bsp/chip/ota.c"
 #define FM1B_BACKUP 0                     /* (fm1.toml has no backup) */
 #include "swtdr_unit.h"
