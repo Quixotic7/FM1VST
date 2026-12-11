@@ -33,7 +33,7 @@
  *                  mailbox, usb_poll moves them into the firmware's rings as EP1 would (its own flow control: SysEx held
  *                  while a frame waits), SysEx frames to the main loop's host_poll: the editor's protocol (proto.c,
  *                  F0 7D 4D 31 ..: HELLO -> INFO, the patch upload, STORE, the bank) and the M-UPGRADE handshake (ota.c:
- *                  the identity FM-1_7013700); midi_out_take reads the mailbox's out ring (SysEx first, never split)
+ *                  the identity FM-1_7014101); midi_out_take reads the mailbox's out ring (SysEx first, never split)
  *   updates        the update key (F0 22 24 35 7F F7, usb.ota_req) and the UBOOT key (F0 22 24 35 7D F7, usb.uboot_req)
  *                  are cleared after each interrupt: no update and no chip boot inside a core. An installer gets the
  *                  identity, then no session
@@ -77,6 +77,48 @@
 #define isr_alnk0 fm1core_mt_isr_alnk0
 #define isr_timer5 fm1core_mt_isr_timer5
 
+/* Bluetooth MIDI (1.38+, midi_ble.c: GLO > SYSTEM 3/4 BLUETOOTH, FM-1 LINK): no radio in a core. The stack (ble/) is
+ * compiled as the firmware has it, on the build's own driver (ble_stack.c FELUCCA_BLE_HW, core_matryoshka.cmake): the
+ * driver below, a radio that never starts, sends or hears anything. So the WL82 driver (ble_hw_wl82.c) and its HAL
+ * (hal/fm1_ble.h, fm1_ble_rf.h, fm1_rf_cal.h: the chip's registers and its interrupt entries) are not compiled, and
+ * the names midi_ble.c reads from them are here: the start-up's breadcrumb, steps and counters (all 0), the radio
+ * section's table pointers (ble_tables sets them as on the device; nothing runs them), the calibration's state
+ * (never measured). BLUETOOTH ON arms this driver and stays silent: no device ever sees a Matryoshka */
+struct ble_rf_trims;                      /* (ble/ble_vm.h's) */
+#define BLE_RF_NFIELDS 52u                /* (hal/fm1_ble_rf.h's: the radio section's lengths ble_tables checks) */
+#define BLE_RF_NADDR 43u
+#define BLE_RF_NAGC 128u
+static const uint8_t *ble_rf_prog, *ble_rf_fields;
+static uint32_t ble_rf_prog_n;
+static const uint32_t *ble_rf_addr, *ble_rf_agc;
+enum {
+    FM1_BLE_STEP_NONE, FM1_BLE_STEP_SET_ON, FM1_BLE_STEP_STACK_INIT, FM1_BLE_STEP_RF_INIT, FM1_BLE_STEP_BB_INIT,
+    FM1_BLE_STEP_STARTED, FM1_BLE_STEP_ENABLE, FM1_BLE_STEP_LINK_STOP, FM1_BLE_STEP_LINK_OPEN, FM1_BLE_STEP_ADV_PROG,
+    FM1_BLE_STEP_ADV_STARTED, FM1_BLE_STEP_IRQS_ON, FM1_BLE_STEP_RUNNING, FM1_BLE_STEP_SET_OFF
+};
+static struct { uint32_t now, irqs, prev; } fm1_ble_bc;   /* (a power-on: no previous run's breadcrumb) */
+#define fm1_ble_crumb_irqs fm1_ble_bc.irqs
+static void fm1_ble_step(uint32_t step) { fm1_ble_bc.now = 0xB1000000u | (step & 0xFFu) << 16; }
+static void fm1_ble_crumb_boot(void) { fm1_ble_bc.prev = 0; }
+static void fm1_ble_irqs_hold(int hold) { (void)hold; }
+static struct { uint32_t ops, sections, bbp_timeouts, spi_timeouts; } fm1_ble_rf_stat;
+static uint8_t fm1_rf_cal_on, fm1_rfc_scanned, fm1_rfc_trimmed;
+static int fm1_rfc_scan_rc, fm1_rfc_trim_rc;
+static struct {
+    uint8_t mid, mid_found, bank121, txlo_i, txlo_q;
+    uint32_t us_scan, us_total, to_filter, to_dem, bbp_timeouts, dem_reads;
+} fm1_rfc;
+static struct { uint32_t events, rx, rx_repeat, rx_error, tx, acked, connects, late_instant, isr_max_ticks; } ble_hw_stat;
+static struct {                           /* (ble_hw_wl82.c's driver state, as DIAG 217 / 219 read it: all 0) */
+    uint8_t state;
+    uint32_t scan_evts, sc_req, sc_rsp_req, sc_rsp, sc_bad, sc_bad_rsp, bo_upper, bo_max;
+} drv;
+static void ble_hw_wl82_attach(void) {}   /* (the vectors: none) */
+static void ble_hw_wl82_start(const struct ble_rf_trims *t) { (void)t; }
+#if !FELUCCA_UAC
+static struct { uint8_t alt, flowing; } uac;   /* (no USB audio here: midi_ble.c's quiet test sees no stream) */
+#endif
+
 #define memset fm1core_mt_memset          /* libc.c's freestanding three (as firmware/test/ui_preview.c builds them) */
 #define memcpy fm1core_mt_memcpy
 #define memcmp fm1core_mt_memcmp
@@ -86,6 +128,38 @@
 #undef memcmp
 
 #include "exit_end.h"
+
+/* the Bluetooth driver (ble/ble_hw.h, FELUCCA_BLE_HW): a radio that never starts. Nothing is sent or heard, so the
+ * link layer's callbacks (ble_ll_hw_*) are never called */
+static void ble_hw_adv_start(const struct ble_hw_adv *a) { (void)a; }
+static void ble_hw_adv_stop(void) {}
+static void ble_hw_conn_start(const struct ble_hw_conn *c) { (void)c; }
+static void ble_hw_conn_stop(void) {}
+static void ble_hw_conn_update(const struct ble_hw_conn_upd *u) { (void)u; }
+static void ble_hw_chmap_update(const uint8_t chm[5], uint16_t instant) { (void)chm; (void)instant; }
+static void ble_hw_set_lengths(uint8_t max_tx, uint8_t max_rx) { (void)max_tx; (void)max_rx; }
+static void ble_hw_tx_kick(void) {}
+static void ble_hw_tx_load(void) {}
+static void ble_hw_scan_start(const struct ble_hw_scan *s) { (void)s; }
+static void ble_hw_scan_stop(void) {}
+static void ble_hw_init_start(const struct ble_hw_init *i) { (void)i; }
+static void ble_hw_init_stop(void) {}
+static uint8_t ble_hw_addr(uint8_t addr[6])  /* the address midi_ble.c made from the flash's ID, random static */
+{
+    memcpy(addr, ble_addr, 6);
+    return 1;
+}
+static uint32_t ble_hw_time_us(void) { return fm1core_mt_t4 / FM1_TICKS_PER_US; }
+static void ble_hw_rand(uint8_t *out, uint8_t n)
+{
+    static uint32_t x = 0x2545F491u;
+    while (n--) {
+        x ^= x << 13;
+        x ^= x >> 17;
+        x ^= x << 5;
+        *out++ = (uint8_t)x;
+    }
+}
 
 uint32_t fm1core_mt_data_start[1], fm1core_mt_data_end[1], fm1core_mt_data_load[1], fm1core_mt_bss_start[1],
     fm1core_mt_bss_end[1], fm1core_mt_pool_start[1], fm1core_mt_pool_end[1], fm1core_mt_rt_start[1],
@@ -130,9 +204,7 @@ static void fm1core_mt_main(void *arg)
 {
     (void)arg;
     /* fm1_cstart's records of a power-on (the rest of it is the chip's: clocks, the vectors, the RAM's copies) */
-    bootguard.magic = BOOTGUARD_MAGIC;
-    bootguard.failed = 0;
-    bootguard.pending = 1;
+    bg_put(&bootguard, 0, 1);             /* (1.41: the sealed record, bootguard.h: 0 failed, this boot pending) */
     diag.magic = DIAG_MAGIC;
     diag.n = 0;
     fm1_main(0);
