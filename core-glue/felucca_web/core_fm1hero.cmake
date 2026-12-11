@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# FM1-Hero 0.1.4 (https://github.com/mlwilki/FM1-Hero, tag v0.1.4 = 523e653): mlwilki's falling-note MIDI piano trainer
+# FM1-Hero 0.2 (https://github.com/mlwilki/FM1-Hero, tag v0.2 = e690122): mlwilki's falling-note MIDI piano trainer
 # and rhythm game on a 6-voice 2-op FM synth, on foma (konsumer/foma, Felucca's platform). Not Felucca's
 # web/emu/felucca_web.c (FM1-Hero has none, so not fw_core.h either): foma's own browser emulator, platform/web.c (fm1.h's
 # API over a simulated FM-1), unmodified, driven by core_fm1hero.c as web/worklet.js drives it (cmake/FM1Cores.cmake
@@ -16,7 +16,7 @@
 # Undertale) and two Five Nights at Freddy's songs (songs.h BUILTIN_SONGS). Hosted on RemoteFM1FW only, the owner's call
 # of 2026-12-07: a gated core builds only with -DFM1_PUBLIC_BUILD=OFF.
 set(_hero ${CMAKE_SOURCE_DIR}/cores/FM1-Hero)
-set(_hero_ver 0.1.4)
+set(_hero_ver 0.2)
 fm1_add_core(fm1hero ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_hero} UNIT core_fm1hero.c
              DESC core_fm1hero_desc.c FAMILY felucca_web LICENSE GPL-3.0-only
              GATED "compiles in transcriptions of Toby Fox's Megalovania (Undertale) and two Five Nights at Freddy's songs among its built-in songs (src/songs.h)"
@@ -25,7 +25,7 @@ fm1_add_core(fm1hero ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_hero} UNIT core_fm1hero
              NO_GEN
              VERSION ${_hero_ver}
              INCLUDES ${_hero}/src ${_hero}/platform ${_hero}/platform/hal ${_hero}/platform/src ${_hero}/platform/gen
-             DEFINES APP_NAME="FM1-HERO" APP_VER="0.1.4" FELUCCA_ID="FM-1_281"
+             DEFINES APP_NAME="FM1-HERO" APP_VER="0.2" FELUCCA_ID="FM-1_281"
                      FOMA_USB_AUDIO=1 FOMA_TRS_MIDI=1 FOMA_MIDI_CLOCK=1 FOMA_BLUETOOTH=0 FOMA_MVAVE=0)
 # the .rfm1 (cmake/FM1Rfm1.cmake: -DFM1_RFM1=ON; docs/RFM1.md). The licence texts: what is compiled in, the GPL
 # (FM1-Hero, foma, Felucca's platform parts), LICENSING.md (who wrote what), the Terminus font's OFL
