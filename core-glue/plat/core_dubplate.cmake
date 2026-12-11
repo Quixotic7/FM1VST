@@ -1,17 +1,19 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# DUBPLATE 0.9.1 by Kyle Werle (https://github.com/KyleWerle/DUBPLATE, tag v0.9.3 = 660f008): a dubstep groovebox, a
+# DUBPLATE 0.9.3 by Kyle Werle (https://github.com/KyleWerle/DUBPLATE, tag v0.9.3 = 660f008): a dubstep groovebox, a
 # fork of DARK-1 (Polystellarflow), itself of PERF-1 (deamonSLINKY), HYP-1 (RedtailWorks) and AMB-1 (Charles
 # Vestal), on the plat layout. The plat glue (core-glue/plat/README.md) over the unmodified submodule, from PERF-1's
 # glue; the instrument (dsp/amb.c with the FM6 engine and DUBPLATE's sections) its own unit, as the firmware builds
 # it. Generate: tools/build.py generate() writes felucca_font.h (gen_font.py: DUBPLATE's own BDF faces,
 # assets/fonts/dp-*.bdf); the styles (dsp/dk_styles.h), the voices (fm6_dark.h), the scenes and the boot card are
-# committed headers. The version: app.h's EN_VERSION, which tools/build.py --release 0.9.1 passes as the same string.
+# committed headers. The version: the release's, which tools/build.py --release 0.9.3 passes as EN_VERSION (app.h's
+# own default, for a build without --release, is still "0.9.1" at v0.9.3, so it is not read from there).
 set(_dubplate ${CMAKE_SOURCE_DIR}/cores/DUBPLATE)
+set(_dubplate_ver 0.9.3)
 fm1_add_core(dubplate ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_dubplate} UNIT core_dubplate.c DESC core_dubplate_desc.c
              EXTRA_SOURCES dubplate_amb.c
              FAMILY plat LICENSE GPL-3.0-only
              GEN felucca_font.h
-             VERSION_FILE firmware/src/app/app.h VERSION_REGEX "#define EN_VERSION \"([^\"]+)\""
+             VERSION ${_dubplate_ver}
              FLAGS -ffp-contract=off
              CREDITS "DUBPLATE by Kyle Werle, a fork of DARK-1 by Polystellarflow, of PERF-1 by deamonSLINKY, of HYP-1 by RedtailWorks and of AMB-1 by Charles Vestal, on Felucca's platform layer (Leo Kuroshita, Hugelton Instruments) through X0X and FoMni. The FM6 engine from Melodee by Kerem Kilic (Ellic Studio), after Dexed (Pascal Gauthier) on MSFA (Raph Levien, Google, Apache-2.0). DARK-1's FM voices (original patch data). Dattorro's plate reverb from FoMni. DUBPLATE's styles, pieces, sections, screens, scenes and typeface are its own. GPL-3.0-only."
              INCLUDES ${_dubplate}/firmware/src/dsp ${_dubplate}/firmware/src/app)
