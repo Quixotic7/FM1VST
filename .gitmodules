@@ -796,3 +796,6 @@
 [submodule "chimes"]
 	path = cores/chimes
 	url = https://github.com/adamcharleswilsonmusic-code/chimes
+[submodule "bb1-firmware"]
+	path = cores/bb1-firmware
+	url = https://github.com/TexasRADIO/bb1-firmware
