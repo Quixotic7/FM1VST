@@ -27,7 +27,7 @@
  *     clock and transport to seq_clock_in     stamped with the render clock as it arrives; nothing else is played (the
  *                                             device takes notes only from a hosted grid)
  *   usb.c + ota.c (FELUCCA_OTA 1)          the M-UPGRADE identity: the bsp's own ota.c on common/sysex_ota.h,
- *                                           FELUCCA_ID FM-1_97010404 (tools/build.py --release 1.4.4)
+ *                                           FELUCCA_ID FM-1_97020101 (tools/build.py --release 2.1.1)
  *
  * Not here (hardware): USB audio and its STEMS stream (the engine still keeps the stems apart in that mode), the USB
  * host (SETUP > USB GRID: Launchpad, monome; the port reports none), the screen mirror over USB (FELUCCA_MIRROR, the
@@ -53,9 +53,9 @@
 #include "pl_port.h"
 
 #ifndef PL_VERSION
-#define PL_VERSION "1.4.4"                /* (firmware/playloop/playloop.c; tools/build.py --release) */
+#define PL_VERSION "2.1.1"                /* (firmware/playloop/playloop.c; tools/build.py --release) */
 #endif
-#define FELUCCA_ID "FM-1_97010404"        /* tools/build.py --release 1.4.4: FM-1_970 + 1, 04, 04 */
+#define FELUCCA_ID "FM-1_97020101"        /* tools/build.py --release 2.1.1: FM-1_970 + 1, 04, 04 */
 
 /* ---------------------------------------------------- the M-UPGRADE identity --- */
 static fm1sx_in_t fm1core_pl_sxi;

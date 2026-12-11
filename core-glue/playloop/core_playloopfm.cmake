@@ -1,17 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# PlayLoop FM 1.4.4 (https://github.com/PerplexOn/playloop-fm, tag v1.4.4 = 7d306f1; GPL-3.0-only), Perplex On's port of
+# PlayLoop FM 2.1.1 (https://github.com/PerplexOn/playloop-fm, tag v2.1.1 = c497134; GPL-3.0-only), Perplex On's port of
 # their Playdate drum machine PlayLoop: its own glue family (core-glue/playloop/) over the unmodified submodule. Not a
 # Felucca fork (no felucca.c, no plat.h, no web/emu/felucca_web.c): a portable application (app/*.c, pl_platform.h)
 # and a device adapter on felucca-bsp (firmware/playloop/fm1_main.c); its browser build (web/emu.c) is the app with
 # stubs. The unit (core_playloopfm.c) redoes the device adapter's work on the ABI; the app's thirteen files are their
 # own units, as tools/build.py (and web/build.sh) build them. Nothing generated: the Roobert table
-# (app/pl_font_roobert.h) is committed (NO_GEN). The version and identity are tools/build.py --release 1.4.4's
-# (the release workflow): PL_VERSION "1.4.4", FM-1_97010404.
+# (app/pl_font_roobert.h) is committed (NO_GEN). The version and identity are tools/build.py --release 2.1.1's
+# (the release workflow): PL_VERSION "2.1.1", FM-1_97020101.
 # Compiled in: no samples (the 48 factory sounds are synth settings transcribed from PlayLoop's main.lua, by the same
 # author); Roobert 10 Bold (Panic Inc., from the Playdate SDK, CC BY 4.0, unmodified, rasterised); the bsp's ota.c
 # (Leo Kuroshita, MPL-2.0) for the M-UPGRADE identity.
 set(_pl ${CMAKE_SOURCE_DIR}/cores/playloop-fm)
-set(_pl_ver 1.4.4)
+set(_pl_ver 2.1.1)
 set(_pl_app_rel ../../cores/playloop-fm/app)
 set(_pl_app pl_engine.c pl_gfx.c pl_data.c pl_rand.c pl_seq.c pl_lab.c pl_undo.c pl_store.c pl_ui.c pl_draw.c
             pl_splash.c pl_grid.c pl_main.c)
