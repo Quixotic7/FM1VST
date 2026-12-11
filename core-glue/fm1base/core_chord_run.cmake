@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# CHORD RUN 2.6 (https://github.com/swtdr34mz-afk/CHORD_RUN, tag v2.6 = 5b6573b; swtdr34mz's one-finger chord player
+# CHORD RUN 2.7.0 (https://github.com/swtdr34mz-afk/CHORD_RUN, tag v2.7.0 = e0d0a0d; swtdr34mz's one-finger chord player
 # with a melody voice, drums, a looper and a runner, based on Blop / OSR-1 by Obsimo: GPL-3.0-only, on fm1-base and
 # felucca-bsp, MPL-2.0, its own submodules fm1-base = fm1-base @ 7932dff, fm1-base/bsp = felucca-bsp @ f869dfa): the
 # fm1-base glue (core-glue/fm1base/README.md, swtdr_unit.h) over the unmodified submodule. The app is the repository's
@@ -10,9 +10,9 @@
 # tools/make_piano.py (CREDITS.md). 13 sounds are settings after DRIFT's factory presets (Fabian Freitag,
 # GPL-3.0-only, on Felucca-Engines, Leo Kuroshita, MIT: chord_run_mit.txt).
 set(_crn ${CMAKE_SOURCE_DIR}/cores/chord-run)
-set(_crn_ver 2.6)
-# build.py --release 2.6 (the workflow: the tag without its v): APP_VERSION the release in capitals; the package
-# identity fm1.toml's id_prefix (FM-1_571) + the major, minor and patch as two digits each: FM-1_571020600
+set(_crn_ver 2.7.0)
+# build.py --release 2.7.0 (the workflow: the tag without its v): APP_VERSION the release in capitals; the package
+# identity fm1.toml's id_prefix (FM-1_571) + the major, minor and patch as two digits each: FM-1_571020700
 string(TOUPPER "${_crn_ver}" _crn_app_ver)
 string(REGEX MATCH "^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?" _m "${_crn_ver}")
 set(_crn_id "FM-1_571")

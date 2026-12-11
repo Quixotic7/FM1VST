@@ -7,7 +7,7 @@
  * velocity. The engine is one o2 unit (dsp/engine.c). The grand piano is built in (plat_res over fm1_res_data.h): on
  * the device the installer writes it to 0x97000 after the firmware; here it is always there, and the region's
  * transfer (fm1-base's res.c) is not built.
- * APP_VERSION and FELUCCA_ID are build.py --release 2.6's: "2.6" and FM-1_571020600 (core_chord_run.cmake). */
+ * APP_VERSION and FELUCCA_ID are build.py --release 2.7.0's: "2.7.0" and FM-1_571020700 (core_chord_run.cmake). */
 #define SWTDR_OTA_C "../../cores/chord-run/fm1-base/bsp/chip/ota.c"
 #define FM1B_BACKUP 1                     /* fm1.toml backup = true */
 #define FM1B_RES 1                        /* fm1.toml resources = "res/piano.bin" */
