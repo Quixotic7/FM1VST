@@ -700,3 +700,6 @@
 [submodule "mino-lab"]
 	path = cores/mino-lab
 	url = https://github.com/salamattder/mino-lab
+[submodule "Helios"]
+	path = cores/Helios
+	url = https://github.com/starmojo/Helios
