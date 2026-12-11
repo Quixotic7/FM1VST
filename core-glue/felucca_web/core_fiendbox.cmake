@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# FIENDBOX 0.5 (https://github.com/emilystgeist/fiendbox, tag fiendbox-v0.5 = 0fdd617): bemily's demon synth, a fork of
+# FIENDBOX 0.8 (https://github.com/emilystgeist/fiendbox, tag fiendbox-v0.8 = 4b5e814): bemily's demon synth, a fork of
 # GHOULBOX (Felucca 1.4.1) with ideas and code from JIANT FM. The felucca_web family's core (fw_core.h over the
 # firmware's own web/emu/felucca_web.c, unmodified), modelled on core_ghoulbox. As the device build (build_device.sh):
 # FELUCCA_SLICE 0; FELUCCA_VERSION its felucca.c's "v1.4.1" (no --release; HOME held > ABOUT shows 0.5).
@@ -10,7 +10,7 @@
 # page's DotGothic16, FLAC / MP3 encoders, nor the fonts in the tree the build does not use (Inter Tight, Pirata One).
 include(${CMAKE_CURRENT_LIST_DIR}/fw_common.cmake)
 set(_fiendbox ${CMAKE_SOURCE_DIR}/cores/fiendbox)
-set(_fiendbox_ver 0.5)
+set(_fiendbox_ver 0.8)
 fm1_add_core(fiendbox ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_fiendbox}
              UNIT core_fiendbox.c DESC core_fiendbox_desc.c FAMILY felucca_web LICENSE GPL-3.0-only
              CREDITS "FIENDBOX by bemily (emilystgeist), a fork of GHOULBOX by Jason Persinger, a fork of Felucca 1.4.1 by Leo Kuroshita (Hügelton Instruments), with the familiars' drawing adapted from JIANT FM by Juan Ignacio Antonucci, all GPL-3.0. Its own licensing notes:"
