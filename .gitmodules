@@ -700,3 +700,9 @@
 [submodule "tastywaves"]
 	path = cores/tastywaves
 	url = https://github.com/marksweiss/tastywaves
+[submodule "xmod"]
+	path = cores/xmod
+	url = https://github.com/KotMorderca/XMOD
+[submodule "xmod-felucca"]
+	path = cores/xmod-felucca
+	url = https://github.com/hugelton/Felucca.git
