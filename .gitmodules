@@ -706,3 +706,6 @@
 [submodule "BEETLE"]
 	path = cores/BEETLE
 	url = https://github.com/SikkenWorks/BEETLE
+[submodule "kitten-rack"]
+	path = cores/kitten-rack
+	url = https://github.com/BlackKittenDevices/kitten-rack
