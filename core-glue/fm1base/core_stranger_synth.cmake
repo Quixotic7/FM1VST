@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# STRANGER SYNTH 0.9.0 (https://github.com/swtdr34mz-afk/STRANGER_SYNTH, tag v0.9.0 = 356356c; swtdr34mz's performance
+# STRANGER SYNTH 0.10.1 (https://github.com/swtdr34mz-afk/STRANGER_SYNTH, tag v0.10.1 = e82a660; swtdr34mz's performance
 # synth after the 80s film scores, with an arpeggiator, a heartbeat, tape effects and a drawn night town: MPL-2.0, all
 # its sounds synthesized, on fm1-base and felucca-bsp, MPL-2.0, its own submodules fm1-base = fm1-base @ b0c384b,
 # fm1-base/bsp = felucca-bsp @ 7b77bfb): the fm1-base glue (core-glue/fm1base/README.md, swtdr_unit.h) over the
@@ -8,9 +8,9 @@
 # the release workflow (.github/workflows/build.yml) sets it: the Terminus pixel fonts, not fm1-base's default Barlow.
 # The sound engine is fm1.toml's o2 units. Not gated.
 set(_sts ${CMAKE_SOURCE_DIR}/cores/stranger-synth)
-set(_sts_ver 0.9.0)
-# build.py --release 0.9.0 (the workflow: the tag without its v): APP_VERSION the release in capitals; the package
-# identity fm1.toml's id_prefix (FM-1_576) + the major, minor and patch as two digits each: FM-1_576000900
+set(_sts_ver 0.10.1)
+# build.py --release 0.10.1 (the workflow: the tag without its v): APP_VERSION the release in capitals; the package
+# identity fm1.toml's id_prefix (FM-1_576) + the major, minor and patch as two digits each: FM-1_576001001
 string(TOUPPER "${_sts_ver}" _sts_app_ver)
 string(REGEX MATCH "^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?" _m "${_sts_ver}")
 set(_sts_id "FM-1_576")

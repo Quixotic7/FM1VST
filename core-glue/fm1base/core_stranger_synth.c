@@ -7,7 +7,7 @@
  * (gfx2.c, film.c, scenes.c); the engine is one o2 unit (dsp/engine.c). Its LINK (SAVE: the USB port as a MIDI host
  * for a second FM-1, fm1.toml usb_host) is not built: the port stays a device, LINK says LOOKING and finds nothing
  * (plat_usb_host_state USBH_OFF); MIDI clock and a kick (channel 10, note 36) still come in from the host.
- * APP_VERSION and FELUCCA_ID are build.py --release 0.9.0's: "0.9.0" and FM-1_576000900 (core_stranger_synth.cmake). */
+ * APP_VERSION and FELUCCA_ID are build.py --release 0.10.1's: "0.10.1" and FM-1_576001001 (core_stranger_synth.cmake). */
 #define SWTDR_OTA_C "../../cores/stranger-synth/fm1-base/bsp/chip/ota.c"
 #define FM1B_BACKUP 1                     /* fm1.toml backup = true */
 #define FM1B_CPU2 1                       /* fm1.toml cpu2 = true */
