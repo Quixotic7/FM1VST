@@ -18,7 +18,7 @@
 # whose names (86 of 288) match the Access Virus factory ROM program names that the same repository's web app carries
 # (src/data/virusRomPack.ts, "Auto-extracted Access Virus B & C ROM SysEx banks").
 set(_sf ${CMAKE_SOURCE_DIR}/cores/starfish)
-set(_sf_ver dev+5a19ebb)
+set(_sf_ver latest)
 set(_sfb ${CMAKE_SOURCE_DIR}/cores/starfish-fm1-base)
 if(NOT EXISTS ${_sfb}/tools/build.py OR NOT EXISTS ${_sfb}/bsp/chip/ota.c)
     execute_process(COMMAND git -C ${CMAKE_SOURCE_DIR} -c protocol.file.allow=always submodule update --init --recursive
