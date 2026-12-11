@@ -19,7 +19,7 @@
  *                   DAC's 24 bits: >> 8 here
  *   the flash       the NOR image with the driver's write regions: fl_jedec is the P25Q80 (0x856014), which main.c
  *                   takes (its saves are on). SAVE writes 0xE5000 / 0xE6000 at once, with the erase's silence
- *   SysEx           each frame waits for the loop's ota_service (the identity FM-1_2090038, app_id.h). The update and
+ *   SysEx           each frame waits for the loop's ota_service (the identity FM-1_2090041, app_id.h). The update and
  *                   the update mode are never asked for (usb.ota_req, usb.uboot_req stay 0). BOURDON plays no MIDI
  *   the rest        the watchdog, interrupts, guards, the backlight, the crash record (none) and the serial port (no
  *                   one listens): nothing */
@@ -45,6 +45,8 @@ static void fm1_enter_uboot(void) {}
 static void fm1_enter_update(const uint8_t *parm) { (void)parm; }
 static void fm1_irq_init(void) {}
 static void fm1_irq_enable_all(void) {}
+static void fm1_irq_off(void) {}          /* (0.41's stage_take: the audio never interrupts the loop here) */
+static void fm1_irq_on(void) {}
 static void fm1_guard_enable(uint32_t what) { (void)what; }
 static void fm1_guard_lock_top(void) {}
 static void fm1_timer5_ack(void) {}
