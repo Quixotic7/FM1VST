@@ -700,3 +700,6 @@
 [submodule "Arcturus-S6"]
 	path = cores/Arcturus-S6
 	url = https://github.com/zeptosecond-dsp/Arcturus-S6
+[submodule "setBfree-fm1"]
+	path = cores/setBfree-fm1
+	url = https://github.com/R-Jeb/setBfree-fm1
