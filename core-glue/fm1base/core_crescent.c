@@ -32,8 +32,8 @@
  * without it), the update loader's theme (fm1.toml loader_theme: the loader is not built), the device's RAM layout,
  * input rate and render-aside (ram_layout, input_hz, audio_aside: the host's clock and memory).
  *
- * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 0.9.0's: "0.9.0" and
- * FM-1_37000900 (fm1.toml id_prefix FM-1_37 + 00 09 00, as the release notes say); core_crescent.cmake derives both.
+ * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 1.1.0's: "1.1.0" and
+ * FM-1_37010100 (fm1.toml id_prefix FM-1_37 + 00 09 00, as the release notes say); core_crescent.cmake derives both.
  *
  * THE MANAGERS (core-glue/plat/plat_sx.h): fm1-base's main loop (device/main_fm1.c fm1_main) gives each SysEx frame to
  * the screen reader (announce.c, 7D 53 52), the log readout (7D 4C 47: "no crash recorded", then "end"), the remote

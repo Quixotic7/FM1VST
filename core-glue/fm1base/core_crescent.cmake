@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Crescent 0.9.0 (https://github.com/dr-saff/crescent, tag v0.9.0 = f31c9e7; Dr. Saff's OP-1-style poly synth: Plaits'
+# Crescent 1.1.0 (https://github.com/dr-saff/crescent, tag v1.1.0 = 80d1b44; Dr. Saff's OP-1-style poly synth: Plaits'
 # 24 engines, Rings, a flash sampler, a multimode filter, two stereo FX slots (Clouds, Beads homages, tape delay, ring
 # mod, distortion), a 64-step chord sequencer and the Turing / Marbly / Raintree / Drone arps: MPL-2.0. The repository
 # is fm1-base itself (forked at fm1-base 7337375, 2026-11-18), MPL-2.0, with the app in crescent/, and its own
@@ -22,8 +22,8 @@
 # (sampler_bank.h: six instruments synthesized by tools/pack_samples.py --factory, no recordings) are committed upstream.
 # Not gated.
 set(_cr ${CMAKE_SOURCE_DIR}/cores/crescent)
-set(_cr_ver 0.9.0)
-# build.py --release 0.9.0 (the release notes: FM-1_37000900): APP_VERSION the release in capitals; the identity
+set(_cr_ver 1.1.0)
+# build.py --release 1.1.0 (the release notes: FM-1_37010100): APP_VERSION the release in capitals; the identity
 # fm1.toml's id_prefix (FM-1_37) + the major, minor and patch as two digits each
 string(TOUPPER "${_cr_ver}" _cr_app_ver)
 string(REGEX MATCH "^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?" _m "${_cr_ver}")
