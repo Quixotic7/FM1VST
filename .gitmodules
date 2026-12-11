@@ -694,3 +694,6 @@
 [submodule "cores/JIANT-EAR"]
 	path = cores/JIANT-EAR
 	url = https://github.com/juanjiant-bit/JIANT
+[submodule "skiff-atlatl"]
+	path = cores/skiff-atlatl
+	url = https://github.com/LIkst4/skiff-atlatl
