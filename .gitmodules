@@ -706,3 +706,6 @@
 [submodule "espeak-ng"]
 	path = cores/espeak-ng
 	url = https://github.com/espeak-ng/espeak-ng
+[submodule "mc-1"]
+	path = cores/mc-1
+	url = https://github.com/dspaudio/mc-1
