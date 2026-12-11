@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# JamesOS 1.0 by Aaron Grando (https://github.com/aarongrando/JamesOS, tag v1.0-build-3539 = 4eee4a8, build 3539):
+# JamesOS 1.0 by Aaron Grando (https://github.com/aarongrando/JamesOS, tag v1.0.1-build-3539 = 4eee4a8, build 3539):
 # the Dinghy family glue (core-glue/dinghy/) over the unmodified submodule cores/JamesOS, the FM-1 product only
 # (firmware/product.h's default; the tree also builds JamesOS for the SMK-37 Pro), in its host mode (DINGHY_HOST) with
 # the device's SAVE screen and project slots (DINGHY_DEVICE_SAVE_TEST, as its tests/run_draw_load.py builds the app).
@@ -31,7 +31,7 @@
 # the example songs are the project's own.
 include(${CMAKE_CURRENT_LIST_DIR}/dinghy.cmake)
 set(_jo ${CMAKE_SOURCE_DIR}/cores/JamesOS)
-set(_jo_ver 1.0)
+set(_jo_ver 1.0.1)
 set(_jo_id FM-1_9673539)
 set(_jo_vfs ${CMAKE_BINARY_DIR}/dinghy/jamesos_vfs.yaml)
 file(WRITE ${_jo_vfs} "{ \"version\": 0, \"case-sensitive\": \"false\", \"roots\": [ { \"type\": \"file\", \"name\": \"${_jo}/tests/host.c\", \"external-contents\": \"${CMAKE_CURRENT_LIST_DIR}/jamesos_host.c\" }, { \"type\": \"file\", \"name\": \"${_jo}/tests/project_device_host.c\", \"external-contents\": \"${CMAKE_CURRENT_LIST_DIR}/jamesos_project_host.c\" } ] }\n")
@@ -67,7 +67,7 @@ fm1_add_core(jamesos ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_jo}
              FAMILY dinghy LICENSE GPL-3.0-only
              CREDITS "JamesOS by Aaron Grando (a.k.a. James Os, a Gjelly project): three synth tracks on 24 Plaits engines, four drum lanes, 128 starting sounds, the sequencer and the pattern arranger, the effects and the HD interface. Built on Dinghy by zvenson, over Felucca's platform by Leo Kuroshita (Hügelton Instruments), with SLOOP's changes by isod89. GPL-3.0-only. Plaits, Braids and stmlib by Emilie Gillet (Mutable Instruments), MIT. JamesOS is not made or endorsed by Mutable Instruments. The Plaits model symbols are adapted from the Mutable Instruments documentation, CC BY-SA 3.0. The drum kits are synthesised by the project, CC0 1.0. The HD font's glyphs derive from Chakra Petch (The Chakra Petch Project Authors), SIL Open Font License 1.1. The full notices: the release's docs/legal/ (THIRD-PARTY-NOTICES.md, HD-FONT-NOTICE.md)."
              NO_GEN SUBMODULES_RECURSIVE VERSION ${_jo_ver}
-             DEFINES ${_jo_defs} APP_VER="1.0" FELUCCA_ID="${_jo_id}"
+             DEFINES ${_jo_defs} APP_VER="1.0.1" FELUCCA_ID="${_jo_id}"
              INCLUDES ${_jo}/firmware/hal ${_jo}/firmware/src ${_jo}/firmware/gen ${CMAKE_CURRENT_LIST_DIR}
              FLAGS "-Dsection(x)=aligned(4)" "-fwrapv" "-ffp-contract=off" "-ivfsoverlay" "${_jo_vfs}")
 if(TARGET core_jamesos_obj)
