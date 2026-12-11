@@ -5,8 +5,8 @@
  * out. One core, no backup; lib/touch.c (APP_TOUCH). The sound (dsp/ba55_core.c with the other dsp files) is
  * fm1.toml's "o2" unit. ECO (plat_cpu_pct over 88 %) never comes: simulated time.
  *
- * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 0.3.0's: "0.3.0" and
- * FM-1_592000300 (fm1.toml id_prefix FM-1_592 + 00 03 00). core_ba55.cmake derives both from its VERSION. */
+ * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 0.3.1's: "0.3.1" and
+ * FM-1_592000301 (fm1.toml id_prefix FM-1_592 + 00 03 00). core_ba55.cmake derives both from its VERSION. */
 #define FM1B_CPU2 0                       /* (fm1.toml has no cpu2) */
 #define FM1B_BACKUP 0                     /* (fm1.toml has no backup) */
 #define FM1CORE_SWA_OTA_C "../../cores/BA-55/fm1-base/bsp/chip/ota.c"

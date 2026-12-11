@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# BA-55 0.3.0 (https://github.com/swtdr34mz-afk/BA-55, tag v0.3.0 = 4bdc06e; swtdr34mz's monophonic bassline after the
+# BA-55 0.3.1 (https://github.com/swtdr34mz-afk/BA-55, tag v0.3.1 = 0ab1b23; swtdr34mz's monophonic bassline after the
 # concept of the Erica Synths Bassline DB-01, its 64-step sequencer, a groove, 12 filterbank effects and a reverb:
 # MPL-2.0, on fm1-base and felucca-bsp, MPL-2.0, its own submodules fm1-base = fm1-base @ 2bb8e74, fm1-base/bsp =
 # felucca-bsp @ 2bd9dbe): the fm1-base glue (core-glue/fm1base/README.md) over the unmodified submodule. The app is
@@ -9,9 +9,9 @@
 # and the release workflow's X0X_FONTSET=terminus: the fonts and the screen reader's words (words.tsv); one Python
 # expression, run in the repository's root. No samples. Not gated.
 set(_ba ${CMAKE_SOURCE_DIR}/cores/BA-55)
-set(_ba_ver 0.3.0)
-# build.py --release 0.3.0 (the release workflow's, the tag): APP_VERSION the release in capitals; the package
-# identity fm1.toml's id_prefix (FM-1_592) + the major, minor and patch as two digits each: FM-1_592000300
+set(_ba_ver 0.3.1)
+# build.py --release 0.3.1 (the release workflow's, the tag): APP_VERSION the release in capitals; the package
+# identity fm1.toml's id_prefix (FM-1_592) + the major, minor and patch as two digits each: FM-1_592000301
 string(TOUPPER "${_ba_ver}" _ba_app_ver)
 string(REGEX MATCH "^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?" _m "${_ba_ver}")
 set(_ba_id "FM-1_592")
