@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Rainbow Mode 7 (https://github.com/joshbartlettband-web/felucca-rainbow, main @ 2a5bed79e4f1291359779d4938ca300a26d12471): owner's exception:
+# Rainbow Mode 9 (https://github.com/joshbartlettband-web/felucca-rainbow, main @ 2a5bed79e4f1291359779d4938ca300a26d12471): owner's exception:
 # no release or tag, main @ 2a5bed7, 2026-11-01 (the firmware hub's 1.1.5-rb, 2026-10-31). the felucca_web family's core (fw_core.h over the firmware's own web/emu/felucca_web.c, unmodified;
 # cmake/FM1Cores.cmake fm1_add_core). The golden check: fw_common.cmake.
 # GATED (CORES-PLAN.md 6): kid.c's friends include 17 look-alikes of TV and film characters (the grown-ups' LOOK-ALIKES
@@ -11,7 +11,7 @@ fm1_add_core(rainbow ${CMAKE_CURRENT_LIST_DIR} SOURCE ${CMAKE_SOURCE_DIR}/cores/
              GATED "bundles pixel-art look-alikes of TV and film characters (tools/gen_kid_art.py: WEB HERO, SPIDER MOM, GROUCH, SPACE HERO ..), third-party character rights unverified"
              GEN ui_fonts.h ui_icons.h ui_keycaps.h ui_palettes.h felucca_tables.h felucca_fm6.h felucca_samples.h
                  kid_art.h
-             VERSION 7 DEFINES FELUCCA_VERSION="v1.1.5")
+             VERSION 9 DEFINES FELUCCA_VERSION="v1.1.5")
 fw_golden(rainbow ${CMAKE_SOURCE_DIR}/cores/felucca-rainbow web/emu/felucca_web.c FELUCCA_VERSION="v1.1.5")
 # the .rfm1 (cmake/FM1Rfm1.cmake: -DFM1_RFM1=ON; docs/RFM1.md), enabled by RFM1Manager. The licence texts: the
 # firmware's own (its LICENSE, LICENSES/, LICENSING.md, the fonts')
