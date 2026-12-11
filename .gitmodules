@@ -703,3 +703,9 @@
 [submodule "setBfree-fm1"]
 	path = cores/setBfree-fm1
 	url = https://github.com/R-Jeb/setBfree-fm1
+[submodule "aurora-fm1"]
+	path = cores/aurora-fm1
+	url = https://github.com/andrewdamelio/aurora-fm1
+[submodule "aurora-fm1-grimm"]
+	path = cores/aurora-fm1-grimm
+	url = https://github.com/GRiMMBIENT/grimm
