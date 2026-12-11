@@ -766,3 +766,18 @@
 [submodule "xmod-felucca"]
 	path = cores/xmod-felucca
 	url = https://github.com/hugelton/Felucca.git
+[submodule "skiff-atlatl"]
+	path = cores/skiff-atlatl
+	url = https://github.com/LIkst4/skiff-atlatl
+[submodule "Araminta"]
+	path = cores/Araminta
+	url = https://github.com/Wulgaren/Araminta
+[submodule "switchblade"]
+	path = cores/switchblade
+	url = https://github.com/OllieNicklinUK/switchblade
+[submodule "BEETLE"]
+	path = cores/BEETLE
+	url = https://github.com/SikkenWorks/BEETLE
+[submodule "kitten-rack"]
+	path = cores/kitten-rack
+	url = https://github.com/BlackKittenDevices/kitten-rack
