@@ -697,3 +697,6 @@
 [submodule "organvave"]
 	path = cores/organvave
 	url = https://github.com/ruppert/organvave
+[submodule "tastywaves"]
+	path = cores/tastywaves
+	url = https://github.com/marksweiss/tastywaves
