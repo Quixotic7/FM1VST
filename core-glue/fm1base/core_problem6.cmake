@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# PROBLEM 6 1.6 (https://github.com/swtdr34mz-afk/PROBLEM-6, tag v1.6 = ff400ed; swtdr34mz's seven-voice polysynth
+# PROBLEM 6 1.7.0 (https://github.com/swtdr34mz-afk/PROBLEM-6, tag v1.7.0 = cee470b; swtdr34mz's seven-voice polysynth
 # with poly mod, effects, a polyphonic step sequencer and an arpeggiator: MPL-2.0, all its sounds synthesized, on
 # fm1-base and felucca-bsp, MPL-2.0, its own submodules fm1-base = fm1-base @ b0c384b, fm1-base/bsp = felucca-bsp @
 # 7b77bfb): the fm1-base glue (core-glue/fm1base/README.md, swtdr_unit.h) over the unmodified submodule. The app is
@@ -8,9 +8,9 @@
 # (.github/workflows/build.yml) sets it: the Terminus pixel fonts, not fm1-base's default Barlow. The sound engine is
 # fm1.toml's o2 units. Not gated.
 set(_p6 ${CMAKE_SOURCE_DIR}/cores/problem-6)
-set(_p6_ver 1.6)
-# build.py --release 1.6 (the workflow: the tag without its v): APP_VERSION the release in capitals; the package
-# identity fm1.toml's id_prefix (FM-1_580) + the major, minor and patch as two digits each: FM-1_580010600
+set(_p6_ver 1.7.0)
+# build.py --release 1.7.0 (the workflow: the tag without its v): APP_VERSION the release in capitals; the package
+# identity fm1.toml's id_prefix (FM-1_580) + the major, minor and patch as two digits each: FM-1_580010700
 string(TOUPPER "${_p6_ver}" _p6_app_ver)
 string(REGEX MATCH "^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?" _m "${_p6_ver}")
 set(_p6_id "FM-1_580")

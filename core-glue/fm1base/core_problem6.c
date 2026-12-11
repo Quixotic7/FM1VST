@@ -6,7 +6,7 @@
  * MIDI in on the 1 kHz tick (APP_TICK), velocity and pressure from the keys (APP_TOUCH), blocks of 128 frames. The
  * engine is fm1.toml's five o2 units (dsp/). Its load readout (plat_ticks24 round the render) is 0 here, its overload
  * hook (the quietest voice let go) never called: simulated time stands still inside a render.
- * APP_VERSION and FELUCCA_ID are build.py --release 1.6's: "1.6" and FM-1_580010600 (core_problem6.cmake). */
+ * APP_VERSION and FELUCCA_ID are build.py --release 1.7.0's: "1.7.0" and FM-1_580010700 (core_problem6.cmake). */
 #define SWTDR_OTA_C "../../cores/problem-6/fm1-base/bsp/chip/ota.c"
 #define FM1B_BACKUP 1                     /* fm1.toml backup = true */
 #define FM1B_CPU2 1                       /* fm1.toml cpu2 = true */
