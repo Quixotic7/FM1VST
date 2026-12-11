@@ -9,7 +9,9 @@
  * (dsp/drone.c, with drone_fx.c and 0.4's drone_plaits.c and drone_strings.c) is its own unit (niagaradrift_drone.c);
  * 0.4's Plaits engines are C++ units (core_niagaradrift.cmake). 0.4's second core (main.c OM_CPU2, main_fm1.c c2_start:
  * the strings and the engines handed to it each block) is not simulated: as in the firmware's host and browser builds,
- * dr_render runs both itself (dr_pl_hand NULL, dr_st_avail 1).
+ * dr_render runs both itself (dr_pl_hand NULL, dr_st_avail 1). 0.4.1's audio a block ahead (main.c OM_AUDIO_AHEAD,
+ * main_fm1.c fm1_alnk0_irq, audio_commit.c) is the device's interrupt and DMA, not here: the core renders each block
+ * when it is asked for, as the host and browser builds do.
  * Its version is a build-time define (OM_VERSION, "DEV" by default): the hub's version (core_niagaradrift.cmake). */
 #include <math.h>
 #include <stdint.h>
@@ -27,8 +29,9 @@
 
 #define OM_HOST 1                         /* the device's .pool section off (plat.h OM_POOL) */
 #define OM_PLAITS 1                       /* 0.4's drones' engines, as build.py builds them (ui.c, look.c: their pages) */
+#define OM_PRESSURE_MIDI 0                /* 0.4.1: the keys' raw readings as CC only in a measuring build (main.c's default) */
 #define OM_VERSION FM1CORE_VERSION
-#define FELUCCA_ID "FM-1_8000400"          /* the package identity: build.py --release 0.4 (FM-1_8 00 04 00) */
+#define FELUCCA_ID "FM-1_8000401"          /* the package identity: build.py --release 0.4.1 (FM-1_8 00 04 01) */
 #define FM1CORE_PL_SX 1                   /* the installer's M-UPGRADE identity (plat_sx.h) */
 #include "plat_hal.h"
 #include "plat_sx.h"
