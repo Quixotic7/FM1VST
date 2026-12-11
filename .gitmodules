@@ -703,3 +703,6 @@
 [submodule "Helios"]
 	path = cores/Helios
 	url = https://github.com/starmojo/Helios
+[submodule "fm1-gator"]
+	path = cores/fm1-gator
+	url = https://github.com/npi3pak/fm1-gator
