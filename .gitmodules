@@ -781,3 +781,18 @@
 [submodule "kitten-rack"]
 	path = cores/kitten-rack
 	url = https://github.com/BlackKittenDevices/kitten-rack
+[submodule "random-sleight"]
+	path = cores/random-sleight
+	url = https://github.com/salamattder/random-sleight
+[submodule "mino-lab"]
+	path = cores/mino-lab
+	url = https://github.com/salamattder/mino-lab
+[submodule "Helios"]
+	path = cores/Helios
+	url = https://github.com/starmojo/Helios
+[submodule "fm1-gator"]
+	path = cores/fm1-gator
+	url = https://github.com/npi3pak/fm1-gator
+[submodule "chimes"]
+	path = cores/chimes
+	url = https://github.com/adamcharleswilsonmusic-code/chimes
