@@ -697,3 +697,6 @@
 [submodule "fm1-delrio"]
 	path = cores/fm1-delrio
 	url = https://github.com/jsopdebeeck/fm1-delrio
+[submodule "fm1-gio"]
+	path = cores/fm1-gio
+	url = https://github.com/GuinanNo1/fm1-gio
