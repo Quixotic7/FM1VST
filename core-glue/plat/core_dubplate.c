@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The DUBPLATE core: DUBPLATE 0.9.1 by Kyle Werle (https://github.com/KyleWerle/DUBPLATE, the pinned, unmodified
- * submodule cores/DUBPLATE at tag v0.9.1 = 46f8c60), a fork of DARK-1 (Polystellarflow), itself of PERF-1
+/* The DUBPLATE core: DUBPLATE 0.9.3 by Kyle Werle (https://github.com/KyleWerle/DUBPLATE, the pinned, unmodified
+ * submodule cores/DUBPLATE at tag v0.9.3 = 660f008), a fork of DARK-1 (Polystellarflow), itself of PERF-1
  * (deamonSLINKY), of HYP-1 (RedtailWorks) and of AMB-1 (Charles Vestal), on the plat layout. Built as one unit with
  * the plat glue (core-glue/plat/README.md), from PERF-1's glue (core_perf1.c). The include list follows the device's
  * unity build (firmware/src/main.c) with the hardware left out, as the firmware's own host simulator (host/amb_host.c)
@@ -27,8 +27,8 @@
  *     in files that are mostly hardware), on plat_sx.h's transport. The M-UPGRADE identity is ota.c's.
  *     The telemetry, the bench and the entropy frames (F0 7D 50 46 / 5C ..) are left out (a host's load is not the
  *     chip's).
- * Its version is a build-time define (EN_VERSION, app.h's "0.9.1" by default; tools/build.py --release 0.9.1 passes
- * the same): the glue's VERSION (core_dubplate.cmake). */
+ * Its version is a build-time define (EN_VERSION): the release's, as tools/build.py --release 0.9.3 passes it (app.h's
+ * own default, for a build without --release, stayed "0.9.1" in 0.9.3): the glue's VERSION (core_dubplate.cmake). */
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -393,10 +393,11 @@ static void fm1core_pl_ui_start(void)
     ui_init();
 }
 static void fm1core_pl_render(int32_t *lr, uint32_t n) { en_render(lr, n, master_q12); }
-static void fm1core_pl_master(int32_t knob)
+static void fm1core_pl_master(int32_t knob)   /* main_fm1.c fm1_main (0.9.3): the gain's middle at three quarters */
 {
     const uint32_t k10 = (uint32_t)(knob / 16);
-    master_q12 = (k10 * k10) >> 8;
+    const uint32_t k = k10 < 768u ? k10 * 2u / 3u : 512u + (k10 - 768u) * 2u;
+    master_q12 = (k * k) >> 8;
 }
 static void fm1core_pl_loop(void) {}
 static void fm1core_pl_uboot_say(uint32_t left)
@@ -423,5 +424,7 @@ static void fm1core_pl_info(char *buf, uint32_t n)
              (unsigned)proj.piece, (unsigned)project_pending(), en_user_count());
 }
 
+/* the pot where plat_fm1.c's default (master_q12 2048) is on 0.9.3's curve: k10 874 -> k 724 -> 2047 */
+#define FM1CORE_PL_DEFAULT_MASTER 874
 #include "plat_glue.h"
 #include "exit_end.h"

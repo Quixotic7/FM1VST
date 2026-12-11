@@ -19,7 +19,8 @@
  *   audio     Core 1's 64-frame blocks at 44.1 kHz (the two-core unit's rate; the solo half-rate fallback is the
  *             device's own), TPDF-quantized to Q15 as the device does; a flash erase's blocks are silent
  *   MIDI in   System Real-Time (F8 FA FB FC) to the controller's clock (ruido_fm1_on_midi_rt), stamped with the device
- *             ms; nothing else is read (fm1_main.c poll_midi_clock)
+ *             ms; since 0.9.0 the Channel Voice messages (80..EF) to the controller's MIDI note engine
+ *             (ruido_fm1_on_midi_msg), but channel 16's CC 119, the USB diagnostics' unlock (fm1_main.c poll_midi_clock)
  *   LEDs      the controller's LedState at the device's matrix places (Fm1LedModulator::updateTargets), its perceptual
  *             0..1 as 0..255; PLAY's green die and the STOP die apart
  * Not here: Core 1 and its fallbacks, the boot benchmarks, the carbon-pill pressure (no SARADC readings: every key at
@@ -45,6 +46,7 @@ void ruido_glue_master(uint32_t master_q12);
 void ruido_glue_panel(uint32_t now_ms, uint32_t pressed, uint32_t released, uint32_t buttons, const int32_t enc_steps[7],
                       uint32_t notes, uint32_t note_edges);
 void ruido_glue_midi_rt(uint8_t status, float seconds);
+void ruido_glue_midi_msg(uint8_t status, uint8_t d1, uint8_t d2);
 int ruido_glue_nvs_poll(uint32_t now_ms, uint32_t force);
 void ruido_glue_frame(uint32_t elapsed_ms, uint16_t *px);
 void ruido_glue_leds(uint8_t level[44]);
@@ -232,7 +234,8 @@ void fm1core_ru_audio(int16_t *out, uint32_t frames)
         memset(out + 2u * f, 0, (size_t)(frames - f) * 2u * sizeof *out);
 }
 
-/* ---- MIDI in: USB-MIDI packets; System Real-Time only (poll_midi_clock) ---- */
+/* ---- MIDI in: USB-MIDI packets (poll_midi_clock): System Real-Time to the clock, Channel Voice to the note engine;
+ * channel 16's CC 119 is the device's USB diagnostics unlock (not here) and is dropped as the device takes it ---- */
 int fm1core_ru_midi_in(uint32_t pkt)
 {
     const uint8_t s = (uint8_t)(pkt >> 8);
@@ -240,6 +243,8 @@ int fm1core_ru_midi_in(uint32_t pkt)
         return 1;
     if ((pkt & 15u) == 0xFu && (s == 0xF8u || s == 0xFAu || s == 0xFBu || s == 0xFCu))
         ruido_glue_midi_rt(s, (float)(fm1core_ru_ms % 64000u) * 0.001f);
+    else if (s >= 0x80u && s < 0xF0u && !(s == 0xBFu && (uint8_t)(pkt >> 16) == 119u))
+        ruido_glue_midi_msg(s, (uint8_t)((pkt >> 16) & 0x7Fu), (uint8_t)((pkt >> 24) & 0x7Fu));
     return 1;
 }
 int fm1core_ru_midi_out_take(uint32_t *pkt)   /* (Ruido sends no MIDI) */

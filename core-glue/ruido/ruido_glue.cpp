@@ -17,6 +17,7 @@
 #include "core/KeyboardLiveMixer.cpp"
 #include "core/KeyboardRhythmLab.cpp"
 #include "core/LedEngine.cpp"
+#include "core/MidiNoteEngine.cpp"
 #include "core/RuidoController.cpp"
 #include "core/SnapshotBank.cpp"
 #include "core/SnapshotCodec.cpp"
@@ -35,6 +36,7 @@
 #include "ui/HudGraphs.cpp"
 #include "ui/HudHeader.cpp"
 #include "ui/HudKeybedView.cpp"
+#include "ui/HudMidiSeqView.cpp"
 #include "ui/HudSceneView.cpp"
 #include "ui/ScopeHudRenderer.cpp"
 #include "ui/ScopeTraceEngine.cpp"
@@ -140,6 +142,11 @@ void ruido_glue_panel(uint32_t now_ms, uint32_t pressed, uint32_t released, uint
 void ruido_glue_midi_rt(uint8_t status, float seconds) {
     gCtrl->onMidiRealtime(status, seconds);
     ++gMidiRtEvents;
+}
+
+// ruido_fm1_on_midi_msg (0.9.0): a Channel Voice message (notes, aftertouch, CC, pitch bend) to the controller
+void ruido_glue_midi_msg(uint8_t status, uint8_t d1, uint8_t d2) {
+    gCtrl->onMidiMessage(status, d1, d2);
 }
 
 // ruido_fm1_nvs_poll_save: 1 = nothing left pending

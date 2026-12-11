@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The M-WORM core: M-WORM 1.5 by RAWJUNGLE (https://github.com/RAWJUNGLE/M-WORM, the pinned, unmodified submodule
+/* The M-WORM core: M-WORM 1.5.11 by RAWJUNGLE (https://github.com/RAWJUNGLE/M-WORM, the pinned, unmodified submodule
  * cores/M-WORM: GPL-3.0-only, with fm1-base and felucca-bsp vendored under src/fm1-base/ and src/fm1-base/vendor/bsp,
  * MPL-2.0) built with the fm1-base glue (core-glue/fm1base/README.md), from HADAL-1's glue (core_hadal1.c: the nearest
  * fm1-base). The include list follows fm1-base's device unity build (src/fm1-base/device/unity.c) with the hardware
@@ -26,7 +26,8 @@
  *
  * THE MANAGERS (core-glue/plat/plat_sx.h): fm1-base's main loop (main_fm1.c fm1_main) gives a SysEx frame to the
  * screen reader (announce.c, 7D 53 52), the log readout (7D 4C 47) and the remote control (7D 4C 43); M-WORM has no
- * app_sysex; then, every pass, ota_service (the M-UPGRADE handshake); usb_cmd has nothing (no backup, no mirror). The
+ * app_sysex; then, every pass, ota_service (the M-UPGRADE handshake); usb_cmd has nothing (no backup; the
+ * screen mirror, fm1.toml mirror = true since 1.5.11, is USB only and not built here). The
  * log readout says no crash recorded, then "end". The update key and UBOOT's are not taken (plat_sx.h). */
 #include <math.h>
 #include <stdint.h>
@@ -109,6 +110,7 @@ static void fm1_guard_pc_extend(uint32_t end) { (void)end; }   /* (the guard's c
 /* fm1.toml usb_host: felucca-bsp's chip/usb_host.c is hardware (not built): the host simulator's view (plat_host.c),
  * asked for it keeps looking, nothing ever connects */
 volatile uint32_t fm1_uh_dbg;            /* (usb_host.c's diagnostics word, app.c reads it) */
+volatile uint32_t fm1_uh_rx, fm1_uh_raw, fm1_uh_txd, fm1_uh_line;   /* (1.5.11: usb_host.c's other diagnostics words, 0) */
 static uint32_t fm1core_mw_uh_on;
 static void usb_host_switch(uint32_t on) { fm1core_mw_uh_on = on; }
 static int usb_host_active(void) { return fm1core_mw_uh_on != 0; }
@@ -268,4 +270,5 @@ static void fm1core_pl_info(char *buf, uint32_t n)   /* the bank and pattern, pl
  * update mode as the device's enter_uboot does (the core halts, plat_glue.h); the USB recording's counters (none) */
 void fm1_enter_uboot(void) { fm1core_pl_uboot("UPDATE MODE"); }
 void fm1_uac_stats(uint32_t *und, uint32_t *miss, uint32_t *max_us) { *und = *miss = *max_us = 0; }
+void fm1_uac_stats2(uint32_t *ovr, uint32_t *late, uint32_t *stall) { *ovr = *late = *stall = 0; }   /* (1.5.11, main_fm1.c) */
 #include "exit_end.h"
