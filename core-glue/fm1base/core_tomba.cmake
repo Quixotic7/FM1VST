@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# TOMBA-1 1.2.2 (https://github.com/pour-over/tomba-fm1, tag v1.2.2 = f1f5d34; pourover's evolving drone, a port of
+# TOMBA-1 1.3.1 (https://github.com/pour-over/tomba-fm1, tag v1.3.1 = 2d79c59; pourover's evolving drone, a port of
 # their browser piece Tomba: MPL-2.0, on fm1-base and felucca-bsp, MPL-2.0, its own submodules base = fm1-base @
-# c8e0599, base/bsp = felucca-bsp @ 18eadad): the fm1-base glue (core-glue/fm1base/README.md) over the unmodified
-# submodule, from CHOPPAH's and SY1's glue (core_choppah.c, core_sy1.c: the same c8e0599 + 18eadad), with lib/touch.c
-# (APP_TOUCH), btdev.c (APP_BTDEV) and Bluetooth audio's calls answered as a radio that is off (core_tomba.c). The
+# 04fc883, base/bsp = felucca-bsp @ eb05b1c): the fm1-base glue (core-glue/fm1base/README.md) over the unmodified
+# submodule, from CHOPPAH's and SY1's glue (core_choppah.c, core_sy1.c: c8e0599 + 18eadad; 1.3.1 adds the MKE-P37 board, off here), with lib/touch.c
+# (APP_TOUCH), btdev.c (APP_BTDEV) and Bluetooth audio's calls answered as a radio that is off (from 1.3.1 by fm1-base's own radio_none.c). The
 # engine (fm1.toml "o2": app/tomba_dsp.c) is its own unit, compiled from the submodule with PLAT_HOST as build.py's
 # host and browser builds compile it (fm1.toml has no o2_cflags / o2_include). The generate step is fm1-base's build.py
 # generate() with the globals its main() sets from the app's directory (APP, CONF from app/fm1.toml, GEN =
@@ -11,9 +11,9 @@
 # run in app/ (GEN_ROOT). No samples or tables from elsewhere: the drone, the rain, the ticks and the room are
 # synthesized (app/tomba_dsp.c). Not gated.
 set(_tmb ${CMAKE_SOURCE_DIR}/cores/tomba-fm1)
-set(_tmb_ver 1.2.2)
-# build.py --release 1.2.2 (the release's tomba-1.2.2.fwsc): APP_VERSION the release in capitals; the package identity
-# fm1.toml's id_prefix (FM-1_71) + the major, minor and patch as two digits each: FM-1_71010202
+set(_tmb_ver 1.3.1)
+# build.py --release 1.3.1 (the release's tomba-1.3.1.fwsc): APP_VERSION the release in capitals; the package identity
+# fm1.toml's id_prefix (FM-1_71) + the major, minor and patch as two digits each: FM-1_71010301
 string(TOUPPER "${_tmb_ver}" _tmb_app_ver)
 string(REGEX MATCH "^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?" _m "${_tmb_ver}")
 set(_tmb_id "FM-1_71")
