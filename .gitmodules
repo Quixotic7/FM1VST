@@ -694,3 +694,6 @@
 [submodule "cores/JIANT-EAR"]
 	path = cores/JIANT-EAR
 	url = https://github.com/juanjiant-bit/JIANT
+[submodule "random-sleight"]
+	path = cores/random-sleight
+	url = https://github.com/salamattder/random-sleight
