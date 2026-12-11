@@ -700,3 +700,6 @@
 [submodule "Trumpagotchi"]
 	path = cores/Trumpagotchi
 	url = https://github.com/adamcharleswilsonmusic-code/Trumpagotchi
+[submodule "fm1-xchord"]
+	path = cores/fm1-xchord
+	url = https://github.com/xrcstrecords/fm1-xchord
