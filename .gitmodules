@@ -703,3 +703,9 @@
 [submodule "FM1-Animatek"]
 	path = cores/FM1-Animatek
 	url = https://github.com/animatek/FM1-Animatek
+[submodule "ASS-ID_FM1"]
+	path = cores/ASS-ID_FM1
+	url = https://github.com/altessproduction/ASS-ID_FM1
+[submodule "assid-fm1-base"]
+	path = cores/assid-fm1-base
+	url = https://github.com/charlesvestal/fm1-base
