@@ -697,3 +697,6 @@
 [submodule "random-sleight"]
 	path = cores/random-sleight
 	url = https://github.com/salamattder/random-sleight
+[submodule "mino-lab"]
+	path = cores/mino-lab
+	url = https://github.com/salamattder/mino-lab
