@@ -703,3 +703,6 @@
 [submodule "switchblade"]
 	path = cores/switchblade
 	url = https://github.com/OllieNicklinUK/switchblade
+[submodule "BEETLE"]
+	path = cores/BEETLE
+	url = https://github.com/SikkenWorks/BEETLE
