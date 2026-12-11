@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# GARGOYLE 0.1.9 (https://github.com/swtdr34mz-afk/GARGOYLE, tag v0.1.9 = a9051c5; swtdr34mz's 8-bit drone synth in a
+# GARGOYLE 0.1.10 (https://github.com/swtdr34mz-afk/GARGOYLE, tag v0.1.10 = 40daa17; swtdr34mz's 8-bit drone synth in a
 # dungeon, 16 algorithms after the old sound chips, an 8-bit echo, a GROOVE of chiptune noises: MPL-2.0, on fm1-base
 # and felucca-bsp, MPL-2.0, its own submodules fm1-base = fm1-base @ 2bb8e74, fm1-base/bsp = felucca-bsp @ 2bd9dbe,
 # the same as FIKH-S 0.4.4's): the fm1-base glue (core-glue/fm1base/README.md) over the unmodified submodule. The app
@@ -12,9 +12,9 @@
 # GATED (the room pictures, see fm1_add_core); hosted on RemoteFM1FW only, the owner's call of 2026-12-07: a gated core
 # builds only with -DFM1_PUBLIC_BUILD=OFF.
 set(_gy ${CMAKE_SOURCE_DIR}/cores/GARGOYLE)
-set(_gy_ver 0.1.9)
-# build.py --release 0.1.9 (the release workflow's, the tag): APP_VERSION the release in capitals; the package
-# identity fm1.toml's id_prefix (FM-1_594) + the major, minor and patch as two digits each: FM-1_594000109
+set(_gy_ver 0.1.10)
+# build.py --release 0.1.10 (the release workflow's, the tag): APP_VERSION the release in capitals; the package
+# identity fm1.toml's id_prefix (FM-1_594) + the major, minor and patch as two digits each: FM-1_594000110
 string(TOUPPER "${_gy_ver}" _gy_app_ver)
 string(REGEX MATCH "^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?" _m "${_gy_ver}")
 set(_gy_id "FM-1_594")

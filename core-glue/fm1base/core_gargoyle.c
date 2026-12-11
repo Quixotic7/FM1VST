@@ -6,8 +6,8 @@
  * lib/touch.c (APP_TOUCH: the keys' velocity). The sound (dsp/chip_core.c with chip_params.c and garg_groove.c) is
  * fm1.toml's "o2" unit. The algorithms' ECO (plat_cpu_pct over 88 %) never comes: simulated time.
  *
- * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 0.1.9's: "0.1.9" and
- * FM-1_594000109 (fm1.toml id_prefix FM-1_594 + 00 01 09); core_gargoyle.cmake derives both from its VERSION. */
+ * Its version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release 0.1.10's: "0.1.10" and
+ * FM-1_594000110 (fm1.toml id_prefix FM-1_594 + 00 01 09); core_gargoyle.cmake derives both from its VERSION. */
 #define FM1B_CPU2 0                       /* (fm1.toml has no cpu2) */
 #define FM1B_BACKUP 0                     /* (fm1.toml has no backup) */
 #define FM1CORE_SWA_OTA_C "../../cores/GARGOYLE/fm1-base/bsp/chip/ota.c"
