@@ -11,7 +11,7 @@
  *                  library of songs (lib.c) as raw flash from 0x97000; every save writes at once, as on the device
  *   SysEx          in: every frame goes to the app first (app_sysex: xfer.c, COMPOSER Studio's transfers, F0 7D ..),
  *                  then, if not the app's, to ota.c's ota_service, as the device's platform_poll hands them: the
- *                  M-UPGRADE identity FM-1_9266710 (tools/build.py --release 1.0.0-rc3); out: their replies
+ *                  M-UPGRADE identity FM-1_9266710 (tools/build.py --release 2.0.2); out: their replies
  *   the LEDs       host_leds per id (0..13 buttons, 14 + k keys) lit, host_glow dim
  * MASTER is the glue's (the device's curve, after app_audio, the block zeroed first). Not here: USB audio, the TRS
  * MIDI in, the battery, the rescue, the boot guard (the device branch's). */
@@ -71,7 +71,7 @@ static void fm1core_dg_info(char *buf, uint32_t n)
 }
 
 /* SysEx: the app's own frames first (composer.c's APP_SYSEX, as platform.c's platform_poll), the rest to ota.c */
-#define FELUCCA_ID "FM-1_9266710"         /* tools/build.py --release 1.0.0-rc3: app/IDENTITY FM-1_92667 + "10" */
+#define FELUCCA_ID "FM-1_9266710"         /* tools/build.py --release 2.0.2: app/IDENTITY FM-1_92667 + "10" */
 #define FM1CORE_DG_OTA_C "../../cores/fm1-composer/app/firmware/src/ota.c"
 static void fm1core_cmp_sysex(const uint8_t *p, uint32_t n);
 #define FM1CORE_DG_SYSEX_IN(p, n) fm1core_cmp_sysex((p), (n))

@@ -1,19 +1,19 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# COMPOSER 1.0.0-rc3 (https://github.com/cindulasai/fm1-composer, tag v1.0.0-rc3 = 567ba2f; no stable release: the
+# COMPOSER 2.0.2 (https://github.com/cindulasai/fm1-composer, tag v2.0.2-rc3 = 567ba2f; no stable release: the
 # Hub's latest), by cindulasai: a song-writing synth (it composes, plays and evolves songs) on Dinghy's platform
 # (zvenson) over Felucca's. The firmware is in app/ (SOURCE): app/firmware/src/composer.c is the unit (it includes
 # platform.c first), the engines in app/engines. The Dinghy family glue (core-glue/dinghy/) over the unmodified
 # submodule, in its host mode (DINGHY_HOST): platform.c includes "../../tests/host.c" by a relative path (a program:
 # script, WAV, main), so clang's -ivfsoverlay maps that path to composer_host.c, as core_conductor.cmake does. The
 # headers in firmware/gen and engines/ are committed (NO_GEN); the version and identity are tools/build.py
-# --release 1.0.0-rc3's (APP_VER "1.0.0", FM-1_92667 + "10"). The .pool section attribute is the device's linker's.
+# --release 2.0.2's (APP_VER "1.0.0", FM-1_92667 + "10"). The .pool section attribute is the device's linker's.
 # Not gated: GPL-3.0-only; Felucca-Engines MIT, msfa Apache-2.0, the samples CC0 (SLOOP's VCSL / VSCO-2 CE sets),
 # the fonts Terminus and Inter SIL OFL 1.1, the singing voices' 27 CMUdict words BSD-2-Clause; the SWEET presets are
 # values from Skiff, JIANT and SLOOP (GPL-3.0); the composer's knowledge base (firmware/gen/t2m_kb.h) is the author's
 # own text2midi_v2's.
 include(${CMAKE_CURRENT_LIST_DIR}/dinghy.cmake)
 set(_cmp ${CMAKE_SOURCE_DIR}/cores/fm1-composer)
-set(_cmp_ver 1.0.0-rc3)
+set(_cmp_ver 2.0.2)
 set(_cmp_vfs ${CMAKE_BINARY_DIR}/dinghy/composer_vfs.yaml)
 file(WRITE ${_cmp_vfs} "{ \"version\": 0, \"case-sensitive\": \"false\", \"roots\": [ { \"type\": \"file\", \"name\": \"${_cmp}/app/tests/host.c\", \"external-contents\": \"${CMAKE_CURRENT_LIST_DIR}/composer_host.c\" } ] }\n")
 fm1_add_core(composer ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_cmp}/app
