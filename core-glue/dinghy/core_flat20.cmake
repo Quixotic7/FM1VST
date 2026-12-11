@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# FLAT-20 0.4.0 by Brandon Matthews (https://github.com/thenewwazoo/FLAT-20, tag v0.4.0 = c56f2b2): a circuit-level MS-20
+# FLAT-20 0.4.0 by Brandon Matthews (https://github.com/thenewwazoo/FLAT-20, tag v0.5.1 = 59a21d4): a circuit-level MS-20
 # model, on Dinghy. The Dinghy family glue (core-glue/dinghy/) over the unmodified submodule cores/FLAT-20, in its host
 # mode (DINGHY_HOST). platform.c includes "../../tests/host.c" by a relative path (a program: script, WAV, main), so
 # clang's -ivfsoverlay maps that path to flat20_host.c, as core_conductor.cmake does. The app is one unit,
-# firmware/src/flat20.c, as tools/build.py --release 0.4.0 builds it: APP_VER "0.4.0", identity FM-1_1978 for every
+# firmware/src/flat20.c, as tools/build.py --release 0.5.1 builds it: APP_VER "0.5.1", identity FM-1_1978 for every
 # build (FM-1 board only). The headers in firmware/gen (the Terminus font, the panel art and splash from
 # tools/gen_panel_art.py) are committed (NO_GEN). store.h reads hal/fm1_flash_map.h (INCLUDES).
 # Public: GPL-3.0-only; the fonts Terminus and Roboto Condensed SIL OFL 1.1. No samples: the engine is computed from
 # the circuit's part values (docs/MS20-CIRCUIT.md); the 26 factory presets are the author's (flat20.c FACTORY).
 include(${CMAKE_CURRENT_LIST_DIR}/dinghy.cmake)
 set(_ft20 ${CMAKE_SOURCE_DIR}/cores/FLAT-20)
-set(_ft20_ver 0.4.0)
+set(_ft20_ver 0.5.1)
 set(_ft20_vfs ${CMAKE_BINARY_DIR}/dinghy/flat20_vfs.yaml)
 file(WRITE ${_ft20_vfs} "{ \"version\": 0, \"case-sensitive\": \"false\", \"roots\": [ { \"type\": \"file\", \"name\": \"${_ft20}/tests/host.c\", \"external-contents\": \"${CMAKE_CURRENT_LIST_DIR}/flat20_host.c\" } ] }\n")
 fm1_add_core(flat20 ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_ft20}
