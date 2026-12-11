@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Optimist 0.5 (https://github.com/w0ts/optimist, tag v0.5 = 0aa4a21), by Henri David (w0ts) and contributors: a
+# Optimist 0.6 (https://github.com/w0ts/optimist, tag v0.6 = 58cb1a0), by Henri David (w0ts) and contributors: a
 # modular groovebox firmware from SLOOP and Felucca whose release is an fm1-base app (fm1base/optimist, on w0ts's
 # fm1-base fork: the nested submodule fm1base = w0ts/fm1-base @ 03094bd, fm1base/bsp = felucca-bsp @ 7a9d4da), built
 # in flavours by its builder. This core is the default flavour, mots-config (the release's
@@ -10,13 +10,13 @@
 # Not the SLOOP family (the manager's guess): Optimist's own firmware (firmware/src, SLOOP-derived) is the "classic"
 # build; the release runs that tree's audio core and UI as an fm1-base app. core_optimist.c embeds fm1-base's host
 # simulator (host/plat_host.c, PLAT_WEB), as fm1-base's tools/build.py --rfm1 does, with the defines and include paths
-# that build gives it for this release (FELUCCA_ID FM-1_709000500, APP_VERSION "0.5", fm1.toml's parts through
+# that build gives it for this release (FELUCCA_ID FM-1_709000600, APP_VERSION "0.6", fm1.toml's parts through
 # opt_flags, the slot FM1B_APP_END 0xCE000 of the configuration's MEMORY step); the app's o2 units (optimist/core) are
 # EXTRA_SOURCES, each with the configuration's switches (-include felucca_config.h) as build.py's o2_objects compiles
 # them. The generate step (optimist_gen.py): Optimist's builder writes the configuration, then fm1-base's main()
 # through generate() (build/gen; the app's gen_optimist.py: build/optgen, Optimist's own generated headers).
 set(_opt ${CMAKE_SOURCE_DIR}/cores/optimist)
-set(_opt_ver 0.5)
+set(_opt_ver 0.6)
 set(_opt_app ${_opt}/fm1base/optimist)
 set(_opt_gen ${_opt_app}/build/optgen)
 set(_opt_o2 core/opt_core.c core/opt_fpu_a2m.c core/opt_fpu_acid.c core/opt_fpu_p5.c core/opt_fpu_x0x.c core/opt_pff.c)
@@ -38,7 +38,7 @@ fm1_add_core(optimist ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_opt} UNIT core_optimis
              VERSION ${_opt_ver}
              DEFINES PLAT_HOST PLAT_WEB PLAT_RFM1 FM1B_USB_HOST=1 FM1B_SD=1 FM1B_LCD_PANEL=1 FM1B_XDATA2=1
                      FM1B_HEADPHONES=1 FM1B_COMPANION=1 FM1B_CPU2=1 FM1B_CACHE_RAM=4 FM1B_SD_AHEAD=16 FM1B_SD_FINE=1
-                     FM1_SD_SCK_HD=1 FM1B_BLE=1 FELUCCA_ID="FM-1_709000500" APP_VERSION="0.5"
+                     FM1_SD_SCK_HD=1 FM1B_BLE=1 FELUCCA_ID="FM-1_709000600" APP_VERSION="0.6"
                      FM1B_APP_END=0xce000u FL_APP_END=0xce000u
              FLAGS -ffp-contract=off -std=gnu99
              INCLUDES ${_opt}/fm1base/host ${_opt}/fm1base/device ${_opt}/fm1base/include ${_opt}/fm1base/lib ${_opt_app}

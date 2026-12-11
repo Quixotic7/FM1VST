@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The optimist core: Optimist 0.5 (https://github.com/w0ts/optimist, the pinned submodule cores/optimist), whose
+/* The optimist core: Optimist 0.6 (https://github.com/w0ts/optimist, the pinned submodule cores/optimist), whose
  * release is an fm1-base app (fm1base/optimist, on w0ts's fm1-base fork, its submodule fm1base/), in its default
  * flavour mots-config. The app runs on fm1-base's own host simulator, host/plat_host.c as the browser's (PLAT_WEB:
  * no script, no main), the way fm1-base's tools/build.py --rfm1 builds it (host/rfm1.c, Charles Vestal, MPL-2.0: this
