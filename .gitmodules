@@ -724,3 +724,18 @@
 [submodule "assid-fm1-base"]
 	path = cores/assid-fm1-base
 	url = https://github.com/charlesvestal/fm1-base
+[submodule "Anemoia"]
+	path = cores/Anemoia
+	url = https://github.com/HijolGit/Anemoia
+[submodule "Arcturus-S6"]
+	path = cores/Arcturus-S6
+	url = https://github.com/zeptosecond-dsp/Arcturus-S6
+[submodule "setBfree-fm1"]
+	path = cores/setBfree-fm1
+	url = https://github.com/R-Jeb/setBfree-fm1
+[submodule "aurora-fm1"]
+	path = cores/aurora-fm1
+	url = https://github.com/andrewdamelio/aurora-fm1
+[submodule "aurora-fm1-grimm"]
+	path = cores/aurora-fm1-grimm
+	url = https://github.com/GRiMMBIENT/grimm
