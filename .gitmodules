@@ -805,3 +805,12 @@
 [submodule "vibemachine-wave-edition"]
 	path = cores/vibemachine-wave-edition
 	url = https://github.com/nykshox-dot/vibemachine-wave-edition
+[submodule "opdream"]
+	path = cores/opdream
+	url = https://github.com/bertrandhustle2/skiff
+[submodule "viber"]
+	path = cores/viber
+	url = https://github.com/ant25fr/viber
+[submodule "sillon"]
+	path = cores/sillon
+	url = https://github.com/gtredlink/sillon
