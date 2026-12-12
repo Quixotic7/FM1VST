@@ -859,3 +859,18 @@
 [submodule "fingerpaint-fm1-base"]
 	path = cores/fingerpaint-fm1-base
 	url = https://github.com/charlesvestal/fm1-base
+[submodule "FractalScope"]
+	path = cores/FractalScope
+	url = https://github.com/bitmat1/FractalScope
+[submodule "fractalscope-fm1-base"]
+	path = cores/fractalscope-fm1-base
+	url = https://github.com/charlesvestal/fm1-base
+[submodule "ChordCompanion"]
+	path = cores/ChordCompanion
+	url = https://github.com/Radio32/ChordCompanion
+[submodule "kalk-fm1"]
+	path = cores/kalk-fm1
+	url = https://github.com/ShadyBaklawa/kalk-fm1
+[submodule "bb-bob-firmware"]
+	path = cores/bb-bob-firmware
+	url = https://github.com/TexasRADIO/bb-bob-firmware
