@@ -799,3 +799,6 @@
 [submodule "bb1-firmware"]
 	path = cores/bb1-firmware
 	url = https://github.com/TexasRADIO/bb1-firmware
+[submodule "Wirfahrn"]
+	path = cores/Wirfahrn
+	url = https://github.com/alb-bis/Wirfahrn
