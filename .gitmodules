@@ -814,3 +814,9 @@
 [submodule "qc33-fm1-base"]
 	path = cores/qc33-fm1-base
 	url = https://github.com/charlesvestal/fm1-base
+[submodule "fingerpaint-fm1"]
+	path = cores/fingerpaint-fm1
+	url = https://github.com/ewlusky/fingerpaint-fm1
+[submodule "fingerpaint-fm1-base"]
+	path = cores/fingerpaint-fm1-base
+	url = https://github.com/charlesvestal/fm1-base
