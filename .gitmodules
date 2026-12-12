@@ -895,3 +895,6 @@
 [submodule "OPLBend-Tracker"]
 	path = cores/OPLBend-Tracker
 	url = https://github.com/AudrenThibault/OPLBend-Tracker
+[submodule "fm1-multiverse-combined"]
+	path = cores/fm1-multiverse-combined
+	url = https://github.com/matiasg-rgb/fm1-multiverse-combined
