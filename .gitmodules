@@ -799,3 +799,6 @@
 [submodule "bb1-firmware"]
 	path = cores/bb1-firmware
 	url = https://github.com/TexasRADIO/bb1-firmware
+[submodule "fmpc3000"]
+	path = cores/fmpc3000
+	url = https://github.com/jazzyrhythmer/fmpc3000
