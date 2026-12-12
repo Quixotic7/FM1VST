@@ -802,3 +802,6 @@
 [submodule "Wirfahrn"]
 	path = cores/Wirfahrn
 	url = https://github.com/alb-bis/Wirfahrn
+[submodule "BAP-1"]
+	path = cores/BAP-1
+	url = https://github.com/Sinka48/BAP-1
