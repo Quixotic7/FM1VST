@@ -799,3 +799,6 @@
 [submodule "bb1-firmware"]
 	path = cores/bb1-firmware
 	url = https://github.com/TexasRADIO/bb1-firmware
+[submodule "Dark-1"]
+	path = cores/Dark-1
+	url = https://github.com/sparky480v/Dark-1
