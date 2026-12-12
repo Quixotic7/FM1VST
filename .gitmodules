@@ -898,3 +898,6 @@
 [submodule "cumbia-fm1"]
 	path = cores/cumbia-fm1
 	url = https://github.com/alandaf-lab/cumbia-fm1
+[submodule "fm1-soundplant"]
+	path = cores/fm1-soundplant
+	url = https://github.com/daemon-summoner/fm1-soundplant
