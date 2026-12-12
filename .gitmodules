@@ -802,3 +802,6 @@
 [submodule "opdream"]
 	path = cores/opdream
 	url = https://github.com/bertrandhustle2/skiff
+[submodule "viber"]
+	path = cores/viber
+	url = https://github.com/ant25fr/viber
