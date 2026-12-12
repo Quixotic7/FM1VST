@@ -814,3 +814,15 @@
 [submodule "sillon"]
 	path = cores/sillon
 	url = https://github.com/gtredlink/sillon
+[submodule "Wirfahrn"]
+	path = cores/Wirfahrn
+	url = https://github.com/alb-bis/Wirfahrn
+[submodule "BAP-1"]
+	path = cores/BAP-1
+	url = https://github.com/Sinka48/BAP-1
+[submodule "affine"]
+	path = cores/affine
+	url = https://github.com/InigoHernandez/affine
+[submodule "fm1-lofm"]
+	path = cores/fm1-lofm
+	url = https://github.com/stephencummins/fm1-lofm
