@@ -808,3 +808,6 @@
 [submodule "son-of-perk"]
 	path = cores/son-of-perk
 	url = https://github.com/ShadyBaklawa/son-of-perk
+[submodule "drone-fm1"]
+	path = cores/drone-fm1
+	url = https://github.com/MatejGyarfas/drone-fm1
