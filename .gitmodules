@@ -805,3 +805,6 @@
 [submodule "redoutable"]
 	path = cores/redoutable
 	url = https://github.com/gtredlink/redoutable
+[submodule "WT-2"]
+	path = cores/WT-2
+	url = https://github.com/DedrichVonDorn/WT-2
