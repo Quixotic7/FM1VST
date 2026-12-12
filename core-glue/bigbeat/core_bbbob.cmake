@@ -44,6 +44,7 @@ set(_bbb_defs SW_TARGET_SCORE_SMALL=1 SW_WITH_CUE=1 SW_HALF_FRAMES=128 SW_WITH_A
               SW_TARGET_CALL_CACHE=1 SW_ACTIVE_VOICES=20)
 set(_bbb_incs ${_bbb}/src ${_bbb}/build ${_bbb}/build/r37-complete)
 fm1_add_core(bbbob ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_bbb} UNIT core_bbbob.c DESC core_bbbob_desc.c
+             GATED "compiles in 103 Bob Wills voice clips from historical recordings, art of him and the Texas Playboys and 50 arrangements of his songs with no stated licence, no build switch to leave them out"
              EXTRA_SOURCES bbbob_fw.c bbbob_banks.c ${_bbb_srcs}
              FAMILY bigbeat LICENSE GPL-3.0-only
              CREDITS "BB-BOB by Big Beat Studio, GPL-3.0-only. Acid phrase patterns after J. McConaghy / Acid-Tabs.com, CC BY-SA 4.0. Character art, historical recordings, the Big Beat brand font and musical editions carry separate rights and are not placed under the GPL (LICENSING.md): Big Beat Studio accepts responsibility for every audio asset in the package."
@@ -69,6 +70,7 @@ set_source_files_properties(${CMAKE_CURRENT_LIST_DIR}/bbbob_banks.c PROPERTIES
 # LICENSING.md (the content notices). Felucca's board layer (vendor/fm1) is the hardware's and is not compiled here.
 # BB-BOB powers on stopped, with a classic tune ready: RUN_ARGS presses PLAY.
 fm1_add_rfm1(bbbob AUTHORS "Big Beat Studio"
+             HOSTED_DESPITE_GATE "Bob Wills recordings, likeness and songs compiled in: built as the author ships it, hosted on RemoteFM1FW only, the owner's call of 2026-12-12"
              LICENSE_FILES "GPL-3.0-only ({name})=LICENSE"
                            "LICENSING.md ({name}: the content notices)=LICENSING.md"
              RUN_ARGS --press PLAY@2000)

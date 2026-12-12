@@ -68,6 +68,7 @@ foreach(_f IN LISTS _qc_o2)
     list(APPEND _qc_o2_rel ../../cores/qc33/app/${_f})
 endforeach()
 fm1_add_core(qc33 ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_qc} UNIT core_qc33.c DESC core_qc33_desc.c
+             GATED "compiles in CR-78, LinnDrum LM-2, Maestro Rhythm King and TR-505 samples labelled public domain only by their distributor (app/assets/DRUM_SAMPLES.md)"
              EXTRA_SOURCES ${_qc_o2_rel}
              FAMILY fm1base LICENSE MPL-2.0
              CREDITS "QC-33 by QuadraCollision, MPL-2.0. Factory drum kits (app/assets/DRUM_SAMPLES.md): Studio, Pearl Master Studio Pack 1 by enoe via Oramics Sampled (CC BY 3.0). CR-78, Boxed Ear's Roland CompuRhythm CR-78 pack. Linn, the LinnDrum LM-2 archive at Hyperreal. Rhythm King, Slowburn's Maestro Rhythm King MRK-2 pack. 505, Progsounds' Roland TR-505 pack (all via Oramics Sampled, public domain as distributed). Club, Octal Music's House Core (CC0 1.0). Trimmed, gain-matched, resampled and mu-law coded by QC-33. Built on fm1-base by Charles Vestal and felucca-bsp by Leo Kuroshita (Hügelton Instruments), MPL-2.0. Font: Barlow Semi Condensed (The Barlow Project Authors), SIL OFL 1.1."
@@ -92,6 +93,7 @@ endif()
 # the Barlow OFL
 # RUN_ARGS: HOME's keys pick pattern cards, not notes: ENV opens Sound & Notes, where the keys play the track's sound
 fm1_add_rfm1(qc33 AUTHORS "QuadraCollision"
+             HOSTED_DESPITE_GATE "vintage drum machine samples of unclear licence compiled in: built as the author ships it, hosted on RemoteFM1FW only, the owner's call of 2026-12-12"
              LICENSE_FILES "MPL-2.0 ({name}, LICENSE)=LICENSE"
                            "Factory drum sample credits ({name}, app/assets/DRUM_SAMPLES.md)=app/assets/DRUM_SAMPLES.md"
                            "MPL-2.0 (fm1-base, LICENSE)=${_qcb}/LICENSE"

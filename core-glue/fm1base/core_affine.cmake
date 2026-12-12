@@ -26,6 +26,7 @@ foreach(_f IN LISTS _aff_o2)
     list(APPEND _aff_o2_rel ../../cores/affine/app/${_f})
 endforeach()
 fm1_add_core(affine ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_aff} UNIT core_affine.c DESC core_affine_desc.c
+             GATED "compiles in ten Cyberworm Amen loops sold as royalty-free sample-pack content (breaks/huge/info.txt)"
              EXTRA_SOURCES ${_aff_o2_rel}
              FAMILY fm1base LICENSE MPL-2.0
              CREDITS "AFFINE by Sequencist (Iñigo Hernandez), MPL-2.0, built on LOAF BREAKER by FLEXOR and CHOPPAH by Laurens Profittlich, on fm1-base by Charles Vestal and felucca-bsp from Felucca by Leo Kuroshita (Hügelton Instruments), MPL-2.0. The PS1 sound chip's documented numbers (reverb presets, XA-ADPCM, gaussian interpolation) from psx-spx. Breaks: ten Amen loops by Dmitriy Cyberworm Vasilyev (rhythm-lab.com, royalty free). Pixel font: MONO2K's adaptation of Elektron Pixel Font by savingaurora (CC BY-SA 3.0, the adaptation CC BY-SA 4.0). Font: Barlow Semi Condensed (The Barlow Project Authors), SIL OFL 1.1."
@@ -51,6 +52,7 @@ endif()
 # or PLAY (tutor.c), as on a fresh FM-1, and takes no answer during its start (before ~3.5 s); PLAY at 4 s answers it
 # (PLAY), and the chord then plays slices of the break
 fm1_add_rfm1(affine AUTHORS "Sequencist (Iñigo Hernandez), FLEXOR (LOAF BREAKER), Laurens Profittlich (CHOPPAH)"
+             HOSTED_DESPITE_GATE "commercial sample-pack breaks compiled in: built as the author ships it, hosted on RemoteFM1FW only, the owner's call of 2026-12-12"
              LICENSE_FILES "MPL-2.0 ({name}, LICENSE)=LICENSE"
                            "Cyberworm's Amen loops, royalty free (breaks/huge/info.txt)=breaks/huge/info.txt"
                            "CC BY-SA (the pixel font, web/fonts/license.txt)=web/fonts/license.txt"
@@ -62,4 +64,4 @@ fm1_add_rfm1(affine AUTHORS "Sequencist (Iñigo Hernandez), FLEXOR (LOAF BREAKER
                            "felucca-bsp licensing (base/bsp/LICENSING.md)=base/bsp/LICENSING.md"
                            "felucca-bsp notice (base/bsp/NOTICE)=base/bsp/NOTICE"
                            "SIL OFL 1.1 (Barlow)=base/assets/fonts/Barlow-OFL.txt"
-             RUN_ARGS --press PLAY@4000)
+             RUN_ARGS --settle 6000 --press PLAY@4000)

@@ -16,6 +16,7 @@ set(_obt ${CMAKE_SOURCE_DIR}/cores/OPLBend-Tracker)
 set(_obt_ver 0.4.1)
 set(_obt_fw ${_obt}/firmware)
 fm1_add_core(oplbendtracker ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_obt} UNIT core_oplbendtracker.c
+             GATED "six of the author's files say All rights reserved against the repository's GPL-3.0, and it compiles in AdLib Tracker II's instrument files of unstated origin"
              DESC core_oplbendtracker_desc.c
              EXTRA_SOURCES oplbend_fw.c oplbend_replayer.c oplbend_amber_main.cpp oplbend_amber_audio.cpp
              FAMILY oplbend LICENSE GPL-3.0-only
@@ -43,6 +44,7 @@ endif()
 # (web/LICENSING-felucca.md), Nuked OPL3's LGPL-2.1 and IBM Plex Mono's OFL (rasterised into the splash and the
 # D-PAD picture). Not the JieLi SDK's Apache-2.0 (device packages only).
 fm1_add_rfm1(oplbendtracker AUTHORS "Audren" "Leo Kuroshita (Hügelton Instruments) (Felucca)"
+             HOSTED_DESPITE_GATE "unclear licence (All rights reserved files, AT2 banks): built as the author ships it, hosted on RemoteFM1FW only, the owner's call of 2026-12-12"
              LICENSE_FILES "GPL-3.0 ({name})=LICENSE"
                            "Felucca's licensing ({name})=web/LICENSING-felucca.md"
                            "LGPL-2.1-or-later (Nuked OPL3 in {name})=LICENSES/LGPL-2.1-or-later.txt"
