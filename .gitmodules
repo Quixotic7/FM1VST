@@ -802,3 +802,6 @@
 [submodule "skrewell-fm1"]
 	path = cores/skrewell-fm1
 	url = https://github.com/GomSamurai/skrewell-fm1
+[submodule "poly5"]
+	path = cores/poly5
+	url = https://github.com/questron5000/poly5
