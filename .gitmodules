@@ -802,3 +802,6 @@
 [submodule "vibemachine-beat-edition"]
 	path = cores/vibemachine-beat-edition
 	url = https://github.com/nykshox-dot/vibemachine-beat-edition
+[submodule "vibemachine-wave-edition"]
+	path = cores/vibemachine-wave-edition
+	url = https://github.com/nykshox-dot/vibemachine-wave-edition
