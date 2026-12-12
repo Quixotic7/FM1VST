@@ -808,3 +808,6 @@
 [submodule "ChordCompanion"]
 	path = cores/ChordCompanion
 	url = https://github.com/Radio32/ChordCompanion
+[submodule "kalk-fm1"]
+	path = cores/kalk-fm1
+	url = https://github.com/ShadyBaklawa/kalk-fm1
