@@ -826,3 +826,15 @@
 [submodule "fm1-lofm"]
 	path = cores/fm1-lofm
 	url = https://github.com/stephencummins/fm1-lofm
+[submodule "skrewell-fm1"]
+	path = cores/skrewell-fm1
+	url = https://github.com/GomSamurai/skrewell-fm1
+[submodule "poly5"]
+	path = cores/poly5
+	url = https://github.com/questron5000/poly5
+[submodule "son-of-perk"]
+	path = cores/son-of-perk
+	url = https://github.com/ShadyBaklawa/son-of-perk
+[submodule "drone-fm1"]
+	path = cores/drone-fm1
+	url = https://github.com/MatejGyarfas/drone-fm1
