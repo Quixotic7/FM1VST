@@ -805,3 +805,6 @@
 [submodule "fractalscope-fm1-base"]
 	path = cores/fractalscope-fm1-base
 	url = https://github.com/charlesvestal/fm1-base
+[submodule "ChordCompanion"]
+	path = cores/ChordCompanion
+	url = https://github.com/Radio32/ChordCompanion
