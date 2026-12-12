@@ -886,3 +886,12 @@
 [submodule "subtract-101"]
 	path = cores/subtract-101
 	url = https://github.com/BestChickCorea/subtract-101
+[submodule "fmpc3000"]
+	path = cores/fmpc3000
+	url = https://github.com/jazzyrhythmer/fmpc3000
+[submodule "geomeusic"]
+	path = cores/geomeusic
+	url = https://github.com/jdr377/geomeusic
+[submodule "OPLBend-Tracker"]
+	path = cores/OPLBend-Tracker
+	url = https://github.com/AudrenThibault/OPLBend-Tracker
