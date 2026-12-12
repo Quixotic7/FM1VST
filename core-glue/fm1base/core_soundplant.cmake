@@ -45,6 +45,7 @@ set(_sp_vfs ${CMAKE_BINARY_DIR}/core_vfs/soundplant.yaml)
 file(WRITE ${_sp_vfs}.in "{ \"version\": 0, \"case-sensitive\": \"false\", \"roots\": [ { \"type\": \"file\", \"name\": \"${_sp}/app/plat_soundplant.c\", \"external-contents\": \"${CMAKE_CURRENT_LIST_DIR}/soundplant_plat.c\" } ] }\n")
 configure_file(${_sp_vfs}.in ${_sp_vfs} COPYONLY)
 fm1_add_core(soundplant ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_sp} UNIT core_soundplant.c DESC core_soundplant_desc.c
+             GATED "builds in the ER-99 909 cymbals (its resource region), the same open question as LOOM-8's"
              EXTRA_SOURCES soundplant_synth.c soundplant_drumline.c soundplant_digisophie.c soundplant_sample.c
                            soundplant_fx.c soundplant_efx.c soundplant_d909.c soundplant_bench.c soundplant_pattern.c
                            soundplant_seq.c
@@ -70,6 +71,7 @@ endif()
 # Steps with T1 (a kit) chosen, where the white keys write steps: ALGO picks T2 (analog), EDIT opens its Engine page,
 # whose keys play the track
 fm1_add_rfm1(soundplant AUTHORS "daemon-summoner" AUDIO_OUT ${_sp_uac_ch}
+             HOSTED_DESPITE_GATE "909 cymbals compiled in: built as the author ships it, hosted on RemoteFM1FW only, the owner's call of 2026-12-12"
              LICENSE_FILES "GPL-3.0 ({name}, COPYING)=COPYING"
                            "MPL-2.0 ({name}, LICENSE)=LICENSE"
                            "{name} licensing (LICENSING.md)=LICENSING.md"

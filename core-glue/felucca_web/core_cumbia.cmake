@@ -18,6 +18,7 @@ set(_cb ${CMAKE_SOURCE_DIR}/cores/cumbia-fm1)
 set(_cb_ver 1.0.5)
 set(_cb_gen ${CMAKE_BINARY_DIR}/cumbia)
 fm1_add_core(cumbia ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_cb} UNIT core_cumbia.c DESC core_cumbia_desc.c
+             GATED "compiles in an accordion sample set from a royalty-free pack the repository neither names nor licenses (tools/gen_samples.py)"
              FAMILY felucca_web LICENSE GPL-3.0-only SUBMODULES_RECURSIVE
              CREDITS "CUMBIA by Alan Daf (the cumbia generator, interface, graphics and shouts), a fork of Felucca by Leo Kuroshita (Hügelton Instruments), GPL-3.0-only. Felucca-Engines and the Fukiai icon font (Hügelton Instruments), MIT. felucca-bsp, MPL-2.0. DaisySP (Electrosmith, Emilie Gillet) and Rings (Emilie Gillet), MIT. msfa (Google Inc., Pascal Gauthier), Apache-2.0. Inter Tight font (The Inter Project Authors), SIL OFL 1.1. The full notices: CREDITS.md, LICENSING.md and LICENSES/ in the repository."
              GEN ui_fonts.h ui_icons.h ui_keycaps.h ui_palettes.h felucca_tables.h felucca_fm6.h felucca_samples.h
@@ -38,6 +39,7 @@ set_source_files_properties(${CMAKE_CURRENT_LIST_DIR}/core_cumbia.c PROPERTIES O
 # into ui_icons.h / ui_fonts.h). Not snes_spc's LGPL (the ADPCM engine, FELUCCA_ADPCM 0) nor the JieLi SDK's Apache-2.0
 # (device packages only). RUN_ARGS: PLAY rolls the first song and plays it (cumbia_ui.c: the fresh song waits for PLAY).
 fm1_add_rfm1(cumbia AUTHORS "Alan Daf" "Leo Kuroshita (Hügelton Instruments) (Felucca)"
+             HOSTED_DESPITE_GATE "unlicensed accordion samples compiled in: built as the author ships it, hosted on RemoteFM1FW only, the owner's call of 2026-12-12"
              LICENSE_FILES "GPL-3.0-only ({name})=LICENSE"
                            "LICENSING.md ({name})=LICENSING.md"
                            "CREDITS.md ({name})=CREDITS.md"
