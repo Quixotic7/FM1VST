@@ -895,3 +895,6 @@
 [submodule "OPLBend-Tracker"]
 	path = cores/OPLBend-Tracker
 	url = https://github.com/AudrenThibault/OPLBend-Tracker
+[submodule "fm1-soundplant"]
+	path = cores/fm1-soundplant
+	url = https://github.com/daemon-summoner/fm1-soundplant
