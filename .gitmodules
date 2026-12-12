@@ -805,3 +805,6 @@
 [submodule "BAP-1"]
 	path = cores/BAP-1
 	url = https://github.com/Sinka48/BAP-1
+[submodule "affine"]
+	path = cores/affine
+	url = https://github.com/InigoHernandez/affine
