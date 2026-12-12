@@ -805,3 +805,6 @@
 [submodule "viber"]
 	path = cores/viber
 	url = https://github.com/ant25fr/viber
+[submodule "sillon"]
+	path = cores/sillon
+	url = https://github.com/gtredlink/sillon
