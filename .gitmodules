@@ -808,3 +808,9 @@
 [submodule "glyphbox-fm1-base"]
 	path = cores/glyphbox-fm1-base
 	url = https://github.com/charlesvestal/fm1-base
+[submodule "qc33"]
+	path = cores/qc33
+	url = https://github.com/quadracollision/qc33
+[submodule "qc33-fm1-base"]
+	path = cores/qc33-fm1-base
+	url = https://github.com/charlesvestal/fm1-base
