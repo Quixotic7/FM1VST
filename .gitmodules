@@ -808,3 +808,6 @@
 [submodule "affine"]
 	path = cores/affine
 	url = https://github.com/InigoHernandez/affine
+[submodule "fm1-lofm"]
+	path = cores/fm1-lofm
+	url = https://github.com/stephencummins/fm1-lofm
