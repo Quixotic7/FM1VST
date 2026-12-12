@@ -838,3 +838,24 @@
 [submodule "drone-fm1"]
 	path = cores/drone-fm1
 	url = https://github.com/MatejGyarfas/drone-fm1
+[submodule "CHIPTRACK"]
+	path = cores/CHIPTRACK
+	url = https://github.com/SerejaChip/CHIPTRACK
+[submodule "GlyphBox-FM-1-Pocket"]
+	path = cores/GlyphBox-FM-1-Pocket
+	url = https://github.com/NoxBright/GlyphBox-FM-1-Pocket
+[submodule "glyphbox-fm1-base"]
+	path = cores/glyphbox-fm1-base
+	url = https://github.com/charlesvestal/fm1-base
+[submodule "qc33"]
+	path = cores/qc33
+	url = https://github.com/quadracollision/qc33
+[submodule "qc33-fm1-base"]
+	path = cores/qc33-fm1-base
+	url = https://github.com/charlesvestal/fm1-base
+[submodule "fingerpaint-fm1"]
+	path = cores/fingerpaint-fm1
+	url = https://github.com/ewlusky/fingerpaint-fm1
+[submodule "fingerpaint-fm1-base"]
+	path = cores/fingerpaint-fm1-base
+	url = https://github.com/charlesvestal/fm1-base
