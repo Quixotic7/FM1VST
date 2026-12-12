@@ -799,3 +799,9 @@
 [submodule "bb1-firmware"]
 	path = cores/bb1-firmware
 	url = https://github.com/TexasRADIO/bb1-firmware
+[submodule "FractalScope"]
+	path = cores/FractalScope
+	url = https://github.com/bitmat1/FractalScope
+[submodule "fractalscope-fm1-base"]
+	path = cores/fractalscope-fm1-base
+	url = https://github.com/charlesvestal/fm1-base
