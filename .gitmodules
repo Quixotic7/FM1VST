@@ -805,3 +805,6 @@
 [submodule "poly5"]
 	path = cores/poly5
 	url = https://github.com/questron5000/poly5
+[submodule "son-of-perk"]
+	path = cores/son-of-perk
+	url = https://github.com/ShadyBaklawa/son-of-perk
