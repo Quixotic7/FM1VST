@@ -901,3 +901,6 @@
 [submodule "fm1-soundplant"]
 	path = cores/fm1-soundplant
 	url = https://github.com/daemon-summoner/fm1-soundplant
+[submodule "fm1-multiverse-combined"]
+	path = cores/fm1-multiverse-combined
+	url = https://github.com/matiasg-rgb/fm1-multiverse-combined
