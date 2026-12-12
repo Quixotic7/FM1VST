@@ -802,3 +802,6 @@
 [submodule "Dark-1"]
 	path = cores/Dark-1
 	url = https://github.com/sparky480v/Dark-1
+[submodule "redoutable"]
+	path = cores/redoutable
+	url = https://github.com/gtredlink/redoutable
