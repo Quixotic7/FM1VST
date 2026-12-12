@@ -799,3 +799,6 @@
 [submodule "bb1-firmware"]
 	path = cores/bb1-firmware
 	url = https://github.com/TexasRADIO/bb1-firmware
+[submodule "skrewell-fm1"]
+	path = cores/skrewell-fm1
+	url = https://github.com/GomSamurai/skrewell-fm1
