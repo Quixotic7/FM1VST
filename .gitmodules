@@ -802,3 +802,6 @@
 [submodule "fmpc3000"]
 	path = cores/fmpc3000
 	url = https://github.com/jazzyrhythmer/fmpc3000
+[submodule "geomeusic"]
+	path = cores/geomeusic
+	url = https://github.com/jdr377/geomeusic
