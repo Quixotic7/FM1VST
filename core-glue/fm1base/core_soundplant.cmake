@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# SoundPlant 2.1.1 (https://github.com/daemon-summoner/fm1-soundplant, tag v2.1.1 = 3b75da6; daemon-summoner's fork of
+# SoundPlant 2.2.0 (https://github.com/daemon-summoner/fm1-soundplant, tag v2.2.0 = 99f496e; daemon-summoner's fork of
 # LOOM-8 by Charles Vestal: GPL-3.0-only as a whole, MPL-2.0 files, the acid engine and the 909 models GPL-3.0-only;
 # on fm1-base 0a31f39 and felucca-bsp 7a9d4da, MPL-2.0): the fm1-base glue (core-glue/fm1base/README.md) over the
 # unmodified submodule and its own submodules (base = fm1-base, base/bsp = felucca-bsp), on core_loom.cmake's pattern
@@ -17,9 +17,9 @@
 # project pool from 0x9F000, the resource region from 0xB3000). Bluetooth, Wi-Fi, Link and Bluetooth audio are the
 # device's (radio_none.c). Not gated (the 909 cymbals are the same question as LOOM-8's: the owner's to decide).
 set(_sp ${CMAKE_SOURCE_DIR}/cores/fm1-soundplant)
-set(_sp_ver 2.1.1)
+set(_sp_ver 2.2.0)
 # build.py --release: APP_VERSION the release in capitals; the package identity fm1.toml's id_prefix (FM-1_57) + the
-# major, minor and patch as two digits each (2.1.1: FM-1_57020101, as the release's firmware.json says)
+# major, minor and patch as two digits each (2.1.1: FM-1_57020200, as the release's firmware.json says)
 string(TOUPPER "${_sp_ver}" _sp_app_ver)
 string(REGEX MATCH "^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?" _m "${_sp_ver}")
 set(_sp_id "FM-1_57")

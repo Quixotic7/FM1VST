@@ -18,7 +18,7 @@
  * order, as the host simulator and browser emulator run it (the split render, the same sums).
  *
  * SoundPlant's version (APP_VERSION) and package identity (FELUCCA_ID) are build.py --release's for the pinned tag:
- * "2.1.1" and FM-1_57020101 (fm1.toml id_prefix FM-1_57 + 02 01 01); core_soundplant.cmake derives both from its
+ * "2.2.0" and FM-1_57020200 (fm1.toml id_prefix FM-1_57 + 02 01 01); core_soundplant.cmake derives both from its
  * VERSION.
  *
  * THE MANAGERS (core-glue/plat/plat_sx.h): fm1-base's main loop (base/device/main_fm1.c fm1_main) gives each SysEx
