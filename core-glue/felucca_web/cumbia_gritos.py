@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""CUMBIA's shouts (gritos) for the glue: the two user sample slots the author's web installer writes after the
-firmware (web/index_pkg.html: USR2 = GRITOS, USR3 = GRITOS2), taken from the pinned tree's web/gritos.js (made by its
-tools/gen_gritos.py from assets/voz/, the author's own recordings, GPL-3.0-only with the rest of the tree) and checked
-as the firmware checks a slot (eng_sample.c smp_user_scan, editor.c: magic "FSMP", version 1, 1..16 zones, the data's
+"""CUMBIA's user sample slots for the glue: the three the author's web installer writes after the firmware
+(web/index_pkg.html: USR1 = KIT_PERC, USR2 = GRITOS, USR3 = GRITOS2), taken from the pinned tree's web/kit_perc.js (its
+tools/gen_kit.py over assets/perc, the author's own sample library, preloaded at his request on RemoteFM1FW issue 13,
+2026-12-13) and web/gritos.js (its tools/gen_gritos.py over assets/voz/, the author's own recordings, GPL-3.0-only with
+the rest of the tree), and checked as the firmware checks a slot (eng_sample.c smp_user_scan, editor.c: magic "FSMP", version 1, 1..16 zones, the data's
 CRC-32 in the header). Writes a C header with the header and data bytes of each slot.
 
     cumbia_gritos.py <cores/cumbia-fm1> <out.h>
@@ -18,12 +19,13 @@ from pathlib import Path
 SLOT_SIZE, SLOT_DATA, HDR = 0x14000, 512, 480     # eng_sample.c SMP_USER_SIZE, SMP_USER_DATA, sizeof smp_user_hdr_t
 
 
-def slots(js):
+def slots(src):
     out = []
-    for var, slot in (("GRITOS", 1), ("GRITOS2", 2)):
+    for f, var, slot in (("kit_perc.js", "KIT_PERC", 0), ("gritos.js", "GRITOS", 1), ("gritos.js", "GRITOS2", 2)):
+        js = (src / "web" / f).read_text()
         m = re.search(r"const %s = \{name: '([^']*)', hdr: '([^']*)',\s*data: '([^']*)'\};" % var, js)
         if not m:
-            raise SystemExit(f"cumbia_gritos: {var} not in web/gritos.js")
+            raise SystemExit(f"cumbia_gritos: {var} not in web/{f}")
         name, hdr, data = m.group(1), base64.b64decode(m.group(2)), base64.b64decode(m.group(3))
         magic, ver, nz = struct.unpack_from("<IHB", hdr, 0)
         dlen, crc = struct.unpack_from("<II", hdr, 16)
@@ -40,8 +42,8 @@ def carray(b):
 
 def main():
     src, dst = Path(sys.argv[1]), Path(sys.argv[2])
-    s = "/* cumbia_gritos.py from web/gritos.js: the shouts' user sample slots as the installer writes them */\n"
-    for var, slot, name, hdr, data in slots((src / "web" / "gritos.js").read_text()):
+    s = "/* cumbia_gritos.py from web/kit_perc.js and web/gritos.js: the user sample slots as the installer writes them */\n"
+    for var, slot, name, hdr, data in slots(src):
         v = var.lower()
         s += f"#define CUMBIA_{var}_SLOT {slot}u   /* {name}: {len(data)} B */\n"
         s += f"static const uint8_t cumbia_{v}_hdr[{len(hdr)}] = {{\n{carray(hdr)}}};\n"

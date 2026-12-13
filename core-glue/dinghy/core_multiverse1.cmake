@@ -12,7 +12,7 @@
 # The .pool section attribute is the device's linker's (-Dsection). store.h reads firmware/hal/fm1_flash_map.h.
 # Compiled in: everything synthesised or drawn in code, except Melt with Miami's melt_source_bank.h / melt_groove_data.h
 # (8 x 2048 + 8 x 4096 8-bit micro-slices and groove masks "from user-provided original WAV recordings", eight named
-# tracks) and the public-domain themes Maestr0 plays (Bach, Vivaldi, Mozart, Beethoven, Debussy, as note tables). The
+# tracks, the author's own recordings: the repository's README, "Sounds and images", 2026-12-13) and the public-domain themes Maestr0 plays (Bach, Vivaldi, Mozart, Beethoven, Debussy, as note tables). The
 # Terminus font SIL OFL 1.1. Dinghy's designburg logo files in three instruments' assets/ are not compiled in.
 include(${CMAKE_CURRENT_LIST_DIR}/multiverse.cmake)
 set(_mv1 ${CMAKE_SOURCE_DIR}/cores/fm1-multiverse-combined)
@@ -23,7 +23,6 @@ multiverse_prepare(multiverse1 "VOL. 1"
     "melt|melt-with-miami|MELT WITH MIAMI|0xf81f" "codah|c0d3-ah|C0D3 4H|0x07ff" "moartfeud|mo-art-feud|MO ART FEUD|0xfd20"
     "bolete|bolete|BOLETE|0xfea0")
 fm1_add_core(multiverse1 ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_mv1}
-             GATED "Melt with Miami compiles in audio slices of eight named tracks from recordings of unstated origin (melt_source_bank.h)"
              UNIT core_multiverse1.c DESC core_multiverse1_desc.c FAMILY dinghy LICENSE GPL-3.0-only
              EXTRA_SOURCES multiverse_i_ktea.c multiverse_i_maradonna.c multiverse_i_manhattan.c multiverse_i_maestr0.c
                            multiverse_i_watur.c multiverse_i_g0han.c multiverse_i_melt.c multiverse_i_codah.c
@@ -38,7 +37,6 @@ multiverse_units(multiverse1 core_multiverse1.c)
 # licence texts: its GPL, its LICENSING.md and the Terminus font's OFL. RUN_ARGS: PLAY starts the picker's first
 # instrument (K-Tea) at once, before the 4 s timeout, so the keys seed its planet.
 fm1_add_rfm1(multiverse1 AUTHORS "Matias Gay"
-             HOSTED_DESPITE_GATE "track slices of unstated origin compiled in: built as the author ships it, hosted on RemoteFM1FW only, the owner's call of 2026-12-12"
              LICENSE_FILES "GPL-3.0-only ({name})=LICENSE" "LICENSING.md ({name})=LICENSING.md"
                            "OFL-1.1 (the Terminus font in {name})=instruments/k-tea/assets/fonts/Terminus-LICENSE.txt"
              RUN_ARGS --press PLAY@500)

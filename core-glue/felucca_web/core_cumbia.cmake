@@ -8,17 +8,17 @@
 # assets/samples-cumbia; the graphics, cumbia_gfx.h, and the groove, cumbia_groove.h, are committed in firmware/src).
 # The version and identity: the v1.0.5 release (tools/build.py --release 1.0.5: FELUCCA_VERSION "v1.0.5"; the
 # identity FM-1_925 in every build, felucca.c and build.py PRODUCT; the release's body says the same).
-# The shouts: the author's own recordings (assets/voz, GPL-3.0-only with the tree), which the web installer writes to
-# USR2 / USR3 after the firmware: cumbia_gritos.py takes them from web/gritos.js (the installer's own copy) and
-# core_cumbia.c writes them into the flash image at power-on. The percussion kit (USR1, web/kit_perc.js from
-# assets/perc) is not preloaded: its source banks are not named or licensed in the tree (core_cumbia.c).
+# The sample slots the web installer writes after the firmware: the percussion kit (USR1, web/kit_perc.js from
+# assets/perc) and the shouts (USR2 / USR3, web/gritos.js from assets/voz, the author's own recordings, GPL-3.0-only
+# with the tree). cumbia_gritos.py takes them from the installer's own copies and core_cumbia.c writes them into the
+# flash image at power-on. The kit and the accordion set ACORD are from the author's own sample library; he asked for
+# both, the kit preloaded, on RemoteFM1FW issue 13 (2026-12-13), and the owner listed it normally that day.
 # No fw_golden: the core preloads the shouts, the reference unit (fw_ref.c) would not.
 include(${CMAKE_CURRENT_LIST_DIR}/fw_common.cmake)
 set(_cb ${CMAKE_SOURCE_DIR}/cores/cumbia-fm1)
 set(_cb_ver 1.0.5)
 set(_cb_gen ${CMAKE_BINARY_DIR}/cumbia)
 fm1_add_core(cumbia ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_cb} UNIT core_cumbia.c DESC core_cumbia_desc.c
-             GATED "compiles in an accordion sample set from a royalty-free pack the repository neither names nor licenses (tools/gen_samples.py)"
              FAMILY felucca_web LICENSE GPL-3.0-only SUBMODULES_RECURSIVE
              CREDITS "CUMBIA by Alan Daf (the cumbia generator, interface, graphics and shouts), a fork of Felucca by Leo Kuroshita (Hügelton Instruments), GPL-3.0-only. Felucca-Engines and the Fukiai icon font (Hügelton Instruments), MIT. felucca-bsp, MPL-2.0. DaisySP (Electrosmith, Emilie Gillet) and Rings (Emilie Gillet), MIT. msfa (Google Inc., Pascal Gauthier), Apache-2.0. Inter Tight font (The Inter Project Authors), SIL OFL 1.1. The full notices: CREDITS.md, LICENSING.md and LICENSES/ in the repository."
              GEN ui_fonts.h ui_icons.h ui_keycaps.h ui_palettes.h felucca_tables.h felucca_fm6.h felucca_samples.h
@@ -26,11 +26,11 @@ fm1_add_core(cumbia ${CMAKE_CURRENT_LIST_DIR} SOURCE ${_cb} UNIT core_cumbia.c D
              VERSION ${_cb_ver}
              DEFINES FELUCCA_VERSION="v${_cb_ver}"
              INCLUDES ${_cb}/firmware/hal ${_cb}/firmware/bsp/chip ${_cb}/firmware/bsp/boards/fm1 ${_cb_gen})
-# the shouts' slots (cumbia_gritos.py over the pinned tree's web/gritos.js)
+# the kit's and the shouts' slots (cumbia_gritos.py over the pinned tree's web/kit_perc.js and web/gritos.js)
 add_custom_command(OUTPUT ${_cb_gen}/cumbia_gritos.h
     COMMAND ${CR_PYTHON} -I ${CMAKE_CURRENT_LIST_DIR}/cumbia_gritos.py ${_cb} ${_cb_gen}/cumbia_gritos.h
-    DEPENDS ${CMAKE_CURRENT_LIST_DIR}/cumbia_gritos.py ${_cb}/web/gritos.js
-    COMMENT "cumbia: the shouts' sample slots (cumbia_gritos.py)"
+    DEPENDS ${CMAKE_CURRENT_LIST_DIR}/cumbia_gritos.py ${_cb}/web/kit_perc.js ${_cb}/web/gritos.js
+    COMMENT "cumbia: the kit's and the shouts' sample slots (cumbia_gritos.py)"
     VERBATIM)
 set_source_files_properties(${CMAKE_CURRENT_LIST_DIR}/core_cumbia.c PROPERTIES OBJECT_DEPENDS ${_cb_gen}/cumbia_gritos.h)
 
@@ -39,7 +39,6 @@ set_source_files_properties(${CMAKE_CURRENT_LIST_DIR}/core_cumbia.c PROPERTIES O
 # into ui_icons.h / ui_fonts.h). Not snes_spc's LGPL (the ADPCM engine, FELUCCA_ADPCM 0) nor the JieLi SDK's Apache-2.0
 # (device packages only). RUN_ARGS: PLAY rolls the first song and plays it (cumbia_ui.c: the fresh song waits for PLAY).
 fm1_add_rfm1(cumbia AUTHORS "Alan Daf" "Leo Kuroshita (Hügelton Instruments) (Felucca)"
-             HOSTED_DESPITE_GATE "unlicensed accordion samples compiled in: built as the author ships it, hosted on RemoteFM1FW only, the owner's call of 2026-12-12"
              LICENSE_FILES "GPL-3.0-only ({name})=LICENSE"
                            "LICENSING.md ({name})=LICENSING.md"
                            "CREDITS.md ({name})=CREDITS.md"

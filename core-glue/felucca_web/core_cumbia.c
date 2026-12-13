@@ -6,13 +6,12 @@
  * felucca_web_cumbia.c.
  *   - the managers' SysEx: the firmware's editor.c (its web installer writes the user sample slots through it) and
  *     felucca-bsp's ota.c with CUMBIA's identity, FELUCCA_ID "FM-1_925" (felucca.c, tools/build.py PRODUCT);
- *   - the shouts: the installer writes, after the firmware, the percussion kit to USR1 (web/kit_perc.js) and the
- *     shouts to USR2 and USR3 (web/gritos.js). The shouts are the author's own recordings (CREDITS.md, README.md,
- *     GPL-3.0-only with the tree): they are compiled in (cumbia_gritos.py over web/gritos.js) and written into the
- *     flash image's USR2 / USR3 at power-on when that slot holds no sample set (an image that holds one keeps it, as
- *     an FM-1 keeps its slots across updates). The percussion kit is not: its one-shots (assets/perc) come from
- *     "free, royalty-free sample banks" the tree does not name or license, so USR1 stays empty and the percussion
- *     track plays Felucca's DRUM engine, as CUMBIA itself does on an FM-1 without the kit (cumbia.c cb_perc_setup). */
+ *   - the sample slots: the installer writes, after the firmware, the percussion kit to USR1 (web/kit_perc.js) and
+ *     the shouts to USR2 and USR3 (web/gritos.js). The shouts are the author's own recordings (CREDITS.md, README.md,
+ *     GPL-3.0-only with the tree); the kit's one-shots (assets/perc) are from his own sample library, preloaded at his
+ *     request (RemoteFM1FW issue 13, 2026-12-13). All three are compiled in (cumbia_gritos.py over web/kit_perc.js
+ *     and web/gritos.js) and written into the flash image's USR1..USR3 at power-on when that slot holds no sample set
+ *     (an image that holds one keeps it, as an FM-1 keeps its slots across updates). */
 #define FM1CORE_FW_P cb
 #define FM1CORE_FW_WEB_C "felucca_web_cumbia.c"   /* Felucca 1.8.1's web unit with CUMBIA's main.c changes */
 #define FM1CORE_FW_ANIM_IDLE 1
@@ -26,7 +25,7 @@ static void fm1core_cb_gritos(void);
 #define FM1CORE_FW_SYNC_MUSIC() 1
 #include "fw_core.h"
 
-#include "cumbia_gritos.h"                /* <build>/cumbia: cumbia_gritos.py over web/gritos.js */
+#include "cumbia_gritos.h"                /* <build>/cumbia: cumbia_gritos.py over web/kit_perc.js + gritos.js */
 
 /* one slot as the installer leaves it (web/index_pkg.html, editor.c: the slot's sectors erased, the data at +512,
  * then the header), when the slot holds no sample set (eng_sample.c's magic) */
@@ -43,6 +42,8 @@ static void fm1core_cb_slot(uint32_t k, const uint8_t *hdr, uint32_t hn, const u
 }
 static void fm1core_cb_gritos(void)
 {
+    fm1core_cb_slot(CUMBIA_KIT_PERC_SLOT, cumbia_kit_perc_hdr, sizeof cumbia_kit_perc_hdr, cumbia_kit_perc_data,
+                    sizeof cumbia_kit_perc_data);
     fm1core_cb_slot(CUMBIA_GRITOS_SLOT, cumbia_gritos_hdr, sizeof cumbia_gritos_hdr, cumbia_gritos_data,
                     sizeof cumbia_gritos_data);
     fm1core_cb_slot(CUMBIA_GRITOS2_SLOT, cumbia_gritos2_hdr, sizeof cumbia_gritos2_hdr, cumbia_gritos2_data,
