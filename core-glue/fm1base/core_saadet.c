@@ -18,10 +18,10 @@
  *   - sd_sysex_send: into the managers' out ring.
  * The second core: instrument.c's host build renders its half inline (MELODEE_DUAL_CORE 0).
  *
- * PPG IS LEFT OUT (SAADET_PPG 0, the switch build_options.h has for it): the PPG engine needs images of the PPG Wave
- * 2.2's wave, OS and program EPROMs that the author reads from a local folder and never commits (private/ppg;
- * LICENSING.md), so no build from the public source can have it. The other five engines and their factory sounds are
- * all here: PROPHET (Sequential's 200), FM6, CZ-1 (Casio's 64), JUNO-106 (Roland's 128) and HYDRA.
+ * PPG: the author's builds have the PPG Wave 2.2's wavetables, envelopes, natural sounds and programs from local images
+ * that are never committed (private/ppg; LICENSING.md). Here saadet_ppg.py makes the same headers from the builder's own
+ * V3 dump (FM1_PPG_ROM_DIR, core_saadet.cmake); the 100 factory programs are another of PPG's banks than the author's
+ * when the folder has only the tape's. All six engines are here: PROPHET, FM6, CZ-1, JUNO-106, HYDRA and PPG.
  *
  * THE MANAGERS (core-glue/plat/plat_sx.h), in main_fm1.c's order: the screen reader (7D 53 52), the log readout (7D 4C
  * 47), the remote control (7D 4C 43), the app's own (app_sysex: Saadet Studio's editor protocol 7D 46 4C, device
