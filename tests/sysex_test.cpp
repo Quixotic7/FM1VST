@@ -1918,7 +1918,7 @@ const Profile kProfiles[] = {
     {"coralflower", "CoralFlower ", true, "FM-1_930", true,
      panel_change(30, [](Device &d) { d.enc(EMU_E_PRESETS, 2); })},
     {"purplemonkey", "PurpleMonkey ", false, "FM-1_927", false, nullptr},
-    {"felucca", "FELUCCA v1.8.4", true, "FM-1_918", false, up_store_change()},
+    {"felucca", "FELUCCA v1.8.5", true, "FM-1_918", false, up_store_change()},
     {"jiant", "JIANT v10.26", true, "FM-1_909", false, up_store_change()},
     {"ghoulbox", "FELUCCA v1.4.1 GB2.4", true, "FM-1_900", false, up_store_change()},
     {"rainbow", "FELUCCA v1.1.5", true, "FM-1_900", false, up_store_change()},
