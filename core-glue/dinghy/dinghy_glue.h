@@ -14,7 +14,10 @@
  *                   shims' own "btn" taps)
  *   the LEDs        per key id (fm1_led_key(id, on): 0..13 buttons, 14 + k keys), the level from the unit's hook,
  *                   placed through the keymap (fm1p_led_id)
- *   the LCD         the shim's fb[] (native RGB565) byte-swapped into the panel (fm1p_lcd_out_native) when it changed
+ *   the LCD         the shim's fb[] (native RGB565) byte-swapped into the panel (fm1p_lcd_out_native) when it changed,
+ *                   checked after init and frame (the UI frame, every 15 ms): idle passes update the LEDs only, since a
+ *                   compare of the whole frame buffer every device ms costs more than the app's own pass (musl's
+ *                   memcmp is a byte loop)
  *   MASTER          the device's: the pot through platform_poll's IIR, master_q12 = (k10 * k10) >> 8, applied with
  *                   the ISR's clip after app_audio (the shims leave it at unity); 724 at power-on = master_q12 2047,
  *                   platform.c's 2048
@@ -166,8 +169,8 @@ static void fm1core_dg_in(void)
     fm1core_dg_master();
 }
 
-/* the LEDs and the LCD out (after init / frame / idle) */
-static void fm1core_dg_out(void)
+/* the LEDs out (after init / frame / idle), and with lcd the LCD (after init / frame) */
+static void fm1core_dg_out(int lcd)
 {
     fm1panel_t *p = FM1CORE_DG_PANEL;
     uint32_t id;
@@ -183,7 +186,7 @@ static void fm1core_dg_out(void)
     }
 #endif
     p->led_play_green = 0;                 /* (Dinghy drives PLAY's red LED only: fm1_led_key(BTN_PLAY)) */
-    if (memcmp(fm1core_dg_fb_seen, fb, sizeof fm1core_dg_fb_seen)) {
+    if (lcd && memcmp(fm1core_dg_fb_seen, fb, sizeof fm1core_dg_fb_seen)) {
         memcpy(fm1core_dg_fb_seen, fb, sizeof fm1core_dg_fb_seen);
         fm1p_lcd_out_native(p, fb);
     }
@@ -264,7 +267,7 @@ void fm1core_dg_init(int demo)
     fm1core_dg_booted = 1;
     fm1core_dg_in();                       /* (a key held at power-on) */
     fm1core_dg_pass();                     /* the boot, up to the first poll */
-    fm1core_dg_out();
+    fm1core_dg_out(1);
 }
 void fm1core_dg_tick(uint32_t ms)
 {
@@ -284,7 +287,7 @@ void fm1core_dg_tick(uint32_t ms)
 void fm1core_dg_frame(void)
 {
     if (fm1core_dg_running()) {
-        fm1core_dg_out();
+        fm1core_dg_out(1);
 #ifdef FM1CORE_DG_AFTER_FRAME
         FM1CORE_DG_AFTER_FRAME();         /* (a core's: after the frame, e.g. its knob row for the host) */
 #endif
@@ -293,7 +296,7 @@ void fm1core_dg_frame(void)
 void fm1core_dg_idle(void)
 {
     if (fm1core_dg_running())
-        fm1core_dg_out();
+        fm1core_dg_out(0);
 }
 void fm1core_dg_audio(int16_t *stereo, uint32_t frames)
 {
