@@ -904,3 +904,9 @@
 [submodule "fm1-multiverse-combined"]
 	path = cores/fm1-multiverse-combined
 	url = https://github.com/matiasg-rgb/fm1-multiverse-combined
+[submodule "saadet"]
+	path = cores/saadet
+	url = https://github.com/keremimo/saadet
+[submodule "saadet-fm1-base"]
+	path = cores/saadet-fm1-base
+	url = https://github.com/charlesvestal/fm1-base
