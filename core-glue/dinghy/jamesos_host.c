@@ -32,6 +32,12 @@
 #define HALF_FRAMES FM1_AUDIO_HALF_FRAMES
 
 static volatile uint32_t fm1_ms;
+#if BR_CAP_DIN_MIDI
+/* The MIDI in jack's Active Sensing (midi_sensing.h, as tests/host.c has it since JamesOS 1.0.1). Nothing here puts a
+ * byte on the jack's wire, so no sender is ever seen and none is ever timed out. */
+#include "../firmware/src/midi_sensing.h"
+static br_midi_sensing_t br_midi_sensing;
+#endif
 static int32_t host_battery_raw = 600;          /* a full battery (USB power) */
 static int32_t fm1_battery_level(void) { return fm1_battery_bars_from_adc(host_battery_raw); }
 static struct { uint32_t notes, buttons; } fm1_in;
@@ -79,7 +85,6 @@ static void lcd_sync(void) {}
 static void lcd_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)
 {
     uint32_t i, j;
-    BR_UIT_LCD_BYTES((x < 240u && y < 240u) ? (x + w > 240u ? 240u - x : w) * (y + h > 240u ? 240u - y : h) * 2u : 0u);
     for (j = y; j < y + h && j < 240u; j++)
         for (i = x; i < x + w && i < 240u; i++)
             fb[j * 240u + i] = c;
@@ -89,7 +94,6 @@ static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint1
     uint32_t i, j;
     if (x + w > 240u || y + h > 240u)
         return;                                 /* (tests/host.c aborts: an app bug, never seen) */
-    BR_UIT_LCD_BYTES(w * h * 2u);
     for (j = 0; j < h; j++)
         for (i = 0; i < w; i++) {
             uint16_t c = px[j * w + i];
